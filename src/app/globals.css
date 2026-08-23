@@ -226,10 +226,17 @@ h4 {
     Aqui a luz de cima e o peso de baixo são sombras internas, e sombra interna
     acompanha a curva da borda. Fica um aro iluminado em vez de um traço.
   */
+  /*
+    A sombra de baixo usava `--sombra-difusa` inteira: em cima de uma peça
+    quase branca (o avatar do Framer, primária #fff) isso desenhava uma
+    meia-lua cinza visível na borda, lida como sujeira em vez de peso.
+    Metade da força já basta pra dar a curva e some o suficiente pra não
+    aparecer como mancha em superfície clara.
+  */
   .realce-interno {
     box-shadow:
       inset 0 1px 0 0 var(--realce-suave),
-      inset 0 -1px 0 0 var(--sombra-difusa);
+      inset 0 -1px 0 0 color-mix(in srgb, var(--sombra-difusa) 50%, transparent);
   }
 
   /*
@@ -269,14 +276,22 @@ h4 {
     do texto do botão foi validada contra a primária sólida nos 71 temas, e
     escurecer a faixa onde a letra pousa desfaria essa conta.
   */
+  /*
+    Ajustado para funcionar nos 71 temas, incluindo primária quase branca
+    (Framer): a versão original escurecia 24% da altura do botão misturando
+    88% da primária com preto, o que em uma cor clara vira uma faixa cinza
+    visível, um "amassado" em vez de um brilho. Aqui o degrade começa mais
+    tarde (últimos 10%) e mistura muito menos preto (só 6%), então o efeito
+    continua lendo como luz em cima de cor saturada e não suja cor clara.
+  */
   .preenchimento-acao {
     background-color: var(--ds-primary);
     background-image:
       linear-gradient(to bottom, var(--realce-suave) 0 1px, transparent 1px),
       linear-gradient(
         to bottom,
-        transparent 76%,
-        color-mix(in srgb, var(--ds-primary) 88%, #000) 100%
+        transparent 90%,
+        color-mix(in srgb, var(--ds-primary) 94%, #000) 100%
       );
   }
 

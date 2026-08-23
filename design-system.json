@@ -1,29 +1,29 @@
 {
   "$comment": "O visual inteiro do app sai daqui. Troque estes valores (ou peça para a IA trocar) e a landing, o sistema e o Storybook mudam juntos. Os 71 sistemas disponíveis estão em src/lib/design-systems.json.",
-  "id": "visual-id",
-  "name": "Visual ID",
+  "id": "framer",
+  "name": "Framer",
   "mode": "dark",
   "tokens": {
-    "canvas": "#13161a",
-    "surface": "#1c2125",
-    "surfaceElevated": "#2d3236",
-    "ink": "#f9fdfe",
-    "inkMuted": "#9ca1a3",
-    "primary": "#cbeef3",
-    "primaryInk": "#000000",
-    "primaryHover": "#d2f0f5",
-    "hairline": "#383b3e",
+    "canvas": "#090909",
+    "surface": "#141414",
+    "surfaceElevated": "#222222",
+    "ink": "#ffffff",
+    "inkMuted": "#909090",
+    "primary": "#ffffff",
+    "primaryInk": "#111111",
+    "primaryHover": "#d1d1d1",
+    "hairline": "#262626",
     "success": "#4ade80",
     "danger": "#f87171",
     "warning": "#fbbf24"
   },
   "type": {
-    "display": "\"Unica One\", \"Crimson Text\", system-ui, sans-serif",
-    "body": "\"Crimson Text\", system-ui, sans-serif",
-    "displayWeight": 800,
-    "tracking": "0em"
+    "display": "GT Walsheim Framer Medium, var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
+    "body": "Inter Variable, var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
+    "displayWeight": 500,
+    "tracking": "-0.055em"
   },
-  "radius": "999px",
-  "radiusSurface": "20px",
-  "radiusFine": "8px"
+  "radius": "10px",
+  "radiusSurface": "10px",
+  "radiusFine": "10px"
 }
