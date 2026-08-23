@@ -1,0 +1,29 @@
+{
+  "$comment": "O visual inteiro do app sai daqui. Troque estes valores (ou peça para a IA trocar) e a landing, o sistema e o Storybook mudam juntos. Os 71 sistemas disponíveis estão em src/lib/design-systems.json.",
+  "id": "visual-id",
+  "name": "Visual ID",
+  "mode": "dark",
+  "tokens": {
+    "canvas": "#13161a",
+    "surface": "#1c2125",
+    "surfaceElevated": "#2d3236",
+    "ink": "#f9fdfe",
+    "inkMuted": "#9ca1a3",
+    "primary": "#cbeef3",
+    "primaryInk": "#000000",
+    "primaryHover": "#d2f0f5",
+    "hairline": "#383b3e",
+    "success": "#4ade80",
+    "danger": "#f87171",
+    "warning": "#fbbf24"
+  },
+  "type": {
+    "display": "\"Unica One\", \"Crimson Text\", system-ui, sans-serif",
+    "body": "\"Crimson Text\", system-ui, sans-serif",
+    "displayWeight": 800,
+    "tracking": "0em"
+  },
+  "radius": "999px",
+  "radiusSurface": "20px",
+  "radiusFine": "8px"
+}

@@ -1,0 +1,64 @@
+"use client"
+
+import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
+import { Icone } from "@/components/app/icone"
+import { RequestForm } from "@/components/app/mentoring/request-form"
+import { Card, CardConteudo } from "@/components/ui"
+import { sistema } from "@/content/site"
+import { totalCredits } from "@/lib/progress"
+import { useDados } from "@/lib/store"
+
+const copy = sistema.mentoring
+
+export default function PaginaMentoring() {
+  const { dados } = useDados()
+  const creditos = totalCredits(dados)
+
+  return (
+    <>
+      <CabecalhoPagina
+        titulo={copy.titulo}
+        descricao={copy.descricao}
+        acoes={
+          <span className="pilula text-xs text-muted">
+            <Icone nome="dinheiro" className="size-3.5 text-primary" />
+            {copy.creditos.replace("{n}", String(creditos))}
+          </span>
+        }
+      />
+
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="flex flex-col gap-4">
+          {dados.mentors.map((mentor) => (
+            <Card key={mentor.id}>
+              <CardConteudo className="flex items-start gap-4 py-5">
+                <span className="realce-interno grid size-11 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-semibold text-primary-ink">
+                  {mentor.name
+                    .split(" ")
+                    .map((p) => p.charAt(0))
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-base text-ink">{mentor.name}</p>
+                  <p className="text-[13px] text-primary">{mentor.role}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{mentor.bio}</p>
+                  <p className="mt-2 text-[12px] text-muted">
+                    {copy.focoEm}:{" "}
+                    {mentor.focusPathIds
+                      .map((id) => dados.careerPaths.find((c) => c.id === id)?.name)
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+                </div>
+              </CardConteudo>
+            </Card>
+          ))}
+        </div>
+
+        <RequestForm />
+      </div>
+    </>
+  )
+}
