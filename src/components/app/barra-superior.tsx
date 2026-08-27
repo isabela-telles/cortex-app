@@ -4,6 +4,8 @@ import type { RefObject } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { sistema } from "@/content/site"
+import { totalCredits } from "@/lib/progress"
+import { useDados } from "@/lib/store"
 import type { Sessao } from "@/lib/types"
 import { Icone } from "./icone"
 import { Logo } from "./logo"
@@ -25,35 +27,31 @@ function iniciaisDe(nome: string) {
   return (primeira + ultima).toUpperCase()
 }
 
-export function BarraSuperior({
-  sessao,
-  menuAberto,
-  aoAbrirMenu,
-  aoSair,
-  refBotaoMenu,
-}: PropsBarraSuperior) {
+export function BarraSuperior({ sessao, aoSair }: PropsBarraSuperior) {
+  const { dados } = useDados()
+  const creditos = totalCredits(dados)
+
   return (
     // `.fio-base` é o fio de luz por dentro da base mais a sombra curta por
     // fora. É o que faz o conteúdo passar POR BAIXO da barra: o `backdrop-blur`
     // sozinho embaça sem separar.
     <header className="fio-base sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-hairline bg-canvas/80 px-4 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
-      <Button
-        ref={refBotaoMenu}
-        variante="fantasma"
-        onClick={aoAbrirMenu}
-        aria-label={sistema.casca.abrirMenu}
-        aria-controls="barra-lateral"
-        aria-expanded={menuAberto}
-        iconeEsquerda={<Icone nome="menu" />}
-        className="shrink-0 lg:hidden"
-      />
-
-      {/* A marca some junto com a coluna fixa no celular, e volta aqui. */}
+      {/* A marca some junto com a coluna fixa no celular, e volta aqui. No
+          celular a navegação já é a barra de abas embaixo, então aqui só o
+          crédito acompanha, como no protótipo original. */}
       <Link href="/app" className="realce-marca flex min-w-0 items-center rounded-ds transition-opacity hover:opacity-80 pointer-coarse:min-h-11 lg:hidden">
         <Logo />
       </Link>
 
-      <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+      <Link
+        href="/app/progress"
+        className="ml-auto flex h-9 items-center gap-1.5 rounded-full bg-elevated px-3 lg:hidden"
+      >
+        <Icone nome="dinheiro" className="size-[18px] text-ink" />
+        <span className="text-[15px] font-semibold text-ink">{creditos}</span>
+      </Link>
+
+      <div className="ml-auto hidden min-w-0 items-center gap-2 sm:gap-3 lg:flex">
         <div
           // O tour de boas-vindas aponta pra este bloco. Ver src/content/tour.ts.
           data-tour="perfil"
