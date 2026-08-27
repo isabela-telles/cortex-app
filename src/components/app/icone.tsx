@@ -21,15 +21,18 @@ import {
   Flame,
   Home,
   LayoutDashboard,
+  Lock,
   LogOut,
   Mail,
   MapPin,
   Menu,
+  MoreHorizontal,
   Newspaper,
   Palette,
   Phone,
   Play,
   Plus,
+  Puzzle,
   RotateCcw,
   Settings,
   Sparkles,
@@ -96,6 +99,9 @@ const ICONES = {
   flame: Flame,
   play: Play,
   video: Video,
+  "quebra-cabeca": Puzzle,
+  "mais-horizontal": MoreHorizontal,
+  cadeado: Lock,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES
