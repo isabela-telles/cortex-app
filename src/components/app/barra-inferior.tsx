@@ -31,7 +31,16 @@ const ABAS: Aba[] = [
     rotulo: "More",
     href: "/app/settings",
     icone: "mais-horizontal",
-    grupo: ["/app/settings", "/app/progress", "/app/blog", "/app/career-quiz", "/app/game", "/app/challenge"],
+    grupo: [
+      "/app/settings",
+      "/app/progress",
+      "/app/blog",
+      "/app/career-quiz",
+      "/app/game",
+      "/app/challenge",
+      "/app/events",
+      "/app/wallet",
+    ],
   },
 ]
 
