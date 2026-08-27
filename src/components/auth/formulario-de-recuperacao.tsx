@@ -81,7 +81,7 @@ export function FormularioDeRecuperacao() {
         <span className="text-[13px] font-medium text-muted">{entrada.web.copyright}</span>
       </aside>
 
-      <div className="malha-cortex flex flex-1 flex-col">
+      <div className="malha-cortex-mobile flex flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center gap-1 px-2">
           <Link
             href="/login"
