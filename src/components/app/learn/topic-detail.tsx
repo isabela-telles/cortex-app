@@ -7,6 +7,7 @@ import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Badge, Button, Card, CardConteudo } from "@/components/ui"
 import { sistema } from "@/content/site"
+import { tintaDaTrilha } from "@/lib/career-path-color"
 import { cn } from "@/lib/cn"
 import type { ReviewFormat } from "@/lib/types"
 import { useDados } from "@/lib/store"
@@ -54,7 +55,12 @@ export function TopicDetail({ topicId }: { topicId: string }) {
         descricao={topico.summary}
         acoes={
           caminho ? (
-            <Badge variante="neutra">{caminho.name}</Badge>
+            <span
+              className="rounded-full px-2.5 py-1 text-xs font-medium"
+              style={{ background: tintaDaTrilha(dados.careerPaths, caminho.id), color: "#000000" }}
+            >
+              {caminho.name}
+            </span>
           ) : undefined
         }
       />

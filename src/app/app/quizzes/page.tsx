@@ -5,6 +5,7 @@ import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Badge, Card, CardConteudo, EstadoVazio } from "@/components/ui"
 import { sistema } from "@/content/site"
+import { tintaDaTrilha } from "@/lib/career-path-color"
 import { useDados } from "@/lib/store"
 
 const copy = sistema.quizzes
@@ -26,13 +27,19 @@ export default function PaginaQuizzes() {
             const topico = dados.topics.find((t) => t.id === quiz.topicId)
             const tentativas = dados.quizAttempts.filter((a) => a.quizId === quiz.id)
             const ultima = tentativas[0]
+            const tinta = topico
+              ? tintaDaTrilha(dados.careerPaths, topico.careerPathId)
+              : "#EDE3FF"
 
             return (
               <Link key={quiz.id} href={`/app/quizzes/${quiz.id}`}>
                 <Card interativo>
                   <CardConteudo className="flex items-center gap-4">
-                    <span className="superficie-elevada flex size-10 shrink-0 items-center justify-center rounded-ds-fine border border-hairline text-primary">
-                      <Icone nome="check-square" className="size-[18px]" />
+                    <span
+                      className="flex size-10 shrink-0 items-center justify-center rounded-ds-fine"
+                      style={{ background: tinta }}
+                    >
+                      <Icone nome="check-square" className="size-[18px]" style={{ color: "#000000" }} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-base text-ink">{quiz.title}</p>
