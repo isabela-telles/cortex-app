@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
-import { Button, Drawer, EstadoVazio } from "@/components/ui"
+import { EstadoVazio, FolhaInferior } from "@/components/ui"
 import { useNotificacoes } from "@/lib/notificacoes"
 import { useDados } from "@/lib/store"
 
@@ -13,19 +13,17 @@ export function PainelNotificacoes({ aberto, aoFechar }: Props) {
   const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
 
   return (
-    <Drawer
-      aberto={aberto}
-      aoFechar={aoFechar}
-      titulo="Notifications"
-      largura="sm"
-      rodape={
-        notificacoes.length > 0 ? (
-          <Button variante="secundaria" onClick={marcarTodasComoLidas}>
-            Mark all as read
-          </Button>
-        ) : undefined
-      }
-    >
+    <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo="Notifications" alturaMaximaPct={78} espacoPx={14}>
+      {notificacoes.length > 0 && (
+        <button
+          type="button"
+          onClick={marcarTodasComoLidas}
+          className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink"
+        >
+          Mark all as read
+        </button>
+      )}
+
       {notificacoes.length === 0 ? (
         <EstadoVazio
           icone={<Icone nome="check" />}
@@ -48,6 +46,6 @@ export function PainelNotificacoes({ aberto, aoFechar }: Props) {
           ))}
         </ul>
       )}
-    </Drawer>
+    </FolhaInferior>
   )
 }
