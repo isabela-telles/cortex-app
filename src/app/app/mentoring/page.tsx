@@ -21,8 +21,11 @@ export default function PaginaMentoring() {
         titulo={copy.titulo}
         descricao={copy.descricao}
         acoes={
-          <span className="pilula text-xs text-muted">
-            <Icone nome="dinheiro" className="size-3.5 text-primary" />
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
+            style={{ background: "#A5FFDD", color: "#0F5C43" }}
+          >
+            <Icone nome="dinheiro" className="size-3.5" />
             {copy.creditos.replace("{n}", String(creditos))}
           </span>
         }
