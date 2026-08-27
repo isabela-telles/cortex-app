@@ -109,6 +109,18 @@ html[data-alto-contraste="true"] {
   --ds-ink-muted: color-mix(in srgb, var(--ds-ink) 78%, var(--ds-canvas));
 }
 
+/*
+  Base 1px maior que o padrão do navegador (16px -> 17px): o texto do app
+  inteiro estava difícil de ler. Fica antes das regras de `data-tamanho-
+  texto` de propósito — elas escrevem um valor absoluto, não somam a este, e
+  106.25% foi escolhido pra não colidir com o valor de "lg" (112.5%) logo
+  abaixo: sem essa distância, o padrão novo e o passo "Large" do seletor de
+  acessibilidade virariam o mesmo tamanho.
+*/
+html {
+  font-size: 106.25%;
+}
+
 html[data-tamanho-texto="sm"] {
   font-size: 93.75%;
 }
