@@ -481,15 +481,27 @@ h4 {
     fixo aqui em vez de no design-system.json.
   */
   .malha-cortex {
-    background-image:
-      url("/brand/grain-soft.png"),
-      radial-gradient(78% 62% at 16% 10%, rgba(224, 175, 255, 0.95) 0%, rgba(224, 175, 255, 0.5) 38%, rgba(224, 175, 255, 0) 76%),
-      radial-gradient(72% 56% at 90% 6%, rgba(180, 224, 255, 0.98) 0%, rgba(180, 224, 255, 0.54) 38%, rgba(180, 224, 255, 0) 76%),
-      radial-gradient(92% 54% at 44% 74%, rgba(165, 255, 221, 0.78) 0%, rgba(165, 255, 221, 0.36) 38%, rgba(165, 255, 221, 0) 76%);
     background-color: #ffffff;
-    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-    background-size: 170px 170px, auto, auto, auto;
-    background-position: center, center, center, center;
+  }
+
+  /*
+    Só existe no mobile de verdade: no protótipo original a malha cobre o
+    "frame" de um telefone (390px), então em tela cheia de desktop essa mesma
+    textura, sem limite de largura/altura, lia como "a página inteira ficou
+    granulada" em vez do fundo discreto que ela é no aparelho. Abaixo do `lg`
+    (a mesma quebra que troca para o layout dividido do login) ela volta.
+  */
+  @media (max-width: 63.9975rem) {
+    .malha-cortex {
+      background-image:
+        url("/brand/grain-soft.png"),
+        radial-gradient(78% 62% at 16% 10%, rgba(224, 175, 255, 0.95) 0%, rgba(224, 175, 255, 0.5) 38%, rgba(224, 175, 255, 0) 76%),
+        radial-gradient(72% 56% at 90% 6%, rgba(180, 224, 255, 0.98) 0%, rgba(180, 224, 255, 0.54) 38%, rgba(180, 224, 255, 0) 76%),
+        radial-gradient(92% 54% at 44% 74%, rgba(165, 255, 221, 0.78) 0%, rgba(165, 255, 221, 0.36) 38%, rgba(165, 255, 221, 0) 76%);
+      background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+      background-size: 170px 170px, auto, auto, auto;
+      background-position: center, center, center, center;
+    }
   }
 
   /* Mesma malha, um pouco mais saturada — o painel de marca ao lado do formulário. */
