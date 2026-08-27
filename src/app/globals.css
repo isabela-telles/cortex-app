@@ -556,4 +556,64 @@ html[data-tamanho-texto="xl"] {
     background-size: 170px 170px, auto, auto, auto;
     background-position: center, center, center, center;
   }
+
+  /*
+    O balão do tour (driver.js) chega com o CSS default da biblioteca: fundo
+    branco fixo, fonte do sistema, raio de 5px, botão cinza. `--driver-popover-
+    font-family` é a única variável que a lib expõe pra fonte; o resto (cor,
+    raio, sombra, botão) precisa mesmo de seletor, porque a lib não abre
+    variável pra eles.
+  */
+  .tour-do-app {
+    --driver-popover-font-family: var(--ds-font-body);
+    background-color: var(--ds-surface) !important;
+    color: var(--ds-ink) !important;
+    border-radius: var(--ds-radius-surface) !important;
+    border: 1px solid var(--ds-hairline);
+    box-shadow: 0 12px 40px -16px var(--sombra-difusa) !important;
+    padding: 20px !important;
+  }
+
+  .tour-do-app .driver-popover-title {
+    font-family: var(--ds-font-display);
+    font-weight: var(--ds-display-weight);
+    font-size: 16px;
+    color: var(--ds-ink);
+  }
+
+  .tour-do-app .driver-popover-description,
+  .tour-do-app .driver-popover-progress-text {
+    color: var(--ds-ink-muted);
+  }
+
+  .tour-do-app .driver-popover-close-btn {
+    color: var(--ds-ink-muted) !important;
+  }
+  .tour-do-app .driver-popover-close-btn:hover,
+  .tour-do-app .driver-popover-close-btn:focus {
+    color: var(--ds-ink) !important;
+  }
+
+  .tour-do-app .driver-popover-footer-btn {
+    background-color: var(--ds-surface-elevated) !important;
+    color: var(--ds-ink) !important;
+    border: 1px solid var(--ds-hairline) !important;
+    border-radius: var(--ds-radius) !important;
+    padding: 6px 12px !important;
+    font-family: var(--ds-font-body);
+  }
+  .tour-do-app .driver-popover-footer-btn:hover,
+  .tour-do-app .driver-popover-footer-btn:focus {
+    background-color: var(--ds-surface) !important;
+  }
+
+  .tour-do-app .driver-popover-next-btn {
+    background-color: var(--ds-primary) !important;
+    color: var(--ds-primary-ink) !important;
+    border-color: var(--ds-primary) !important;
+  }
+
+  .tour-do-app .driver-popover-arrow {
+    border-color: var(--ds-surface) !important;
+  }
 }

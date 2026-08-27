@@ -24,24 +24,6 @@ export function Heroi() {
     */
     <section className="relative -mt-16 overflow-hidden pt-16">
       {/*
-        Cenário decorativo. A grade é desenhada com a cor da borda e some numa
-        máscara radial: sem imagem, sem cor fixa, e continua coerente nos temas
-        claros e escuros. (O preto da máscara é opacidade, não tinta: máscara só
-        enxerga o canal alfa.)
-      */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, var(--ds-hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--ds-hairline) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%)",
-        }}
-      />
-
-      {/*
         A luz da marca, em duas camadas: a `.aura-secao` é a larga e rasa, a bola
         embaixo dela é o foco logo acima do título. Uma só ou tinge a dobra
         inteira, ou apaga antes de chegar na headline.
