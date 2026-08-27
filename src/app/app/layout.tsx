@@ -54,7 +54,7 @@ export default function LayoutSistema({ children }: { children: React.ReactNode 
   if (!hidratado || !sessao || carregando) return <EsqueletoSistema />
 
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="malha-cortex min-h-dvh lg:bg-canvas">
       <a
         href="#conteudo"
         className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-4 focus-visible:left-4 focus-visible:z-[60] focus-visible:rounded-ds focus-visible:bg-primary focus-visible:px-3 focus-visible:py-2 focus-visible:text-sm focus-visible:text-primary-ink"
@@ -65,7 +65,7 @@ export default function LayoutSistema({ children }: { children: React.ReactNode 
       <BarraLateral aberta={menuAberto} aoFechar={fecharMenu} />
 
       {/* O recuo compensa a coluna fixa; no celular ela é drawer e não ocupa espaço. */}
-      <div className="lg:pl-[248px]">
+      <div className="lg:pl-[260px]">
         <BarraSuperior
           sessao={sessao}
           menuAberto={menuAberto}
@@ -102,13 +102,13 @@ export default function LayoutSistema({ children }: { children: React.ReactNode 
 function EsqueletoSistema() {
   return (
     <div className="min-h-dvh bg-canvas" role="status" aria-label={sistema.casca.carregando}>
-      <div className="painel-lateral fixed inset-y-0 left-0 hidden w-[248px] flex-col border-r border-hairline lg:flex">
+      <div className="painel-lateral fixed inset-y-0 left-0 hidden w-[260px] flex-col border-r border-hairline lg:flex">
         <div className="flex h-16 items-center border-b border-hairline px-4">
           <Logo className="realce-marca" />
         </div>
       </div>
 
-      <div className="lg:pl-[248px]">
+      <div className="lg:pl-[260px]">
         <div className="h-16 border-b border-hairline" />
         <div className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="h-6 w-40 animate-pulse rounded-ds bg-elevated" />
