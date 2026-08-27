@@ -8,14 +8,21 @@ import { Logo } from "@/components/app/logo"
 import { IconeGoogle } from "@/components/auth/icone-google"
 import { ModalGoogle } from "@/components/auth/modal-google"
 import { Button, Input } from "@/components/ui"
-import { entrada, landing, marca } from "@/content/site"
+import { entrada } from "@/content/site"
 import { entrar } from "@/lib/store"
 
 /**
  * Frouxa de propósito: a intenção é pegar erro de digitação (`ana@`, `ana.com`),
- * não bancar o juiz de qual endereço existe. O campo é opcional, afinal.
+ * não bancar o juiz de qual endereço existe.
  */
 const PARECE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** "marina.alves" -> "Marina alves": só pra ter algo melhor que "Visitor" no topo do app. */
+function nomeAPartirDoEmail(email: string) {
+  const local = email.split("@")[0]?.replace(/[._-]+/g, " ").trim()
+  if (!local) return undefined
+  return local.charAt(0).toUpperCase() + local.slice(1)
+}
 
 export type FormularioDeEntradaProps = {
   /**
@@ -30,42 +37,32 @@ export type FormularioDeEntradaProps = {
 
 export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntradaProps) {
   const router = useRouter()
-  const [usuario, setUsuario] = useState("")
+  const [email, setEmail] = useState("")
   // A senha só existe pra completar a anatomia da tela: nunca é lida em
-  // `aoEnviar`, nunca vira parte de `seguirParaOApp`, e não é guardada em
-  // lugar nenhum. Escrever aqui e nunca reaproveitar é o jeito de garantir
-  // que ninguém a conecte a nada por engano depois. O comprimento mínimo
-  // abaixo é só para dar feedback de tela: não é checado em lugar nenhum.
+  // `seguirParaOApp` e não é guardada em lugar nenhum. O comprimento mínimo
+  // abaixo é só para dar feedback de tela, não é checado em lugar nenhum.
   const [senha, setSenha] = useState("")
   const [senhaVisivel, setSenhaVisivel] = useState(false)
-  const [erroUsuario, setErroUsuario] = useState("")
-  const [erroSenha, setErroSenha] = useState("")
+  const [erroEntrada, setErroEntrada] = useState(false)
   const [modalAberto, setModalAberto] = useState(false)
   const [entrando, setEntrando] = useState(false)
   const [indoParaOGoogle, setIndoParaOGoogle] = useState(false)
 
+  const emailValido = PARECE_EMAIL.test(email.trim())
+
   const seguirParaOApp = useCallback(() => {
     setEntrando(true)
-    const valor = usuario.trim()
-    // Um único campo aceita nome ou e-mail: se parece e-mail, vai pro
-    // parâmetro de e-mail; senão, vira o nome exibido no topo do app.
-    if (valor && PARECE_EMAIL.test(valor)) entrar(undefined, valor)
-    else entrar(valor || undefined, undefined)
+    const valor = email.trim()
+    entrar(nomeAPartirDoEmail(valor), valor || undefined)
     // `replace` porque voltar depois de entrar cairia de novo nesta tela.
     router.replace("/app")
-  }, [usuario, router])
+  }, [email, router])
 
   function aoEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
 
-    const valor = usuario.trim()
-    if (valor.includes("@") && !PARECE_EMAIL.test(valor)) {
-      setErroUsuario(entrada.campos.username.erro)
-      return
-    }
-
-    if (senha && senha.length < 4) {
-      setErroSenha(entrada.campos.password.erro)
+    if (!emailValido || senha.length < 4) {
+      setErroEntrada(true)
       return
     }
 
@@ -74,10 +71,23 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
 
   return (
     <>
-      <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="flex min-w-0 flex-col px-5 py-6 sm:px-8 lg:px-12 xl:px-20">
-          <header className="flex items-center justify-between gap-4">
-            <Logo className="realce-marca" />
+      <div className="flex min-h-dvh flex-col lg:flex-row">
+        <aside className="hidden shrink-0 flex-col justify-between bg-elevated p-14 lg:flex lg:w-[42%] xl:px-20">
+          <Logo somenteSimbolo={false} className="[&_svg]:size-[52px] [&_span]:text-[38px]" />
+
+          <div className="flex max-w-[34ch] flex-col gap-5">
+            <h1 className="text-[40px] leading-[1.3] font-semibold text-ink text-balance">
+              {entrada.web.heroTitulo}
+            </h1>
+            <p className="text-[17px] leading-relaxed text-muted">{entrada.web.heroTexto}</p>
+          </div>
+
+          <span className="text-[13px] font-medium text-muted">{entrada.web.copyright}</span>
+        </aside>
+
+        <div className="flex flex-1 flex-col overflow-y-auto">
+          <header className="flex h-16 shrink-0 items-center justify-between px-4 lg:hidden">
+            <Logo />
 
             <Link
               href="/"
@@ -88,140 +98,151 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
             </Link>
           </header>
 
-          <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-12 sm:py-16">
-            {/* O formulário vira um painel apoiado na página: `.superficie-elevada`
-                dá o gradiente e o fio de 1px por dentro, `.fio-luz` acende a aresta
-                de cima. O `overflow-hidden` é o que segura esse fio dentro do raio. */}
-            <div className="superficie-elevada fio-luz overflow-hidden rounded-ds-surface border border-hairline p-6 sm:p-8">
-              <h1 className="font-display text-2xl text-ink sm:text-[28px] sm:leading-tight">
-                {entrada.titulo}
-              </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">{entrada.subtitulo}</p>
-
-              <div className="mt-8">
-                {/* Com as chaves no ambiente, o botão manda pro Google de
-                    verdade, e é uma navegação de página inteira de propósito: o
-                    OAuth sai do app e volta. Sem as chaves, ele abre o modal
-                    que ensina a configurar, porque fingir um login que não
-                    existe seria pior que não ter o botão. */}
-                <Button
-                  variante="secundaria"
-                  tamanho="lg"
-                  larguraTotal
-                  iconeEsquerda={<IconeGoogle />}
-                  carregando={indoParaOGoogle}
-                  onClick={() => {
-                    if (!googleLigado) {
-                      setModalAberto(true)
-                      return
-                    }
-                    setIndoParaOGoogle(true)
-                    window.location.href = "/api/auth/google"
-                  }}
-                >
-                  {entrada.google.botao}
-                </Button>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
-                  {googleLigado ? entrada.google.ajudaLigado : entrada.google.ajuda}
-                </p>
-
-                {aviso && (
-                  <p
-                    role="alert"
-                    className="mt-3 rounded-ds border border-hairline bg-elevated px-3 py-2.5 text-[12.5px] leading-relaxed text-ink"
-                  >
-                    {aviso}
-                  </p>
-                )}
-              </div>
-
-              <div className="my-7 flex items-center gap-3" aria-hidden="true">
-                <span className="h-px flex-1 bg-hairline" />
-                <span className="text-[11px] tracking-[0.16em] text-muted uppercase">
-                  {entrada.separador}
-                </span>
-                <span className="h-px flex-1 bg-hairline" />
-              </div>
-
-              {/* `noValidate`: a validação é nossa, em inglês e opcional. */}
-              <form onSubmit={aoEnviar} noValidate className="flex flex-col gap-4">
-                <Input
-                  rotulo={entrada.campos.username.rotulo}
-                  placeholder={entrada.campos.username.placeholder}
-                  ajuda={entrada.campos.username.ajuda}
-                  erro={erroUsuario || undefined}
-                  value={usuario}
-                  onChange={(evento) => {
-                    setUsuario(evento.target.value)
-                    // O erro sai assim que a pessoa mexe: manter reclamação na
-                    // tela enquanto ela corrige é ruído, não ajuda.
-                    if (erroUsuario) setErroUsuario("")
-                  }}
-                  autoComplete="username"
-                />
-
-                <Input
-                  rotulo={entrada.campos.password.rotulo}
-                  ajuda={entrada.campos.password.ajuda}
-                  erro={erroSenha || undefined}
-                  value={senha}
-                  onChange={(evento) => {
-                    setSenha(evento.target.value)
-                    if (erroSenha) setErroSenha("")
-                  }}
-                  type={senhaVisivel ? "text" : "password"}
-                  autoComplete="current-password"
-                  iconeDireita={
-                    // O `span` que envolve isto no `Input` é `pointer-events-none`
-                    // de propósito (ícone decorativo); `pointer-events-auto` aqui
-                    // reabre o clique só neste botão, sem mexer no componente
-                    // compartilhado.
-                    <button
-                      type="button"
-                      onClick={() => setSenhaVisivel((visivel) => !visivel)}
-                      aria-label={senhaVisivel ? entrada.senha.ocultar : entrada.senha.mostrar}
-                      className="pointer-events-auto -m-2 p-2 text-muted transition-colors duration-150 hover:text-ink"
-                    >
-                      <Icone nome={senhaVisivel ? "olho-fechado" : "olho"} className="size-4" />
-                    </button>
-                  }
-                />
-
-                <Link
-                  href="/login/forgot"
-                  className="-mt-2 self-end text-[12.5px] text-muted transition-colors duration-150 hover:text-ink"
-                >
-                  {entrada.esqueciSenha}
-                </Link>
-
-                <Button
-                  type="submit"
-                  tamanho="lg"
-                  larguraTotal
-                  carregando={entrando}
-                  className="mt-2"
-                  iconeDireita={<Icone nome="seta-direita" />}
-                >
-                  {entrando ? entrada.entrando : entrada.entrarDireto}
-                </Button>
-              </form>
-
-              <p className="mt-5 text-center text-[13px] text-muted">
-                <button
-                  type="button"
-                  onClick={seguirParaOApp}
-                  className="font-medium text-ink underline decoration-hairline underline-offset-2 transition-colors hover:decoration-ink"
-                >
-                  {entrada.criarConta}
-                </button>
-              </p>
-
-              <p className="mt-5 text-[12.5px] leading-relaxed text-muted">{entrada.aviso}</p>
+          <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center gap-5 px-6 py-8 lg:max-w-[380px] lg:px-0">
+            <div className="hidden flex-col gap-2 lg:flex">
+              <h2 className="text-[32px] leading-tight font-semibold text-ink">{entrada.web.titulo}</h2>
+              <p className="text-base text-muted">{entrada.web.subtitulo}</p>
             </div>
+            <div className="flex flex-col gap-2 lg:hidden">
+              <h1 className="text-[28px] leading-tight font-semibold text-ink">{entrada.titulo}</h1>
+              <p className="text-base leading-relaxed text-muted">{entrada.subtitulo}</p>
+            </div>
+
+            {erroEntrada && (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-ds bg-danger/10 px-3.5 py-3"
+              >
+                <Icone nome="alerta" className="mt-0.5 size-4 shrink-0 text-danger" />
+                <span className="text-[15px] leading-snug text-danger">
+                  {erroEntrada && senha.length > 0 && senha.length < 4
+                    ? entrada.campos.password.erro
+                    : entrada.erroEntrada}
+                </span>
+              </div>
+            )}
+
+            <form onSubmit={aoEnviar} noValidate className="flex flex-col gap-4">
+              <Input
+                rotulo={entrada.campos.email.rotulo}
+                placeholder={entrada.campos.email.placeholder}
+                erro={erroEntrada && !emailValido ? entrada.campos.email.erro : undefined}
+                value={email}
+                onChange={(evento) => {
+                  setEmail(evento.target.value)
+                  setErroEntrada(false)
+                }}
+                type="email"
+                autoComplete="email"
+                iconeDireita={
+                  emailValido ? (
+                    <Icone nome="check" className="size-4 text-success" />
+                  ) : undefined
+                }
+              />
+
+              <Input
+                rotulo={entrada.campos.password.rotulo}
+                placeholder={entrada.campos.password.placeholder}
+                ajuda={entrada.campos.password.ajuda}
+                erro={erroEntrada && senha.length < 4 ? entrada.campos.password.erro : undefined}
+                value={senha}
+                onChange={(evento) => {
+                  setSenha(evento.target.value)
+                  setErroEntrada(false)
+                }}
+                type={senhaVisivel ? "text" : "password"}
+                autoComplete="current-password"
+                iconeDireita={
+                  // O `span` que envolve isto no `Input` é `pointer-events-none`
+                  // de propósito (ícone decorativo); `pointer-events-auto` aqui
+                  // reabre o clique só neste botão, sem mexer no componente
+                  // compartilhado.
+                  <button
+                    type="button"
+                    onClick={() => setSenhaVisivel((visivel) => !visivel)}
+                    aria-label={senhaVisivel ? entrada.senha.ocultar : entrada.senha.mostrar}
+                    className="pointer-events-auto -m-2 p-2 text-muted transition-colors duration-150 hover:text-ink"
+                  >
+                    <Icone nome={senhaVisivel ? "olho-fechado" : "olho"} className="size-4" />
+                  </button>
+                }
+              />
+
+              <Link
+                href="/login/forgot"
+                className="-mt-2 self-end text-[15px] font-semibold text-ink transition-opacity hover:opacity-70"
+              >
+                {entrada.esqueciSenha}
+              </Link>
+
+              <Button
+                type="submit"
+                tamanho="lg"
+                larguraTotal
+                carregando={entrando}
+                className="mt-2 rounded-full"
+              >
+                {entrando ? entrada.entrando : entrada.entrarDireto}
+              </Button>
+            </form>
+
+            <p className="text-[13px] leading-relaxed text-muted">{entrada.aviso}</p>
+
+            <div className="flex items-center gap-4" aria-hidden="true">
+              <span className="h-px flex-1 bg-hairline" />
+              <span className="text-[15px] text-muted">
+                <span className="lg:hidden">{entrada.separador}</span>
+                <span className="hidden lg:inline">{entrada.separadorWeb}</span>
+              </span>
+              <span className="h-px flex-1 bg-hairline" />
+            </div>
+
+            <Button
+              variante="secundaria"
+              tamanho="lg"
+              larguraTotal
+              iconeEsquerda={<IconeGoogle />}
+              carregando={indoParaOGoogle}
+              className="rounded-full shadow-[0_1px_2px_rgba(16,24,40,.06),0_1px_3px_rgba(16,24,40,.1)]"
+              onClick={() => {
+                if (!googleLigado) {
+                  setModalAberto(true)
+                  return
+                }
+                setIndoParaOGoogle(true)
+                window.location.href = "/api/auth/google"
+              }}
+            >
+              <span className="lg:hidden">{entrada.google.botao}</span>
+              <span className="hidden lg:inline">{entrada.google.botaoWeb}</span>
+            </Button>
+
+            {aviso && (
+              <p
+                role="alert"
+                className="rounded-ds border border-hairline bg-elevated px-3 py-2.5 text-[12.5px] leading-relaxed text-ink"
+              >
+                {aviso}
+              </p>
+            )}
+            {!googleLigado && (
+              <p className="text-[12.5px] leading-relaxed text-muted">{entrada.google.ajuda}</p>
+            )}
+
+            <p className="flex items-center justify-center gap-1.5 text-[15px] text-muted">
+              <span className="lg:hidden">{entrada.novoAqui}</span>
+              <span className="hidden lg:inline">{entrada.web.naoTemConta}</span>
+              <button
+                type="button"
+                onClick={seguirParaOApp}
+                className="font-semibold text-ink hover:opacity-70"
+              >
+                {entrada.criarConta}
+              </button>
+            </p>
           </main>
         </div>
-
-        <PainelDaMarca />
       </div>
 
       <ModalGoogle
@@ -230,57 +251,5 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
         aoEntrarDireto={seguirParaOApp}
       />
     </>
-  )
-}
-
-/**
- * Vitrine da marca, só no desktop. No celular ela viraria uma rolagem antes do
- * formulário. Quem abriu `/entrar` veio entrar, não ler a landing.
- *
- * O conteúdo é reaproveitado da landing de propósito: personalizar o app é
- * reescrever um arquivo, e esta coluna acompanha sem virar cópia divergente.
- */
-function PainelDaMarca() {
-  return (
-    // `.aura-secao` é a aura radial da camada de acabamento: fica ATRÁS do
-    // conteúdo e vale nos 71 temas. Opacidade baixa de propósito, porque o texto
-    // por cima é `muted` em parte deles e um véu mais forte comeria o contraste.
-    <aside className="aura-secao hidden overflow-hidden border-l border-hairline bg-surface lg:block">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -right-24 size-[420px] rounded-full bg-primary/20 blur-[120px]"
-      />
-
-      <div className="relative flex h-full flex-col justify-center gap-12 px-12 py-16 xl:px-20">
-        <div>
-          {/* A cor da marca entra pelo ponto, não pelo texto: `text-primary` em
-              13px fica abaixo de 4,5:1 nos temas de primária clara. */}
-          <p className="flex items-center gap-2 text-[13px] font-medium tracking-wide text-ink">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-            {landing.hero.eyebrow}
-          </p>
-          <h2 className="mt-3 max-w-[16ch] font-display text-[32px] leading-[1.15] text-ink xl:text-[38px]">
-            {marca.tagline}
-          </h2>
-          <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-muted">
-            {marca.descricaoCurta}
-          </p>
-        </div>
-
-        <ul className="flex max-w-[46ch] flex-col gap-6">
-          {landing.beneficios.itens.map((item) => (
-            <li key={item.titulo} className="flex gap-3.5">
-              <span className="superficie-elevada mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-ds text-primary">
-                <Icone nome={item.icone} className="size-[18px]" />
-              </span>
-              <div>
-                <p className="text-sm font-medium text-ink">{item.titulo}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">{item.texto}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </aside>
   )
 }
