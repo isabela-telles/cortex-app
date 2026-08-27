@@ -72,8 +72,8 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
   return (
     <>
       <div className="flex min-h-dvh flex-col lg:flex-row">
-        <aside className="hidden shrink-0 flex-col justify-between bg-elevated p-14 lg:flex lg:w-[42%] xl:px-20">
-          <Logo somenteSimbolo={false} className="[&_svg]:size-[52px] [&_span]:text-[38px]" />
+        <aside className="malha-cortex-painel hidden shrink-0 flex-col justify-between p-14 lg:flex lg:w-[42%] xl:px-20">
+          <Logo somenteSimbolo={false} className="[&_img]:size-[52px] [&_span]:text-[38px]" />
 
           <div className="flex max-w-[34ch] flex-col gap-5">
             <h1 className="text-[40px] leading-[1.3] font-semibold text-ink text-balance">
@@ -85,7 +85,7 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
           <span className="text-[13px] font-medium text-muted">{entrada.web.copyright}</span>
         </aside>
 
-        <div className="flex flex-1 flex-col overflow-y-auto">
+        <div className="malha-cortex flex flex-1 flex-col overflow-y-auto">
           <header className="flex h-16 shrink-0 items-center justify-between px-4 lg:hidden">
             <Logo />
 
