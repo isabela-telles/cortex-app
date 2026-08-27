@@ -38,13 +38,13 @@ export function descricaoDoCampo(id: string, ajuda?: string, erro?: string) {
 }
 
 /**
- * Altura dos controles: 48px.
+ * Altura dos controles: 52px.
  *
  * Um campo de 40px cabe no dedo, mas parece um campo de formulário de 2014. Os
- * 48px são o que dá ao controle a mesma presença da superfície em que ele está.
+ * 52px são o que dá ao controle a mesma presença da superfície em que ele está.
  * Vale para input, select e busca. O textarea cresce, então usa `min-height`.
  */
-export const ALTURA_CONTROLE = "h-12"
+export const ALTURA_CONTROLE = "h-[52px]"
 
 /**
  * Classes do controle em si. `pr` fica de fora para quem tem ícone à direita.
@@ -84,7 +84,7 @@ export function EnvelopeCampo({
       <label
         htmlFor={id}
         className={cn(
-          "text-[13px] font-medium text-ink",
+          "text-[15px] font-semibold text-ink",
           ocultarRotulo && "sr-only"
         )}
       >
