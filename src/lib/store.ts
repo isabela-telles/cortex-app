@@ -7,7 +7,9 @@ import type {
   Article,
   CareerPath,
   CareerQuizResult,
+  CreditPurchase,
   Data,
+  EventRegistration,
   Mentor,
   Quiz,
   QuizAttempt,
@@ -53,6 +55,9 @@ const VAZIO: Data = {
   topicProgress: [],
   articles: [],
   mentors: [],
+  events: [],
+  eventRegistrations: [],
+  creditPurchases: [],
 }
 
 type Modo = "descobrindo" | "navegador" | "banco"
@@ -105,6 +110,11 @@ function lerDoNavegador(): Data {
       topicProgress: Array.isArray(salvo.topicProgress) ? salvo.topicProgress : SEED.topicProgress,
       articles: Array.isArray(salvo.articles) ? salvo.articles : SEED.articles,
       mentors: Array.isArray(salvo.mentors) ? salvo.mentors : SEED.mentors,
+      events: Array.isArray(salvo.events) ? salvo.events : SEED.events,
+      eventRegistrations: Array.isArray(salvo.eventRegistrations)
+        ? salvo.eventRegistrations
+        : SEED.eventRegistrations,
+      creditPurchases: Array.isArray(salvo.creditPurchases) ? salvo.creditPurchases : SEED.creditPurchases,
     }
   } catch {
     return SEED
@@ -288,6 +298,28 @@ export function useDados() {
     )
   }, [])
 
+  /** Inscreve em um evento. Idempotente: inscrever de novo não duplica. */
+  const registerForEvent = useCallback((eventId: string) => {
+    const jaInscrito = instantaneo.dados.eventRegistrations.some((r) => r.eventId === eventId)
+    if (jaInscrito) return
+
+    const novo: EventRegistration = { id: newId("evr"), eventId, registeredAt: new Date().toISOString() }
+    aplicar(
+      (d) => ({ ...d, eventRegistrations: [novo, ...d.eventRegistrations] }),
+      () => enviar("POST", { colecao: "eventRegistrations", item: novo })
+    )
+  }, [])
+
+  /** Compra de créditos simulada: sem gateway por trás, como o resto deste demo. */
+  const buyCreditPack = useCallback((amount: number, price: string) => {
+    const novo: CreditPurchase = { id: newId("cp"), amount, price, purchasedAt: new Date().toISOString() }
+    aplicar(
+      (d) => ({ ...d, creditPurchases: [novo, ...d.creditPurchases] }),
+      () => enviar("POST", { colecao: "creditPurchases", item: novo })
+    )
+    return novo
+  }, [])
+
   const trocarTudo = useCallback((novos: Data) => {
     aplicar(
       () => novos,
@@ -305,6 +337,8 @@ export function useDados() {
     submitQuizAttempt,
     submitCareerQuizResult,
     markTopicLearned,
+    registerForEvent,
+    buyCreditPack,
     restaurarExemplos,
     limparTudo,
   }
