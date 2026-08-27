@@ -29,7 +29,7 @@ export default function PaginaEvento() {
   }).format(new Date(evento.startsAt))
 
   function inscrever() {
-    if (inscrito || vagas <= 0) return
+    if (!evento || inscrito || vagas <= 0) return
     setInscrevendo(true)
     registerForEvent(evento.id)
     setInscrevendo(false)
