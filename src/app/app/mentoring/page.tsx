@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { RequestForm } from "@/components/app/mentoring/request-form"
@@ -32,14 +33,13 @@ export default function PaginaMentoring() {
           {dados.mentors.map((mentor) => (
             <Card key={mentor.id}>
               <CardConteudo className="flex items-start gap-4 py-5">
-                <span className="realce-interno grid size-11 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-semibold text-primary-ink">
-                  {mentor.name
-                    .split(" ")
-                    .map((p) => p.charAt(0))
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()}
-                </span>
+                <Image
+                  src={mentor.avatarUrl}
+                  alt=""
+                  width={56}
+                  height={56}
+                  className="size-14 shrink-0 rounded-full border border-hairline object-cover"
+                />
                 <div className="min-w-0">
                   <p className="font-display text-base text-ink">{mentor.name}</p>
                   <p className="text-[13px] text-primary">{mentor.role}</p>
