@@ -60,10 +60,14 @@ export function MockupProduto() {
           <span aria-hidden="true" className="w-[38px] shrink-0" />
         </div>
 
-        {/* O corpo volta para `surface`: é a "página" do app falso, e os cartões
-            de dentro são `elevated`. Sem isso a moldura elevada engoliria os dois. */}
-        <div className="flex bg-surface">
-          <div className="hidden w-[150px] shrink-0 flex-col gap-3 border-r border-hairline p-3 sm:flex lg:w-[204px] lg:gap-4 lg:p-4">
+        {/* A "página" do app falso usa a MESMA malha de marca que a área
+            logada de verdade (ver `src/app/app/layout.tsx`): sem ela, esta
+            prévia ficava lisa e cinza enquanto o app real já é colorido, e a
+            "foto do produto" parecia mostrar uma versão mais antiga dele. A
+            coluna lateral continua opaca por cima, do jeito que já é lá
+            dentro — a malha fica só no corpo. */}
+        <div className="malha-cortex flex">
+          <div className="hidden w-[150px] shrink-0 flex-col gap-3 border-r border-hairline bg-surface p-3 sm:flex lg:w-[204px] lg:gap-4 lg:p-4">
             <Logo className="[&_img]:size-5 [&_span]:text-xs lg:[&_img]:size-6 lg:[&_span]:text-sm" />
 
             <ul className="flex flex-col gap-0.5">
