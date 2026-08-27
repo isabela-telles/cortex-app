@@ -1,6 +1,7 @@
 "use client"
 
 import { useParams, notFound } from "next/navigation"
+import Image from "next/image"
 import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
@@ -33,11 +34,25 @@ export default function PaginaArtigo() {
         acoes={<Badge variante="destaque">{copy.categorias[artigo.category]}</Badge>}
       />
 
-      <Card>
+      <Card className="overflow-hidden">
+        <div className="flex h-[240px] items-center justify-center bg-elevated">
+          <Image
+            src={artigo.imageUrl}
+            alt=""
+            width={600}
+            height={240}
+            className="h-full w-full object-contain"
+          />
+        </div>
         <CardConteudo className="flex flex-col gap-4 py-7">
-          <p className="text-[13px] text-muted">
-            {artigo.author} · {dataPorExtenso(artigo.publishedAt.slice(0, 10))}
-          </p>
+          <div className="flex items-center gap-2.5">
+            <span className="realce-interno grid size-8 shrink-0 place-items-center rounded-full bg-elevated text-ink">
+              <Icone nome="brain" className="size-4" />
+            </span>
+            <p className="text-[13px] text-muted">
+              {artigo.author} · {dataPorExtenso(artigo.publishedAt.slice(0, 10))}
+            </p>
+          </div>
           <p className="text-sm leading-relaxed whitespace-pre-line text-ink">{artigo.body}</p>
         </CardConteudo>
       </Card>
