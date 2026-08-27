@@ -565,12 +565,15 @@ export const sistema = {
 export const entrada = {
   voltar: "Back to the site",
 
-  titulo: "Sign in to keep learning",
+  titulo: "The next step towards your future",
   subtitulo:
-    "This is the team's tool, and it's here whenever you have fifteen minutes. No spreadsheets, no complicated setup, no notifications chasing you.",
+    "CORTEX helps adults change careers with confidence — find what you're good at, learn at your own pace, and get support from real mentors.",
+
+  erroEntrada: "That email or password doesn't match. Try again, or reset your password.",
 
   google: {
     botao: "Continue with Google",
+    botaoWeb: "Sign in with Google",
     ajuda: "Not connected yet. The button shows the setup steps.",
     ajudaLigado: "You'll go to Google to choose an account, then come right back into the app.",
 
@@ -585,16 +588,17 @@ export const entrada = {
   },
 
   separador: "or",
+  separadorWeb: "or continue with",
 
   campos: {
-    username: {
-      rotulo: "Your name or email",
-      placeholder: "Marina Alvarenga or marina@ourteam.com",
-      ajuda: "Optional. It's what shows up at the top of the app.",
-      erro: "That email looks incomplete. Check the @ and the domain, or leave the field blank.",
+    email: {
+      rotulo: "Email address",
+      placeholder: "you@example.com",
+      erro: "That email looks incomplete. Check the @ and the domain.",
     },
     password: {
       rotulo: "Password",
+      placeholder: "Enter your password",
       ajuda: "Stays in this browser only. It's never sent anywhere or saved.",
       erro: "Needs at least 4 characters.",
     },
@@ -610,24 +614,35 @@ export const entrada = {
   },
 
   esqueciSenha: "Forgot your password?",
+  novoAqui: "New here?",
   criarConta: "Create an account",
+
+  web: {
+    heroTitulo: "Navigate your career transition with confidence.",
+    heroTexto:
+      "Explore complex concepts, evaluate your learning limits with structured quizzes, and gain direct tutoring from domain professionals.",
+    copyright: "© 2026 Cortex Labs. All rights reserved.",
+    titulo: "Sign in",
+    subtitulo: "Enter your credentials to access your dashboard.",
+    erroEntrada: "That password didn't work. Try again, or reset it below.",
+    naoTemConta: "Don't have an account?",
+  },
 
   recuperar: {
     voltar: "Back to sign in",
     titulo: "Reset your password",
-    subtitulo:
-      "Enter your email and we'll send a link to get back in. Like the rest of this demo, nothing is actually sent — it's here to show the flow.",
-    rotuloEmail: "Email",
-    placeholderEmail: "marina@ourteam.com",
+    subtitulo: "Tell us the email you signed up with and we'll send a link to set a new password.",
+    rotuloEmail: "Email address",
+    placeholderEmail: "you@example.com",
     erroEmail: "That email looks incomplete. Check the @ and the domain.",
     enviar: "Send reset link",
     enviando: "Sending",
     enviado: {
       titulo: "Check your email",
-      texto: "If an account exists for that address, a reset link is on its way.",
+      texto: "If an account exists for {{email}}, a reset link is on its way.",
     },
-    reenviar: "Send it again",
-    contagemPrefixo: "Send it again in ",
+    reenviar: "Resend email",
+    contagemPrefixo: "Resend in ",
   },
 
   modalGoogle: {
