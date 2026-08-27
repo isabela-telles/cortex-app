@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
@@ -22,11 +23,20 @@ export default function PaginaBlog() {
           <EstadoVazio icone={<Icone nome="newspaper" />} titulo={sistema.vazio.titulo} />
         </Card>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-4 sm:grid-cols-2" style={{ gridAutoRows: "1fr" }}>
           {dados.articles.map((artigo) => (
-            <Link key={artigo.id} href={`/app/blog/${artigo.id}`}>
-              <Card interativo>
-                <CardConteudo className="flex flex-col gap-2 py-5">
+            <Link key={artigo.id} href={`/app/blog/${artigo.id}`} className="flex">
+              <Card interativo className="flex w-full flex-col overflow-hidden">
+                <div className="flex h-[200px] shrink-0 items-center justify-center bg-elevated">
+                  <Image
+                    src={artigo.imageUrl}
+                    alt=""
+                    width={400}
+                    height={200}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <CardConteudo className="flex flex-1 flex-col gap-2 py-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variante="destaque">{copy.categorias[artigo.category]}</Badge>
                     <span className="text-[12px] text-muted">{dataCurta(artigo.publishedAt.slice(0, 10))}</span>
