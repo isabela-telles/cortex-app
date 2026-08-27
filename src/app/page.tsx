@@ -29,7 +29,10 @@ import { RodapeMarketing } from "@/components/marketing/rodape-marketing"
  */
 export default function PaginaInicial() {
   return (
-    <div className="flex min-h-dvh flex-col">
+    // `.malha-cortex` é o mesmo fundo de marca que a área logada usa em toda
+    // tela (ver `src/app/app/layout.tsx`): sem ele, a landing pública ficava
+    // com um branco liso que não parecia o mesmo produto do login pra cá.
+    <div className="malha-cortex flex min-h-dvh flex-col">
       <CabecalhoMarketing />
 
       {/* A primeira parada do tour de boas-vindas mora aqui, ancorada no botão

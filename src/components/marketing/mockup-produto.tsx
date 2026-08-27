@@ -1,7 +1,8 @@
 import { Icone } from "@/components/app/icone"
 import { Logo } from "@/components/app/logo"
-import { landing, sistema } from "@/content/site"
+import { landing } from "@/content/site"
 import { cn } from "@/lib/cn"
+import { NAV } from "@/lib/nav"
 
 /**
  * A imagem do herói, montada em HTML.
@@ -66,7 +67,7 @@ export function MockupProduto() {
             <Logo className="[&_img]:size-5 [&_span]:text-xs lg:[&_img]:size-6 lg:[&_span]:text-sm" />
 
             <ul className="flex flex-col gap-0.5">
-              {sistema.nav.map((item, indice) => {
+              {NAV.map((item, indice) => {
                 const ativo = indice === 0
 
                 return (

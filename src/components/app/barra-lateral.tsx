@@ -6,28 +6,16 @@ import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { sistema } from "@/content/site"
 import { cn } from "@/lib/cn"
+import { NAV } from "@/lib/nav"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
-import { Icone, type NomeIcone } from "./icone"
+import { Icone } from "./icone"
 import { Logo } from "./logo"
 
 type PropsBarraLateral = {
   aberta: boolean
   aoFechar: () => void
 }
-
-type ItemNav = { rotulo: string; href: string; icone: NomeIcone; grupo: string[] }
-
-/** Os sete itens do protótipo original (`webNav`), na mesma ordem. */
-const NAV: ItemNav[] = [
-  { rotulo: "Home", href: "/app", icone: "home", grupo: ["/app"] },
-  { rotulo: "Learn", href: "/app/learn", icone: "brain", grupo: ["/app/learn"] },
-  { rotulo: "Quizzes", href: "/app/quizzes", icone: "quebra-cabeca", grupo: ["/app/quizzes"] },
-  { rotulo: "Mentoring", href: "/app/mentoring", icone: "users", grupo: ["/app/mentoring"] },
-  { rotulo: "Blog", href: "/app/blog", icone: "newspaper", grupo: ["/app/blog"] },
-  { rotulo: "Events", href: "/app/events", icone: "calendar", grupo: ["/app/events"] },
-  { rotulo: "Credits", href: "/app/wallet", icone: "dinheiro", grupo: ["/app/wallet"] },
-]
 
 function ehAtivo(atual: string, grupo: string[]) {
   return grupo.some((href) => atual === href || atual.startsWith(`${href}/`))

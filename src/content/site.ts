@@ -159,18 +159,7 @@ export const landing = {
 
 /** Rótulos do sistema. Renomeie aqui e o menu, os títulos e os vazios acompanham. */
 export const sistema = {
-  nav: [
-    { rotulo: "Home", href: "/app", icone: "home" },
-    { rotulo: "Career Quiz", href: "/app/career-quiz", icone: "compass" },
-    { rotulo: "Learn", href: "/app/learn", icone: "brain" },
-    { rotulo: "Quizzes", href: "/app/quizzes", icone: "check-square" },
-    { rotulo: "Game", href: "/app/game", icone: "trophy" },
-    { rotulo: "Progress", href: "/app/progress", icone: "trending-up" },
-    { rotulo: "Blog", href: "/app/blog", icone: "newspaper" },
-    { rotulo: "Mentoring", href: "/app/mentoring", icone: "users" },
-    { rotulo: "Settings", href: "/app/settings", icone: "settings" },
-    { rotulo: "UX Challenge", href: "/app/challenge", icone: "sparkles" },
-  ],
+  /** O menu principal em si mora em `src/lib/nav.ts`, importado por quem precisar dele. */
 
   /**
    * Textos da casca da área logada (menu, topo, estados de carregamento).
