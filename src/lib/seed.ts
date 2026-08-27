@@ -480,6 +480,7 @@ export const SEED: Data = {
       startsAt: "2026-09-12T15:00:00.000Z",
       seats: 40,
       imageUrl: "/images/event-1.png",
+      hostMentorId: "men-1",
     },
     {
       id: "ev-2",
@@ -490,6 +491,7 @@ export const SEED: Data = {
       startsAt: "2026-09-19T17:30:00.000Z",
       seats: 30,
       imageUrl: "/images/event-2.png",
+      hostMentorId: "men-2",
     },
     {
       id: "ev-3",
@@ -500,6 +502,7 @@ export const SEED: Data = {
       startsAt: "2026-09-26T23:00:00.000Z",
       seats: 60,
       imageUrl: "/images/event-3.png",
+      hostMentorId: "men-3",
     },
   ],
 
