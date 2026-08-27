@@ -1,29 +1,29 @@
 {
   "$comment": "O visual inteiro do app sai daqui. Troque estes valores (ou peça para a IA trocar) e a landing, o sistema e o Storybook mudam juntos. Os 71 sistemas disponíveis estão em src/lib/design-systems.json.",
-  "id": "framer",
-  "name": "Framer",
-  "mode": "dark",
+  "id": "cortex",
+  "name": "Cortex",
+  "mode": "light",
   "tokens": {
-    "canvas": "#090909",
-    "surface": "#141414",
-    "surfaceElevated": "#222222",
-    "ink": "#ffffff",
-    "inkMuted": "#909090",
-    "primary": "#ffffff",
-    "primaryInk": "#111111",
-    "primaryHover": "#d1d1d1",
-    "hairline": "#262626",
-    "success": "#4ade80",
-    "danger": "#f87171",
-    "warning": "#fbbf24"
+    "canvas": "#FFFFFF",
+    "surface": "#FDFDFF",
+    "surfaceElevated": "#F7F9FE",
+    "ink": "#0B0B0C",
+    "inkMuted": "#4A4F5C",
+    "primary": "#E0AFFF",
+    "primaryInk": "#000000",
+    "primaryHover": "#8A4FC4",
+    "hairline": "#E7E8EA",
+    "success": "#0F5C43",
+    "danger": "#8E1F1F",
+    "warning": "#92400E"
   },
   "type": {
-    "display": "GT Walsheim Framer Medium, var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
-    "body": "Inter Variable, var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
-    "displayWeight": 500,
-    "tracking": "-0.055em"
+    "display": "var(--font-syne), var(--font-hanken), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
+    "body": "var(--font-hanken), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
+    "displayWeight": 800,
+    "tracking": "-0.01em"
   },
-  "radius": "10px",
-  "radiusSurface": "10px",
-  "radiusFine": "10px"
+  "radius": "12px",
+  "radiusSurface": "16px",
+  "radiusFine": "8px"
 }
