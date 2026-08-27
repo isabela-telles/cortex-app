@@ -1,8 +1,9 @@
 "use client"
 
 import type { RefObject } from "react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { buscarGlobal } from "@/lib/busca"
 import { latestCareerResult, totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 import type { Sessao } from "@/lib/types"
@@ -40,6 +41,21 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
   const [acessAberto, setAcessAberto] = useState(false)
   const [notifsAberto, setNotifsAberto] = useState(false)
 
+  const [busca, setBusca] = useState("")
+  const [buscaAberta, setBuscaAberta] = useState(false)
+  const refBusca = useRef<HTMLDivElement>(null)
+  const resultadosBusca = buscarGlobal(dados, busca)
+
+  useEffect(() => {
+    function aoClicarFora(evento: MouseEvent) {
+      if (refBusca.current && !refBusca.current.contains(evento.target as Node)) {
+        setBuscaAberta(false)
+      }
+    }
+    document.addEventListener("mousedown", aoClicarFora)
+    return () => document.removeEventListener("mousedown", aoClicarFora)
+  }, [])
+
   return (
     <>
       {/* `.fio-base` é o fio de luz por dentro da base mais a sombra curta por
@@ -68,17 +84,58 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
         </div>
 
         {/* Desktop: busca à esquerda, ícones e perfil à direita — como no
-            painel web do protótipo. Sem backend de busca ainda: o campo é
-            real, mas não filtra nada por trás. */}
-        <div
-          className="hidden h-11 w-full max-w-[380px] items-center gap-2.5 rounded-2xl border border-hairline px-3.5 lg:flex"
-          style={{ background: "#FDFDFF" }}
-        >
-          <Icone nome="busca" className="size-[22px] shrink-0 text-ink" />
-          <input
-            placeholder="Search topics, mentors, articles"
-            className="w-full bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
-          />
+            painel web do protótipo. Filtra tópicos, mentores e artigos de
+            verdade (ver `src/lib/busca.ts`); escolher um resultado navega e
+            fecha o campo. */}
+        <div ref={refBusca} className="relative hidden w-full max-w-[380px] lg:block">
+          <div
+            className="flex h-11 w-full items-center gap-2.5 rounded-2xl border border-hairline px-3.5"
+            style={{ background: "#FDFDFF" }}
+          >
+            <Icone nome="busca" className="size-[22px] shrink-0 text-ink" />
+            <input
+              value={busca}
+              onChange={(evento) => {
+                setBusca(evento.target.value)
+                setBuscaAberta(true)
+              }}
+              onFocus={() => setBuscaAberta(true)}
+              onKeyDown={(evento) => {
+                if (evento.key === "Escape") setBuscaAberta(false)
+              }}
+              placeholder="Search topics, mentors, articles"
+              className="w-full bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
+            />
+          </div>
+
+          {buscaAberta && busca.trim().length > 0 && (
+            <div className="superficie-elevada absolute top-[calc(100%+8px)] left-0 z-40 w-full overflow-hidden rounded-2xl border border-hairline py-2 shadow-lg">
+              {resultadosBusca.length === 0 ? (
+                <p className="px-4 py-3 text-sm text-muted">No results for &ldquo;{busca}&rdquo;.</p>
+              ) : (
+                <ul>
+                  {resultadosBusca.map((r) => (
+                    <li key={r.id}>
+                      <Link
+                        href={r.href}
+                        onClick={() => {
+                          setBusca("")
+                          setBuscaAberta(false)
+                        }}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-elevated"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-ink">{r.titulo}</span>
+                          <span className="block truncate text-[13px] text-muted">{r.subtitulo}</span>
+                        </span>
+                        <span className="shrink-0 text-[11px] text-muted">{r.tipo}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="ml-auto hidden min-w-0 items-center gap-2 lg:flex">
@@ -99,7 +156,10 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
             <span className="text-[15px] font-semibold text-ink">{creditos}</span>
           </Link>
 
-          <Link href="/app/settings" className="flex h-11 items-center gap-2.5 rounded-full pl-2">
+          {/* Não é link: a página de configurações foi esvaziada (sem seletor
+              de tema, sem troca de trilha), então o avatar/nome só mostra
+              quem está logado — não leva a lugar nenhum. */}
+          <div className="flex h-11 items-center gap-2.5 rounded-full pl-2">
             <span
               aria-hidden="true"
               className="grid size-10 shrink-0 place-items-center rounded-full bg-[#E0AFFF] text-[15px] font-bold text-ink"
@@ -111,7 +171,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
               <span className="truncate text-[15px] font-semibold text-ink">{sessao.nome}</span>
               <span className="truncate text-[13px] font-medium text-muted">{pathLine}</span>
             </span>
-          </Link>
+          </div>
         </div>
       </header>
 
