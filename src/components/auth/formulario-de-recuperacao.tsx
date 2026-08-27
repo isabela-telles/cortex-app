@@ -63,70 +63,86 @@ export function FormularioDeRecuperacao() {
   }
 
   const contagem = `0:${String(restante).padStart(2, "0")}`
+  const emailMostrado = email.trim() || entrada.recuperar.placeholderEmail
+  const textoEnviado = entrada.recuperar.enviado.texto.replace("{{email}}", emailMostrado)
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-center px-5 py-12 sm:px-8">
-      <Logo className="realce-marca self-start" />
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      <aside className="hidden shrink-0 flex-col justify-between bg-elevated p-14 lg:flex lg:w-[42%] xl:px-20">
+        <Logo className="[&_svg]:size-[52px] [&_span]:text-[38px]" />
 
-      <div className="superficie-elevada fio-luz mt-8 overflow-hidden rounded-ds-surface border border-hairline p-6 sm:p-8">
-        {enviado ? (
-          <div>
-            <span className="superficie-elevada flex size-10 items-center justify-center rounded-ds text-primary">
-              <Icone nome="email" className="size-[18px]" />
-            </span>
-            <h1 className="mt-4 font-display text-2xl text-ink sm:text-[28px] sm:leading-tight">
-              {entrada.recuperar.enviado.titulo}
-            </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-muted">
-              {entrada.recuperar.enviado.texto}
-            </p>
+        <div className="flex max-w-[34ch] flex-col gap-5">
+          <h1 className="text-[40px] leading-[1.3] font-semibold text-ink text-balance">
+            {entrada.web.heroTitulo}
+          </h1>
+          <p className="text-[17px] leading-relaxed text-muted">{entrada.web.heroTexto}</p>
+        </div>
 
-            <Button
-              type="button"
-              variante="secundaria"
-              tamanho="lg"
-              larguraTotal
-              disabled={restante > 0}
-              onClick={reenviar}
-              className="mt-7"
-            >
-              {restante > 0 ? `${entrada.recuperar.contagemPrefixo}${contagem}` : entrada.recuperar.reenviar}
-            </Button>
-          </div>
-        ) : (
-          <div>
-            <h1 className="font-display text-2xl text-ink sm:text-[28px] sm:leading-tight">
-              {entrada.recuperar.titulo}
-            </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-muted">{entrada.recuperar.subtitulo}</p>
+        <span className="text-[13px] font-medium text-muted">{entrada.web.copyright}</span>
+      </aside>
 
-            <form onSubmit={enviar} noValidate className="mt-7 flex flex-col gap-4">
-              <Input
-                rotulo={entrada.recuperar.rotuloEmail}
-                placeholder={entrada.recuperar.placeholderEmail}
-                erro={erro || undefined}
-                value={email}
-                onChange={(evento) => {
-                  setEmail(evento.target.value)
-                  if (erro) setErro("")
-                }}
-                autoComplete="email"
-              />
+      <div className="flex flex-1 flex-col">
+        <header className="flex h-16 shrink-0 items-center gap-1 px-2">
+          <Link
+            href="/login"
+            aria-label={entrada.recuperar.voltar}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-elevated"
+          >
+            <Icone nome="seta-esquerda" className="size-5" />
+          </Link>
+          <span className="text-[18px] font-semibold text-ink">{entrada.recuperar.titulo}</span>
+        </header>
 
-              <Button type="submit" tamanho="lg" larguraTotal carregando={enviando} className="mt-2">
-                {enviando ? entrada.recuperar.enviando : entrada.recuperar.enviar}
-              </Button>
-            </form>
-          </div>
-        )}
+        <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center gap-5 px-6 py-8 lg:max-w-[380px] lg:px-0">
+          {enviado ? (
+            <div className="flex flex-col items-center gap-5 text-center">
+              <span className="flex size-24 items-center justify-center rounded-full bg-elevated">
+                <Icone nome="check" className="size-9 text-ink" />
+              </span>
+              <h2 className="text-[28px] leading-tight font-semibold text-ink">
+                {entrada.recuperar.enviado.titulo}
+              </h2>
+              <p className="text-[17px] leading-relaxed text-muted">{textoEnviado}</p>
 
-        <Link
-          href="/login"
-          className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-muted transition-colors duration-150 hover:text-ink"
-        >
-          <Icone nome="seta-esquerda" className="size-4" />
-          {entrada.recuperar.voltar}
-        </Link>
+              <button
+                type="button"
+                disabled={restante > 0}
+                onClick={reenviar}
+                className="flex h-[52px] w-full items-center justify-center gap-2 rounded-ds-surface bg-elevated text-[15px] font-semibold text-muted disabled:cursor-not-allowed"
+              >
+                <Icone nome="email" className="size-5" />
+                {restante > 0 ? `${entrada.recuperar.contagemPrefixo}${contagem}` : entrada.recuperar.reenviar}
+              </button>
+
+              <Link href="/login" className="text-[16px] font-semibold text-ink hover:opacity-70">
+                {entrada.recuperar.voltar}
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-5">
+              <p className="text-[17px] leading-relaxed text-muted">{entrada.recuperar.subtitulo}</p>
+
+              <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+                <Input
+                  rotulo={entrada.recuperar.rotuloEmail}
+                  placeholder={entrada.recuperar.placeholderEmail}
+                  erro={erro || undefined}
+                  value={email}
+                  onChange={(evento) => {
+                    setEmail(evento.target.value)
+                    if (erro) setErro("")
+                  }}
+                  type="email"
+                  autoComplete="email"
+                />
+
+                <Button type="submit" tamanho="lg" larguraTotal carregando={enviando} className="rounded-full">
+                  {enviando ? entrada.recuperar.enviando : entrada.recuperar.enviar}
+                </Button>
+              </form>
+            </div>
+          )}
+        </main>
       </div>
     </div>
   )
