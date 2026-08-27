@@ -1,7 +1,9 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
+import { PainelPagamento } from "@/components/app/painel-pagamento"
 import { formatarCarimbo } from "@/lib/formato"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
@@ -15,6 +17,7 @@ const PACOTES = [
 export default function PaginaCreditos() {
   const { dados, buyCreditPack } = useDados()
   const creditos = totalCredits(dados)
+  const [pacoteEscolhido, setPacoteEscolhido] = useState<(typeof PACOTES)[number] | null>(null)
 
   const historico = [
     ...dados.quizAttempts.map((qa) => ({
@@ -56,7 +59,7 @@ export default function PaginaCreditos() {
           <button
             key={p.quantidade}
             type="button"
-            onClick={() => buyCreditPack(p.quantidade, p.preco)}
+            onClick={() => setPacoteEscolhido(p)}
             className="flex flex-1 flex-col items-center gap-1 rounded-2xl bg-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
           >
             <span className="text-lg font-bold text-ink">{p.quantidade}</span>
@@ -65,7 +68,8 @@ export default function PaginaCreditos() {
         ))}
       </div>
       <p className="-mt-2 text-[12.5px] leading-relaxed text-muted">
-        Simulated like the rest of this demo: no payment is actually taken, credits are added right away.
+        Simulated like the rest of this demo: picking a pack opens a fake payment step, and no card is
+        ever actually charged.
       </p>
 
       <div className="flex flex-col gap-2">
@@ -94,6 +98,12 @@ export default function PaginaCreditos() {
           ))
         )}
       </div>
+
+      <PainelPagamento
+        pacote={pacoteEscolhido}
+        aoFechar={() => setPacoteEscolhido(null)}
+        aoConfirmar={(p) => buyCreditPack(p.quantidade, p.preco)}
+      />
     </div>
   )
 }
