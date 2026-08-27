@@ -75,7 +75,7 @@ export default function PaginaInicial() {
           tint: "#EDE3FF",
           titulo: "Credits",
           meta: `${creditos} available`,
-          href: "/app/progress",
+          href: "/app/wallet",
         },
       ]
     : [
