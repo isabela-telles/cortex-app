@@ -470,7 +470,38 @@ h4 {
     Vai no `filter` do próprio SVG, então acompanha o desenho em vez de virar um
     quadrado luminoso atrás dele.
   */
-  .realce-marca svg {
+  .realce-marca img {
     filter: drop-shadow(0 1px 6px color-mix(in srgb, var(--ds-primary) 45%, transparent));
+  }
+
+  /*
+    Malha da marca: grão sobre um mesh radial roxo/azul/verde-menta, como no
+    protótipo original (splash, painel de marca do login). Só existe no claro
+    por enquanto — o token de tema não cobre imagem de fundo, então isto fica
+    fixo aqui em vez de no design-system.json.
+  */
+  .malha-cortex {
+    background-image:
+      url("/brand/grain-soft.png"),
+      radial-gradient(78% 62% at 16% 10%, rgba(224, 175, 255, 0.95) 0%, rgba(224, 175, 255, 0.5) 38%, rgba(224, 175, 255, 0) 76%),
+      radial-gradient(72% 56% at 90% 6%, rgba(180, 224, 255, 0.98) 0%, rgba(180, 224, 255, 0.54) 38%, rgba(180, 224, 255, 0) 76%),
+      radial-gradient(92% 54% at 44% 74%, rgba(165, 255, 221, 0.78) 0%, rgba(165, 255, 221, 0.36) 38%, rgba(165, 255, 221, 0) 76%);
+    background-color: #ffffff;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    background-size: 170px 170px, auto, auto, auto;
+    background-position: center, center, center, center;
+  }
+
+  /* Mesma malha, um pouco mais saturada — o painel de marca ao lado do formulário. */
+  .malha-cortex-painel {
+    background-image:
+      url("/brand/grain-soft.png"),
+      radial-gradient(70% 62% at 12% 6%, rgba(224, 175, 255, 0.98) 0%, rgba(224, 175, 255, 0.52) 40%, rgba(224, 175, 255, 0) 78%),
+      radial-gradient(64% 56% at 90% 4%, rgba(180, 224, 255, 1) 0%, rgba(180, 224, 255, 0.56) 40%, rgba(180, 224, 255, 0) 78%),
+      radial-gradient(84% 62% at 48% 94%, rgba(165, 255, 221, 0.92) 0%, rgba(165, 255, 221, 0.42) 40%, rgba(165, 255, 221, 0) 78%);
+    background-color: #ffffff;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    background-size: 170px 170px, auto, auto, auto;
+    background-position: center, center, center, center;
   }
 }
