@@ -114,6 +114,7 @@ export type EventItem = {
   startsAt: string
   seats: number
   imageUrl: string
+  hostMentorId: string
 }
 
 /** Uma inscrição num evento. Cancelar remove o registro, não marca como cancelado. */
