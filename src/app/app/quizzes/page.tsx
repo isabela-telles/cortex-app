@@ -3,9 +3,10 @@
 import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
-import { Badge, Card, CardConteudo, EstadoVazio } from "@/components/ui"
+import { Card, CardConteudo, EstadoVazio } from "@/components/ui"
 import { sistema } from "@/content/site"
 import { tintaDaTrilha } from "@/lib/career-path-color"
+import { corDoNivel } from "@/lib/nivel-color"
 import { useDados } from "@/lib/store"
 
 const copy = sistema.quizzes
@@ -19,7 +20,7 @@ export default function PaginaQuizzes() {
 
       {dados.quizzes.length === 0 ? (
         <Card>
-          <EstadoVazio icone={<Icone nome="check-square" />} titulo={sistema.vazio.titulo} />
+          <EstadoVazio icone={<Icone nome="quebra-cabeca" />} titulo={sistema.vazio.titulo} />
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
@@ -39,7 +40,7 @@ export default function PaginaQuizzes() {
                       className="flex size-10 shrink-0 items-center justify-center rounded-ds-fine"
                       style={{ background: tinta }}
                     >
-                      <Icone nome="check-square" className="size-[18px]" style={{ color: "#000000" }} />
+                      <Icone nome="quebra-cabeca" className="size-[18px]" style={{ color: "#000000" }} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-base text-ink">{quiz.title}</p>
@@ -48,9 +49,12 @@ export default function PaginaQuizzes() {
                       </p>
                     </div>
                     <div className="hidden shrink-0 flex-col items-end gap-1.5 sm:flex">
-                      <Badge variante="neutra" className="capitalize">
+                      <span
+                        className="rounded-full px-2.5 py-1 text-xs font-medium capitalize"
+                        style={corDoNivel(quiz.level)}
+                      >
                         {copy.nivel[quiz.level]}
-                      </Badge>
+                      </span>
                       {ultima && (
                         <span className="text-[11px] text-muted">
                           {ultima.score}%

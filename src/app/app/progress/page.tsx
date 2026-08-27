@@ -31,7 +31,7 @@ export default function PaginaProgress() {
           valor={`${aprendidos.size} / ${dados.topics.length}`}
         />
         <Metrica
-          icone="check-square"
+          icone="quebra-cabeca"
           rotulo={copy.quizzes.rotulo}
           dica={copy.quizzes.dica}
           valor={String(dados.quizAttempts.length)}

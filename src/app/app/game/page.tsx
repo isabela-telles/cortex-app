@@ -82,7 +82,7 @@ export default function PaginaGame() {
             <button key={quiz.id} type="button" onClick={() => { setQuizId(quiz.id); setEtapa("jogando") }}>
               <Card interativo>
                 <CardConteudo className="flex items-center gap-3">
-                  <Icone nome="check-square" className="size-4 text-primary" />
+                  <Icone nome="quebra-cabeca" className="size-4 text-primary" />
                   <span className="text-sm text-ink">{quiz.title}</span>
                 </CardConteudo>
               </Card>
