@@ -94,6 +94,7 @@ export type Article = {
   body: string
   author: string
   publishedAt: string
+  imageUrl: string
 }
 
 export type Mentor = {
@@ -102,6 +103,32 @@ export type Mentor = {
   role: string
   bio: string
   focusPathIds: string[]
+  avatarUrl: string
+}
+
+export type EventItem = {
+  id: string
+  title: string
+  description: string
+  location: string
+  startsAt: string
+  seats: number
+  imageUrl: string
+}
+
+/** Uma inscrição num evento. Cancelar remove o registro, não marca como cancelado. */
+export type EventRegistration = {
+  id: string
+  eventId: string
+  registeredAt: string
+}
+
+/** Compra de créditos simulada, como o resto do app: sem gateway de pagamento real por trás. */
+export type CreditPurchase = {
+  id: string
+  amount: number
+  price: string
+  purchasedAt: string
 }
 
 export type Data = {
@@ -113,6 +140,9 @@ export type Data = {
   topicProgress: TopicProgress[]
   articles: Article[]
   mentors: Mentor[]
+  events: EventItem[]
+  eventRegistrations: EventRegistration[]
+  creditPurchases: CreditPurchase[]
 }
 
 /**
