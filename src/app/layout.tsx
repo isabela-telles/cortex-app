@@ -1,13 +1,27 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Inter, Syne, Hanken_Grotesk } from "next/font/google"
 import { designSystem, toCssVars } from "@/lib/design-system"
 import { marca } from "@/content/site"
 import "./globals.css"
 
-// Fonte padrão do projeto. O design-system.json aponta para --font-inter; se você
+// Fonte de fallback do projeto. O design-system.json aponta para --font-inter; se você
 // trocar por outra família lá, o navegador cai no fallback sem quebrar o layout.
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+})
+
+// Tipografia do tema Cortex: Syne no display, Hanken Grotesk no corpo.
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  display: "swap",
+})
+
+const hankenGrotesk = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
   display: "swap",
 })
@@ -25,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full`}
+      className={`${inter.variable} ${syne.variable} ${hankenGrotesk.variable} h-full`}
       style={vars}
       data-ds={designSystem.id}
       data-mode={designSystem.mode}
