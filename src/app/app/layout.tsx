@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
+import { BarraInferior } from "@/components/app/barra-inferior"
 import { BarraLateral } from "@/components/app/barra-lateral"
 import { BarraSuperior } from "@/components/app/barra-superior"
 import { Logo } from "@/components/app/logo"
@@ -78,11 +79,13 @@ export default function LayoutSistema({ children }: { children: React.ReactNode 
           // O tour de boas-vindas aponta pra este bloco. Ver src/content/tour.ts.
           data-tour="conteudo"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1200px] px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full max-w-[1200px] px-4 py-6 pb-24 focus:outline-none sm:px-6 lg:px-8 lg:py-8 lg:pb-8"
         >
           {children}
         </main>
       </div>
+
+      <BarraInferior />
 
       {/* Roda uma vez, na primeira visita, e não desenha nada fora disso. Fica
           aqui na casca porque as paradas apontam pro menu e pro topo, que só
