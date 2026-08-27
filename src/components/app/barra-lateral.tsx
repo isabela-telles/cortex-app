@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { sistema } from "@/content/site"
 import { cn } from "@/lib/cn"
-import { Icone } from "./icone"
+import { totalCredits } from "@/lib/progress"
+import { useDados } from "@/lib/store"
+import { Icone, type NomeIcone } from "./icone"
 import { Logo } from "./logo"
 
 type PropsBarraLateral = {
@@ -14,15 +16,32 @@ type PropsBarraLateral = {
   aoFechar: () => void
 }
 
-/** `/app` só casa exato; os demais também valem para rotas filhas (`/app/clientes/abc`). */
-function ehAtivo(atual: string, href: string) {
-  if (href === "/app") return atual === "/app"
-  return atual === href || atual.startsWith(`${href}/`)
+type ItemNav = { rotulo: string; href: string; icone: NomeIcone; grupo: string[] }
+
+/**
+ * Os sete itens do protótipo original (`webNav`), na mesma ordem. "Events"
+ * ainda não é uma funcionalidade real deste app — aponta para o Blog até
+ * existir uma página própria.
+ */
+const NAV: ItemNav[] = [
+  { rotulo: "Home", href: "/app", icone: "home", grupo: ["/app"] },
+  { rotulo: "Learn", href: "/app/learn", icone: "brain", grupo: ["/app/learn"] },
+  { rotulo: "Quizzes", href: "/app/quizzes", icone: "quebra-cabeca", grupo: ["/app/quizzes"] },
+  { rotulo: "Mentoring", href: "/app/mentoring", icone: "users", grupo: ["/app/mentoring"] },
+  { rotulo: "Blog", href: "/app/blog", icone: "newspaper", grupo: ["/app/blog"] },
+  { rotulo: "Events", href: "/app/blog", icone: "calendar", grupo: [] },
+  { rotulo: "Credits", href: "/app/progress", icone: "dinheiro", grupo: ["/app/progress"] },
+]
+
+function ehAtivo(atual: string, grupo: string[]) {
+  return grupo.some((href) => atual === href || atual.startsWith(`${href}/`))
 }
 
 export function BarraLateral({ aberta, aoFechar }: PropsBarraLateral) {
   const atual = usePathname()
   const refFechar = useRef<HTMLButtonElement>(null)
+  const { dados } = useDados()
+  const creditos = totalCredits(dados)
 
   // No celular, chegar na rota é o fim da tarefa: o menu sai da frente sozinho.
   useEffect(() => {
@@ -77,14 +96,12 @@ export function BarraLateral({ aberta, aoFechar }: PropsBarraLateral) {
         )}
       />
 
-      {/* 248px é a largura da coluna; o mesmo número aparece no `lg:pl-[248px]`
+      {/* 260px é a largura do protótipo; o mesmo número aparece no `lg:pl-[260px]`
           do layout, que é o que abre espaço para ela no desktop. */}
       <aside
         id="barra-lateral"
         className={cn(
-          // `.painel-lateral` é o fundo com gradiente e o fio de 1px por dentro
-          // da borda direita. A receita mora no globals.css e vale nos 71 temas.
-          "painel-lateral fixed inset-y-0 left-0 z-50 flex w-[248px] max-w-[86vw] flex-col border-r border-hairline",
+          "fixed inset-y-0 left-0 z-50 flex w-[260px] max-w-[86vw] flex-col gap-7 border-r border-hairline bg-canvas p-4",
           "transition-[transform,visibility] duration-200 ease-out",
           // `invisible` tira o menu fechado do foco e do leitor de tela sem
           // precisar de um segundo bloco de markup só para o desktop.
@@ -92,13 +109,8 @@ export function BarraLateral({ aberta, aoFechar }: PropsBarraLateral) {
           "lg:visible lg:translate-x-0"
         )}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-hairline px-4">
-          <Link
-            href="/app"
-            className="realce-marca -mx-1 flex min-w-0 items-center rounded-ds px-1 py-1 transition-opacity hover:opacity-80 pointer-coarse:min-h-11"
-          >
-            <Logo />
-          </Link>
+        <div className="flex shrink-0 items-center justify-between gap-2 px-1">
+          <Logo className="[&_img]:size-[42px] [&_span]:text-[26px]" />
 
           <Button
             ref={refFechar}
@@ -115,54 +127,50 @@ export function BarraLateral({ aberta, aoFechar }: PropsBarraLateral) {
           // O tour de boas-vindas aponta pra este bloco. Ver src/content/tour.ts.
           data-tour="menu"
           aria-label={sistema.casca.navegacao}
-          className="flex-1 overflow-y-auto px-3 py-4"
+          className="flex flex-1 flex-col gap-0.5 overflow-y-auto"
         >
-          <ul className="flex flex-col gap-0.5">
-            {sistema.nav.map((item) => {
-              const ativo = ehAtivo(atual, item.href)
+          {NAV.map((item) => {
+            const ativo = ehAtivo(atual, item.grupo)
 
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={ativo ? "page" : undefined}
-                    // O tour de boas-vindas aponta pra este item. Ver src/content/tour.ts.
-                    data-tour={item.href === "/app/challenge" ? "challenge-menu-item" : undefined}
-                    className={cn(
-                      "group relative flex items-center gap-3 rounded-ds px-3 py-2 text-sm transition-colors pointer-coarse:min-h-11",
-                      // Quatro sinais somados (tarja, superfície elevada, brilho e
-                      // peso do texto) porque a diferença entre `surface` e
-                      // `elevated` é sutil em parte dos 71 temas. Sozinha, ela não
-                      // marcaria nada.
-                      //
-                      // O brilho sai por `filter` porque a `.superficie-elevada` já
-                      // gastou o `box-shadow` com o fio de 1px por dentro.
-                      ativo
-                        ? "superficie-elevada brilho-suave-filtro font-medium text-ink"
-                        : "text-muted hover:bg-elevated hover:text-ink"
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute top-1/2 -left-2 h-6 w-[2px] -translate-y-1/2 rounded-full bg-primary transition-opacity duration-150",
-                        ativo ? "opacity-100" : "opacity-0"
-                      )}
-                    />
-                    <Icone
-                      nome={item.icone}
-                      className={cn(
-                        "size-[18px] shrink-0 transition-colors",
-                        ativo ? "text-primary" : "text-muted group-hover:text-ink"
-                      )}
-                    />
-                    <span className="truncate">{item.rotulo}</span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+            return (
+              <Link
+                key={item.rotulo}
+                href={item.href}
+                aria-current={ativo ? "page" : undefined}
+                className={cn(
+                  "relative flex h-12 items-center gap-3 rounded-xl px-3.5 transition-colors",
+                  ativo ? "bg-elevated" : "hover:bg-elevated"
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-3.5 left-0 h-5 w-1 rounded-full bg-ink transition-opacity",
+                    ativo ? "opacity-100" : "opacity-0"
+                  )}
+                />
+                <Icone nome={item.icone} className="size-[23px] shrink-0 text-ink" />
+                <span className={cn("flex-1 text-[15px] text-ink", ativo ? "font-semibold" : "font-medium")}>
+                  {item.rotulo}
+                </span>
+              </Link>
+            )
+          })}
         </nav>
+
+        <div className="mt-auto flex flex-col gap-3 rounded-3xl p-4" style={{ background: "#FDFDFF" }}>
+          <div className="flex items-center gap-2">
+            <Icone nome="dinheiro" className="size-[22px] text-ink" />
+            <span className="text-lg font-semibold text-ink">{creditos} credits</span>
+          </div>
+          <span className="text-base text-muted">Credits go toward mentoring sessions and quiz retries.</span>
+          <Link
+            href="/app/progress"
+            className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
+          >
+            Add credits
+          </Link>
+        </div>
       </aside>
     </>
   )
