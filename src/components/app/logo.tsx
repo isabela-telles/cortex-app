@@ -1,4 +1,3 @@
-import { Brain } from "lucide-react"
 import { marca } from "@/content/site"
 import { cn } from "@/lib/cn"
 
@@ -9,14 +8,15 @@ type PropsLogo = {
 }
 
 /**
- * O ícone (um cérebro, o mesmo do protótipo original) é pintado com
- * `currentColor` e herda `text-ink`; o nome ao lado sempre sai em Syne 700,
- * a única letra da marca que usa essa fonte — o resto do app é Hanken Grotesk.
+ * A marca é o desenho de contorno do cérebro do protótipo original
+ * (`brain-mark.svg`, a variante de 4 contornos para uso até 80px), sempre
+ * preto puro — nunca filtrada ou tingida — com o nome ao lado em Syne 700,
+ * a única letra da marca que usa essa fonte; o resto do app é Hanken Grotesk.
  */
 export function Logo({ className, somenteSimbolo = false }: PropsLogo) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <Brain className="size-7 shrink-0 text-ink" strokeWidth={1.6} aria-hidden="true" />
+      <img src="/brand/brain-mark.svg" alt="" className="size-7 shrink-0" />
 
       {somenteSimbolo ? (
         <span className="sr-only">{marca.nome}</span>
