@@ -18,19 +18,15 @@ type PropsBarraLateral = {
 
 type ItemNav = { rotulo: string; href: string; icone: NomeIcone; grupo: string[] }
 
-/**
- * Os sete itens do protótipo original (`webNav`), na mesma ordem. "Events"
- * ainda não é uma funcionalidade real deste app — aponta para o Blog até
- * existir uma página própria.
- */
+/** Os sete itens do protótipo original (`webNav`), na mesma ordem. */
 const NAV: ItemNav[] = [
   { rotulo: "Home", href: "/app", icone: "home", grupo: ["/app"] },
   { rotulo: "Learn", href: "/app/learn", icone: "brain", grupo: ["/app/learn"] },
   { rotulo: "Quizzes", href: "/app/quizzes", icone: "quebra-cabeca", grupo: ["/app/quizzes"] },
   { rotulo: "Mentoring", href: "/app/mentoring", icone: "users", grupo: ["/app/mentoring"] },
   { rotulo: "Blog", href: "/app/blog", icone: "newspaper", grupo: ["/app/blog"] },
-  { rotulo: "Events", href: "/app/blog", icone: "calendar", grupo: [] },
-  { rotulo: "Credits", href: "/app/progress", icone: "dinheiro", grupo: ["/app/progress"] },
+  { rotulo: "Events", href: "/app/events", icone: "calendar", grupo: ["/app/events"] },
+  { rotulo: "Credits", href: "/app/wallet", icone: "dinheiro", grupo: ["/app/wallet"] },
 ]
 
 function ehAtivo(atual: string, grupo: string[]) {
@@ -165,7 +161,7 @@ export function BarraLateral({ aberta, aoFechar }: PropsBarraLateral) {
           </div>
           <span className="text-base text-muted">Credits go toward mentoring sessions and quiz retries.</span>
           <Link
-            href="/app/progress"
+            href="/app/wallet"
             className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
           >
             Add credits
