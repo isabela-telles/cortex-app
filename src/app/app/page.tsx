@@ -1,9 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { sistema } from "@/content/site"
+import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
 import { paraISO, somarDias } from "@/lib/formato"
 import { dayStreak, latestCareerResult, learnedTopicIds, totalCredits, weeklyQuizDoneThisWeek } from "@/lib/progress"
 import { useDados, useSessao } from "@/lib/store"
@@ -11,12 +13,22 @@ import { useDados, useSessao } from "@/lib/store"
 const copy = sistema.home
 
 export default function PaginaInicial() {
+  const router = useRouter()
   const { dados } = useDados()
   const sessao = useSessao()
   const [agora] = useState(() => new Date())
 
   const resultado = latestCareerResult(dados)
   const caminho = resultado ? dados.careerPaths.find((c) => c.id === resultado.chosenPathId) : null
+
+  // Login > Career quiz > perguntas > opções de carreira > dashboard: quem
+  // ainda não tem resultado e não disse "Maybe later" nesta sessão é mandado
+  // pro quiz assim que a Home tenta montar, exatamente como no protótipo.
+  useEffect(() => {
+    if (!resultado && !careerQuizFoiAdiado()) {
+      router.replace("/app/career-quiz")
+    }
+  }, [resultado, router])
 
   const primeiroNome = sessao?.nome.trim().split(/\s+/)[0] ?? ""
   const saudacao = saudacaoPara(agora.getHours())

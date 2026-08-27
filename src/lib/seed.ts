@@ -379,16 +379,11 @@ export const SEED: Data = {
     { id: "qa-5", quizId: "qz-ux-wireframes", mode: "weekly", score: 67, selfRating: "okay", opponentName: "", creditsEarned: 15, completedAt: "2026-08-20T07:10:00.000Z" },
   ],
 
-  careerQuizResults: [
-    {
-      id: "cqr-1",
-      strengths: ["You explain ideas clearly, even under time pressure.", "You notice when someone else is confused before they say so.", "You're comfortable learning new tools on your own."],
-      weaknesses: ["You tend to avoid numbers and spreadsheets when you can.", "You haven't worked with wireframing or prototyping tools yet."],
-      recommendedPathIds: ["cp-ux", "cp-instructional"],
-      chosenPathId: "cp-ux",
-      completedAt: "2026-08-08T18:30:00.000Z",
-    },
-  ],
+  // Vazio de propósito: com um resultado já aqui, ninguém nunca via o quiz de
+  // carreira ao entrar, porque `latestCareerResult` nunca voltava nulo. O
+  // fluxo Login > quiz > opções de carreira > dashboard depende de a pessoa
+  // chegar sem plano nenhum.
+  careerQuizResults: [],
 
   topicProgress: [
     { id: "tp-1", topicId: "top-ux-research", completedAt: "2026-08-09T07:15:00.000Z" },

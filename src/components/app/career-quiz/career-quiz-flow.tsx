@@ -7,6 +7,7 @@ import { Icone } from "@/components/app/icone"
 import { Badge, Button, Card, CardConteudo } from "@/components/ui"
 import { sistema } from "@/content/site"
 import { resultFromAnswers } from "@/lib/career-quiz"
+import { adiarCareerQuiz } from "@/lib/career-quiz-gate"
 import { useDados } from "@/lib/store"
 import type { CareerQuizResult } from "@/lib/types"
 
@@ -77,9 +78,18 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
             </span>
             <h2 className="font-display text-lg text-ink">{copy.intro.titulo}</h2>
             <p className="max-w-md text-sm leading-relaxed text-muted">{copy.intro.texto}</p>
-            <Button tamanho="lg" iconeDireita={<Icone nome="seta-direita" />} onClick={() => setEtapa("perguntas")}>
-              {copy.intro.acao}
-            </Button>
+            <div className="flex items-center gap-3">
+              <Button tamanho="lg" iconeDireita={<Icone nome="seta-direita" />} onClick={() => setEtapa("perguntas")}>
+                {copy.intro.acao}
+              </Button>
+              <Link
+                href="/app"
+                onClick={adiarCareerQuiz}
+                className="text-sm font-medium text-muted transition-colors hover:text-ink"
+              >
+                Maybe later
+              </Link>
+            </div>
           </CardConteudo>
         </Card>
       )}
