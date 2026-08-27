@@ -2,12 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react"
 
-export type TamanhoTexto = "sm" | "md" | "lg"
+export type TamanhoTexto = "sm" | "md" | "lg" | "xl"
+
+export type Idioma = "en" | "pt" | "es"
 
 export type Preferencias = {
   altoContraste: boolean
   reduzirMovimento: boolean
   tamanhoTexto: TamanhoTexto
+  idioma: Idioma
+  legendas: boolean
+  lerEmVozAlta: boolean
 }
 
 const CHAVE = "cortex:acessibilidade:v1"
@@ -16,6 +21,9 @@ const PADRAO: Preferencias = {
   altoContraste: false,
   reduzirMovimento: false,
   tamanhoTexto: "md",
+  idioma: "en",
+  legendas: true,
+  lerEmVozAlta: true,
 }
 
 function ler(): Preferencias {
@@ -29,21 +37,22 @@ function ler(): Preferencias {
   }
 }
 
-/** Aplica as preferências como atributos no `<html>`; o CSS em `globals.css` reage a eles de verdade. */
+/**
+ * Aplica as preferências como atributos no `<html>`; o CSS em `globals.css`
+ * reage a elas de verdade. `lang` também muda de verdade: é o que faz um
+ * leitor de tela escolher a pronúncia certa, mesmo sem o app ter tradução.
+ */
 function aplicar(prefs: Preferencias) {
   if (typeof document === "undefined") return
   const raiz = document.documentElement
   raiz.dataset.altoContraste = String(prefs.altoContraste)
   raiz.dataset.reduzirMovimento = String(prefs.reduzirMovimento)
   raiz.dataset.tamanhoTexto = prefs.tamanhoTexto
+  raiz.dataset.legendas = String(prefs.legendas)
+  raiz.dataset.lerEmVozAlta = String(prefs.lerEmVozAlta)
+  raiz.lang = prefs.idioma
 }
 
-/**
- * Três preferências reais (não decorativas): alto contraste, reduzir
- * movimento e tamanho do texto. Idioma e legenda ficam de fora de propósito
- * — este app não tem tradução nem vídeo/áudio para legendar ainda, e um
- * seletor que não faz nada seria pior que não ter o botão.
- */
 export function usePreferenciasDeAcessibilidade() {
   const [prefs, setPrefs] = useState<Preferencias>(PADRAO)
 
