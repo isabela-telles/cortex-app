@@ -85,7 +85,7 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
           <span className="text-[13px] font-medium text-muted">{entrada.web.copyright}</span>
         </aside>
 
-        <div className="malha-cortex flex flex-1 flex-col overflow-y-auto">
+        <div className="malha-cortex-mobile flex flex-1 flex-col overflow-y-auto">
           <header className="flex h-16 shrink-0 items-center justify-between px-4 lg:hidden">
             <Logo />
 
