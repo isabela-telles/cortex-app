@@ -4,10 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
-import { Badge, Button, Card, CardConteudo } from "@/components/ui"
+import { Button, Card, CardConteudo } from "@/components/ui"
 import { sistema } from "@/content/site"
 import { resultFromAnswers } from "@/lib/career-quiz"
 import { adiarCareerQuiz } from "@/lib/career-quiz-gate"
+import { tintaDaTrilha } from "@/lib/career-path-color"
 import { useDados } from "@/lib/store"
 import type { CareerQuizResult } from "@/lib/types"
 
@@ -156,12 +157,23 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
                 const caminho = dados.careerPaths.find((c) => c.id === id)
                 if (!caminho) return null
                 const ativo = caminho.id === resultado.chosenPathId
+                const tinta = tintaDaTrilha(dados.careerPaths, caminho.id)
                 return (
-                  <Card key={id} className={ativo ? "border-primary/50" : undefined}>
+                  <Card
+                    key={id}
+                    style={ativo ? { outline: `2px solid ${tinta}`, outlineOffset: -2 } : undefined}
+                  >
                     <CardConteudo className="flex flex-col gap-3">
                       <div className="flex items-start justify-between gap-2">
                         <h4 className="font-display text-base text-ink">{caminho.name}</h4>
-                        {ativo && <Badge variante="destaque">{copy.resultado.caminhoEscolhido}</Badge>}
+                        {ativo && (
+                          <span
+                            className="rounded-full px-2.5 py-1 text-xs font-medium"
+                            style={{ background: tinta, color: "#000000" }}
+                          >
+                            {copy.resultado.caminhoEscolhido}
+                          </span>
+                        )}
                       </div>
                       <p className="text-sm leading-relaxed text-muted">{caminho.summary}</p>
                       {!ativo && (
