@@ -7,6 +7,13 @@ import { landing } from "@/content/site"
  * agenda). O ícone de cada card é o mesmo do menu lá dentro, então quem entra
  * depois já chega reconhecendo o lugar.
  */
+/**
+ * As mesmas três tintas dos atalhos de Home (`#E0AFFF`, `#B4E0FF`, `#A5FFDD`),
+ * uma por card, na mesma ordem. Antes o disco era `superficie-elevada` neutro
+ * — o único trecho sem cor numa landing que agora usa a malha de marca.
+ */
+const TINTAS = ["#E0AFFF", "#B4E0FF", "#A5FFDD"]
+
 export function Beneficios() {
   const { beneficios } = landing
 
@@ -25,15 +32,15 @@ export function Beneficios() {
         </h2>
 
         <ul className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5 lg:mt-12">
-          {beneficios.itens.map((item) => (
+          {beneficios.itens.map((item, indice) => (
             <li key={item.titulo} className="h-full">
               <Card className="h-full transition-colors duration-150 hover:border-primary/30">
                 <CardConteudo className="p-6 lg:p-7">
-                  {/* Disco elevado, o mesmo do `EstadoVazio` lá dentro: o ícone
-                      pousa sobre uma peça com relevo em vez de sobre um
-                      quadrado tingido. Quem entra no app reconhece a forma. */}
-                  <span className="superficie-elevada grid size-11 place-items-center rounded-full border border-hairline">
-                    <Icone nome={item.icone} className="size-5 text-primary" />
+                  <span
+                    className="grid size-11 place-items-center rounded-full"
+                    style={{ background: TINTAS[indice % TINTAS.length] }}
+                  >
+                    <Icone nome={item.icone} className="size-5" style={{ color: "#000000" }} />
                   </span>
 
                   <h3 className="mt-5 text-lg text-ink">{item.titulo}</h3>

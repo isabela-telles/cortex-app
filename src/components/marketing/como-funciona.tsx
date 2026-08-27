@@ -12,6 +12,9 @@ import { landing } from "@/content/site"
  * São dois elementos e não um com classes responsivas porque o gradiente muda de
  * direção junto com o eixo, e direção de gradiente não cabe numa classe.
  */
+/** As mesmas três tintas de `Beneficios`, mantendo a sequência de cor entre as duas dobras. */
+const TINTAS = ["#E0AFFF", "#B4E0FF", "#A5FFDD"]
+
 export function ComoFunciona() {
   const { comoFunciona } = landing
 
@@ -65,10 +68,14 @@ export function ComoFunciona() {
                     o mesmo desenho em `tabular-nums`: assim o fio sabe onde a
                     peça termina sem depender do texto. O `self-start` é
                     obrigatório: no celular o item é uma linha flex, e sem ele a
-                    pílula estica até a altura do parágrafo ao lado. O número
-                    fica em `ink` porque `primary` como TEXTO em 13px não alcança
-                    4.5:1 na maioria dos temas — a cor da marca já está no herói. */}
-                <span className="pilula w-14 shrink-0 justify-center self-start font-display text-[13px] font-semibold tabular-nums text-ink">
+                    pílula estica até a altura do parágrafo ao lado. Cada passo
+                    ganha uma das três tintas de `Beneficios`, com o número em
+                    preto: o mesmo par bg-clara/texto-preto que os discos de
+                    ícone de Home usam, então lê bem nas três cores. */}
+                <span
+                  className="grid w-14 shrink-0 place-items-center self-start rounded-full py-1.5 font-display text-[13px] font-semibold tabular-nums"
+                  style={{ background: TINTAS[indice % TINTAS.length], color: "#000000" }}
+                >
                   {passo.numero}
                 </span>
 
