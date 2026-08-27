@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Inter, Syne, Hanken_Grotesk } from "next/font/google"
+import { Inter, Syne, Host_Grotesk } from "next/font/google"
 import { designSystem, toCssVars } from "@/lib/design-system"
 import { marca } from "@/content/site"
 import "./globals.css"
@@ -12,7 +12,7 @@ const inter = Inter({
   display: "swap",
 })
 
-// Tipografia do tema Cortex: Syne no display, Hanken Grotesk no corpo.
+// Tipografia do tema Cortex: Syne na marca, Host Grotesk no resto do app.
 const syne = Syne({
   variable: "--font-syne",
   subsets: ["latin"],
@@ -20,8 +20,8 @@ const syne = Syne({
   display: "swap",
 })
 
-const hankenGrotesk = Hanken_Grotesk({
-  variable: "--font-hanken",
+const hostGrotesk = Host_Grotesk({
+  variable: "--font-host-grotesk",
   subsets: ["latin"],
   display: "swap",
 })
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${syne.variable} ${hankenGrotesk.variable} h-full`}
+      className={`${inter.variable} ${syne.variable} ${hostGrotesk.variable} h-full`}
       style={vars}
       data-ds={designSystem.id}
       data-mode={designSystem.mode}

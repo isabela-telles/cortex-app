@@ -11,7 +11,7 @@ type PropsLogo = {
  * A marca é o desenho de contorno do cérebro do protótipo original
  * (`brain-mark.svg`, a variante de 4 contornos para uso até 80px), sempre
  * preto puro — nunca filtrada ou tingida — com o nome ao lado em Syne 700,
- * a única letra da marca que usa essa fonte; o resto do app é Hanken Grotesk.
+ * a única letra da marca que usa essa fonte; o resto do app é Host Grotesk.
  */
 export function Logo({ className, somenteSimbolo = false }: PropsLogo) {
   return (

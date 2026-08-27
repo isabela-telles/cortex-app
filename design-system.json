@@ -18,8 +18,8 @@
     "warning": "#8E1F1F"
   },
   "type": {
-    "display": "var(--font-hanken), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
-    "body": "var(--font-hanken), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
+    "display": "var(--font-host-grotesk), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
+    "body": "var(--font-host-grotesk), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
     "displayWeight": 600,
     "tracking": "0em"
   },
