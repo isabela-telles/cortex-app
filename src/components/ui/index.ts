@@ -31,6 +31,7 @@ export { Badge, type BadgeProps, type VarianteBadge } from "./badge"
 
 export { Modal, type ModalProps, type TamanhoModal } from "./modal"
 export { Drawer, type DrawerProps, type LarguraDrawer } from "./drawer"
+export { FolhaInferior, type PropsFolhaInferior } from "./folha-inferior"
 export { Confirmar, type ConfirmarProps } from "./confirmar"
 
 export { EstadoVazio, type EstadoVazioProps } from "./estado-vazio"
