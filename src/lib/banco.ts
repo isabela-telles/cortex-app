@@ -3,7 +3,10 @@ import type {
   Article,
   CareerPath,
   CareerQuizResult,
+  CreditPurchase,
   Data,
+  EventItem,
+  EventRegistration,
   Mentor,
   Quiz,
   QuizAttempt,
@@ -45,6 +48,9 @@ export const COLECOES = [
   "topicProgress",
   "articles",
   "mentors",
+  "events",
+  "eventRegistrations",
+  "creditPurchases",
 ] as const
 export type Colecao = (typeof COLECOES)[number]
 
@@ -119,6 +125,9 @@ function montar(linhas: Linha[]): Data {
     topicProgress: [],
     articles: [],
     mentors: [],
+    events: [],
+    eventRegistrations: [],
+    creditPurchases: [],
   }
   for (const linha of linhas) {
     if (linha.colecao === "careerPaths") dados.careerPaths.push(linha.dados as CareerPath)
@@ -130,6 +139,11 @@ function montar(linhas: Linha[]): Data {
     else if (linha.colecao === "topicProgress") dados.topicProgress.push(linha.dados as TopicProgress)
     else if (linha.colecao === "articles") dados.articles.push(linha.dados as Article)
     else if (linha.colecao === "mentors") dados.mentors.push(linha.dados as Mentor)
+    else if (linha.colecao === "events") dados.events.push(linha.dados as EventItem)
+    else if (linha.colecao === "eventRegistrations")
+      dados.eventRegistrations.push(linha.dados as EventRegistration)
+    else if (linha.colecao === "creditPurchases")
+      dados.creditPurchases.push(linha.dados as CreditPurchase)
   }
   return dados
 }
