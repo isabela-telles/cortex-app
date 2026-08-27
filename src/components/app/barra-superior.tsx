@@ -61,7 +61,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
             <Icone nome="sino" className="size-6 text-ink" />
           </BotaoIcone>
 
-          <Link href="/app/progress" className="flex h-9 items-center gap-1.5 rounded-full bg-elevated px-3">
+          <Link href="/app/wallet" className="flex h-9 items-center gap-1.5 rounded-full bg-elevated px-3">
             <Icone nome="dinheiro" className="size-[18px] text-ink" />
             <span className="text-[15px] font-semibold text-ink">{creditos}</span>
           </Link>
@@ -91,7 +91,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
           </BotaoIcone>
 
           <Link
-            href="/app/progress"
+            href="/app/wallet"
             className="flex h-11 items-center gap-1.5 rounded-full px-3.5"
             style={{ background: "#A5FFDD" }}
           >
