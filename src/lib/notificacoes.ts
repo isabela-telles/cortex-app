@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 import { topicsNeedingReview, weeklyQuizDoneThisWeek } from "./progress"
 import type { Data } from "./types"
 
@@ -42,36 +42,68 @@ export function notificacoesDe(dados: Data): Notificacao[] {
 
 const CHAVE_LIDAS = "cortex:notificacoes-lidas:v1"
 
+/*
+ * "Lidas" é ESTADO COMPARTILHADO, não estado de componente.
+ *
+ * A barra de topo (o sino, com a contagem) e o painel de notificações (o
+ * "Mark all as read") chamam `useNotificacoes` em dois componentes
+ * diferentes. Com `useState` local em cada um — como era antes —, marcar
+ * como lida no painel só atualizava o `Set` DAQUELE componente: a contagem
+ * do sino ficava presa no número antigo pra sempre, porque seu próprio
+ * `useState` nunca soube que algo mudou. O mesmo padrão de "um dado só,
+ * publicado pra quem escuta" que `store.ts` já usa pra sessão.
+ */
+let lidasCache: Set<string> | null = null
+
 function lerLidas(): Set<string> {
-  if (typeof window === "undefined") return new Set()
+  if (lidasCache) return lidasCache
   try {
     const bruto = window.localStorage.getItem(CHAVE_LIDAS)
-    return new Set(bruto ? (JSON.parse(bruto) as string[]) : [])
+    lidasCache = new Set(bruto ? (JSON.parse(bruto) as string[]) : [])
   } catch {
-    return new Set()
+    lidasCache = new Set()
+  }
+  return lidasCache
+}
+
+const ouvintes = new Set<() => void>()
+
+function inscrever(o: () => void) {
+  ouvintes.add(o)
+  return () => {
+    ouvintes.delete(o)
   }
 }
 
+function gravarLidas(proximas: Set<string>) {
+  lidasCache = proximas
+  try {
+    window.localStorage.setItem(CHAVE_LIDAS, JSON.stringify([...proximas]))
+  } catch {
+    // Sem persistência: a marcação vale só para esta sessão.
+  }
+  for (const o of ouvintes) o()
+}
+
+/** Marca uma notificação como lida — o clique num item do painel usa esta. */
+export function marcarNotificacaoLida(id: string) {
+  const atuais = lerLidas()
+  if (atuais.has(id)) return
+  gravarLidas(new Set(atuais).add(id))
+}
+
+function marcarTodasComoLidas(ids: string[]) {
+  gravarLidas(new Set(ids))
+}
+
 export function useNotificacoes(dados: Data) {
-  const [lidas, setLidas] = useState<Set<string>>(new Set())
-
-  useEffect(() => {
-    setLidas(lerLidas())
-  }, [])
-
+  const lidas = useSyncExternalStore(inscrever, lerLidas, () => new Set<string>())
   const notificacoes = notificacoesDe(dados)
   const naoLidas = notificacoes.filter((n) => !lidas.has(n.id)).length
 
-  const marcarTodasComoLidas = useCallback(() => {
-    const proximas = new Set(notificacoes.map((n) => n.id))
-    setLidas(proximas)
-    try {
-      window.localStorage.setItem(CHAVE_LIDAS, JSON.stringify([...proximas]))
-    } catch {
-      // Sem persistência: a marcação vale só para esta sessão.
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dados])
-
-  return { notificacoes, naoLidas, marcarTodasComoLidas }
+  return {
+    notificacoes,
+    naoLidas,
+    marcarTodasComoLidas: () => marcarTodasComoLidas(notificacoes.map((n) => n.id)),
+  }
 }

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
 import { EstadoVazio, FolhaInferior } from "@/components/ui"
-import { useNotificacoes } from "@/lib/notificacoes"
+import { marcarNotificacaoLida, useNotificacoes } from "@/lib/notificacoes"
 import { useDados } from "@/lib/store"
 
 type Props = { aberto: boolean; aoFechar: () => void }
@@ -36,7 +36,10 @@ export function PainelNotificacoes({ aberto, aoFechar }: Props) {
             <li key={n.id}>
               <Link
                 href={n.href}
-                onClick={aoFechar}
+                onClick={() => {
+                  marcarNotificacaoLida(n.id)
+                  aoFechar()
+                }}
                 className="flex items-start gap-2.5 rounded-ds px-2 py-2.5 text-sm text-ink transition-colors hover:bg-elevated"
               >
                 <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
