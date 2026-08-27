@@ -98,19 +98,25 @@ function lerDoNavegador(): Data {
     const bruto = window.localStorage.getItem(CHAVE_DADOS)
     if (!bruto) return SEED
     const salvo = JSON.parse(bruto) as Partial<Data>
-    // Tolerante a dados antigos ou corrompidos: cada coleção cai no seed.
+    // As coleções de CONTEÚDO (careerPaths, topics, quizzes, articles, mentors,
+    // events) são somente-leitura por design (ver DECISIONS.md): ninguém as
+    // edita pelo app, então elas nunca devem vir do localStorage. Um registro
+    // salvo antes de um campo novo existir (ex.: `imageUrl`, `avatarUrl`)
+    // ficaria preso para sempre nesse formato antigo, escondendo a imagem ou o
+    // avatar sem nenhum erro visível. Só as coleções que o usuário de fato
+    // produz (tentativas de quiz, inscrições, compras...) persistem daqui.
     return {
-      careerPaths: Array.isArray(salvo.careerPaths) ? salvo.careerPaths : SEED.careerPaths,
-      topics: Array.isArray(salvo.topics) ? salvo.topics : SEED.topics,
-      quizzes: Array.isArray(salvo.quizzes) ? salvo.quizzes : SEED.quizzes,
+      careerPaths: SEED.careerPaths,
+      topics: SEED.topics,
+      quizzes: SEED.quizzes,
       quizAttempts: Array.isArray(salvo.quizAttempts) ? salvo.quizAttempts : SEED.quizAttempts,
       careerQuizResults: Array.isArray(salvo.careerQuizResults)
         ? salvo.careerQuizResults
         : SEED.careerQuizResults,
       topicProgress: Array.isArray(salvo.topicProgress) ? salvo.topicProgress : SEED.topicProgress,
-      articles: Array.isArray(salvo.articles) ? salvo.articles : SEED.articles,
-      mentors: Array.isArray(salvo.mentors) ? salvo.mentors : SEED.mentors,
-      events: Array.isArray(salvo.events) ? salvo.events : SEED.events,
+      articles: SEED.articles,
+      mentors: SEED.mentors,
+      events: SEED.events,
       eventRegistrations: Array.isArray(salvo.eventRegistrations)
         ? salvo.eventRegistrations
         : SEED.eventRegistrations,
