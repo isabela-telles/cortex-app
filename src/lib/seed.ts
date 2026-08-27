@@ -406,6 +406,7 @@ export const SEED: Data = {
         "Switching fields feels like it requires going back to school. Most of the time, it doesn't. What it requires is a month of honest exploring: reading what the work actually involves, trying a small version of the tasks, and talking to one person who already does it. UX design, data analytics, instructional design, and software testing all have low-cost ways in: a free wireframing tool, a public dataset, a lesson you storyboard for fun, a bug you find and write up properly. None of that needs tuition. It needs the month.",
       author: "Cortex Team",
       publishedAt: "2026-07-28T09:00:00.000Z",
+      imageUrl: "/images/blog-hero.png",
     },
     {
       id: "art-2",
@@ -416,6 +417,7 @@ export const SEED: Data = {
         "We spoke with a former high school teacher, now two years into a UX role, about what actually transferred. \"Classroom management is stakeholder management with worse snacks,\" she said. \"You're reading a room, adjusting your plan in real time, and explaining the same idea four different ways until it lands. That's the whole job, just with a Figma file instead of a whiteboard.\" Her advice for anyone starting out: keep a small portfolio of practice projects, even unpaid ones, and stop waiting to feel ready before applying.",
       author: "Cortex Team",
       publishedAt: "2026-08-02T09:00:00.000Z",
+      imageUrl: "/images/blog-1.png",
     },
     {
       id: "art-3",
@@ -426,6 +428,7 @@ export const SEED: Data = {
         "I'm a full-time teacher, and I was not going to find two free hours a night to study something new. What I had was the ten or fifteen minutes between classes, and I decided that was enough if I stopped wasting it. One topic, one quiz, most days. Three months in, I'd finished a career assessment, learned the basics of two different fields, and actually enjoyed the weekly quiz more than I expected to. I still don't know exactly where I'm headed. But I know a lot more about what I don't want, and that turned out to be just as useful.",
       author: "A Cortex user",
       publishedAt: "2026-08-14T09:00:00.000Z",
+      imageUrl: "/images/blog-2.png",
     },
     {
       id: "art-4",
@@ -436,6 +439,7 @@ export const SEED: Data = {
         "The job postings mention Python and machine learning. The first month usually looks like: cleaning up a messy spreadsheet, checking why two reports disagree, and building one dashboard nobody asked for twice. It's less glamorous and more useful than the postings suggest. If you can already read a dataset without panicking and ask \"what decision does this number change,\" you're closer to ready than you think.",
       author: "Cortex Team",
       publishedAt: "2026-08-18T09:00:00.000Z",
+      imageUrl: "/images/blog-hero.png",
     },
   ],
 
@@ -446,6 +450,7 @@ export const SEED: Data = {
       role: "Senior Product Designer & Career Mentor",
       bio: "Eight years in product design after switching from marketing. Helps people build a first portfolio that doesn't require a design degree to make.",
       focusPathIds: ["cp-ux"],
+      avatarUrl: "/images/mentor-renata.png",
     },
     {
       id: "men-2",
@@ -453,6 +458,7 @@ export const SEED: Data = {
       role: "Technical Recruiter",
       bio: "Reviews resumes and LinkedIn profiles for a living. Specializes in helping career changers translate teaching or service experience into language hiring managers recognize.",
       focusPathIds: ["cp-swe", "cp-data"],
+      avatarUrl: "/images/mentor-marcus.png",
     },
     {
       id: "men-3",
@@ -460,6 +466,44 @@ export const SEED: Data = {
       role: "Learning & Development Lead",
       bio: "Runs instructional design for a mid-size company. Coaches former teachers through the exact transition, since she made it herself six years ago.",
       focusPathIds: ["cp-instructional"],
+      avatarUrl: "/images/mentor-ana.png",
     },
   ],
+
+  events: [
+    {
+      id: "ev-1",
+      title: "Portfolio Reviews Live",
+      description:
+        "Bring one project — a wireframe, a dataset writeup, a lesson storyboard, anything from your learning topics — and get it looked at live by a mentor. No polish required; half-finished is normal here.",
+      location: "Online · Zoom link sent on registration",
+      startsAt: "2026-09-12T15:00:00.000Z",
+      seats: 40,
+      imageUrl: "/images/event-1.png",
+    },
+    {
+      id: "ev-2",
+      title: "Ask a Recruiter: Office Hours",
+      description:
+        "Marcus takes questions for an hour, unscripted: how to read a job posting, what actually gets a resume looked at, what to say about a career change in an interview.",
+      location: "Online · Zoom link sent on registration",
+      startsAt: "2026-09-19T17:30:00.000Z",
+      seats: 30,
+      imageUrl: "/images/event-2.png",
+    },
+    {
+      id: "ev-3",
+      title: "Career-Change Meetup",
+      description:
+        "An informal call for anyone mid-transition: what's working, what isn't, and a chance to hear from a couple of people who made the jump a year or two ago.",
+      location: "Online · Zoom link sent on registration",
+      startsAt: "2026-09-26T23:00:00.000Z",
+      seats: 60,
+      imageUrl: "/images/event-3.png",
+    },
+  ],
+
+  eventRegistrations: [],
+
+  creditPurchases: [],
 }
