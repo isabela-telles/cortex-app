@@ -63,7 +63,7 @@ export function MockupProduto() {
             de dentro são `elevated`. Sem isso a moldura elevada engoliria os dois. */}
         <div className="flex bg-surface">
           <div className="hidden w-[150px] shrink-0 flex-col gap-3 border-r border-hairline p-3 sm:flex lg:w-[204px] lg:gap-4 lg:p-4">
-            <Logo className="[&_svg]:size-5 [&_span]:text-xs lg:[&_svg]:size-6 lg:[&_span]:text-sm" />
+            <Logo className="[&_img]:size-5 [&_span]:text-xs lg:[&_img]:size-6 lg:[&_span]:text-sm" />
 
             <ul className="flex flex-col gap-0.5">
               {sistema.nav.map((item, indice) => {
