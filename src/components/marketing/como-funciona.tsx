@@ -13,7 +13,7 @@ import { landing } from "@/content/site"
  * direção junto com o eixo, e direção de gradiente não cabe numa classe.
  */
 /** As mesmas três tintas de `Beneficios`, mantendo a sequência de cor entre as duas dobras. */
-const TINTAS = ["#E0AFFF", "#B4E0FF", "#A5FFDD"]
+const TINTAS = ["#E0AFFF", "#A5FFDD"]
 
 export function ComoFunciona() {
   const { comoFunciona } = landing

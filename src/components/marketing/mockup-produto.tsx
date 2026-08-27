@@ -19,6 +19,9 @@ import { NAV } from "@/lib/nav"
 /** Altura relativa das barras (0–100). A última é a semana corrente. */
 const BARRAS = [38, 52, 44, 61, 49, 70, 58, 76, 66, 92]
 
+/** As duas tintas que o resto do app usa pra etiqueta (Blog, Quizzes): roxo e verde, sem azul. */
+const TINTAS = ["#E0AFFF", "#A5FFDD"]
+
 /** Duas letras bastam para um avatar decorativo, e nunca estouram o círculo. */
 function iniciaisDe(nome: string) {
   const partes = nome.trim().split(/\s+/).filter(Boolean)
@@ -60,13 +63,12 @@ export function MockupProduto() {
           <span aria-hidden="true" className="w-[38px] shrink-0" />
         </div>
 
-        {/* A "página" do app falso usa a MESMA malha de marca que a área
-            logada de verdade (ver `src/app/app/layout.tsx`): sem ela, esta
-            prévia ficava lisa e cinza enquanto o app real já é colorido, e a
-            "foto do produto" parecia mostrar uma versão mais antiga dele. A
-            coluna lateral continua opaca por cima, do jeito que já é lá
-            dentro — a malha fica só no corpo. */}
-        <div className="malha-cortex flex">
+        {/* A "página" do app falso volta a ser branca — a malha de marca
+            deixava a etiqueta "app.cortex.internal" pesada demais. A cor
+            entra nos detalhes em vez do fundo inteiro: item ativo do menu,
+            fundo dos cartões, barras do gráfico e avatares, todos nas duas
+            tintas que o resto do app já usa (roxo e verde), sem azul. */}
+        <div className="flex bg-surface">
           <div className="hidden w-[150px] shrink-0 flex-col gap-3 border-r border-hairline bg-surface p-3 sm:flex lg:w-[204px] lg:gap-4 lg:p-4">
             <Logo className="[&_img]:size-5 [&_span]:text-xs lg:[&_img]:size-6 lg:[&_span]:text-sm" />
 
@@ -79,12 +81,14 @@ export function MockupProduto() {
                     key={item.href}
                     className={cn(
                       "flex items-center gap-2 rounded-ds px-2 py-1.5 text-[11px] lg:gap-2.5 lg:text-[13px]",
-                      ativo ? "bg-primary/10 font-medium text-ink" : "text-muted"
+                      ativo ? "font-medium text-ink" : "text-muted"
                     )}
+                    style={ativo ? { background: TINTAS[0] } : undefined}
                   >
                     <Icone
                       nome={item.icone}
-                      className={cn("size-3.5 shrink-0 lg:size-4", ativo ? "text-primary" : "text-muted")}
+                      className="size-3.5 shrink-0 lg:size-4"
+                      style={{ color: ativo ? "#000000" : undefined }}
                     />
                     <span className="truncate">{item.rotulo}</span>
                   </li>
@@ -102,16 +106,17 @@ export function MockupProduto() {
             </div>
 
             <div className="grid grid-cols-3 gap-2 lg:gap-4">
-              {mockup.metricas.map((metrica) => (
+              {mockup.metricas.map((metrica, indice) => (
                 <div
                   key={metrica.rotulo}
-                  className="superficie-elevada min-w-0 rounded-ds-fine border border-hairline px-2.5 py-2 lg:px-4 lg:py-3.5"
+                  className="min-w-0 rounded-ds-fine px-2.5 py-2 lg:px-4 lg:py-3.5"
+                  style={{ background: TINTAS[indice % TINTAS.length] }}
                 >
-                  <p className="truncate text-[10px] text-muted lg:text-xs">{metrica.rotulo}</p>
+                  <p className="truncate text-[10px] text-ink/70 lg:text-xs">{metrica.rotulo}</p>
                   <p className="mt-0.5 truncate font-display text-sm text-ink lg:mt-1.5 lg:text-2xl">
                     {metrica.valor}
                   </p>
-                  <p className="mt-0.5 truncate text-[10px] text-success lg:text-xs">{metrica.variacao}</p>
+                  <p className="mt-0.5 truncate text-[10px] text-ink/70 lg:text-xs">{metrica.variacao}</p>
                 </div>
               ))}
             </div>
@@ -129,13 +134,11 @@ export function MockupProduto() {
                   {BARRAS.map((altura, indice) => (
                     <span
                       key={indice}
-                      style={{ height: `${altura}%` }}
-                      className={cn(
-                        "min-w-0 flex-1 rounded-t-[3px]",
-                        // A última semana em cheio; as anteriores em tinta. O olho
-                        // vai pro "agora" sem precisar de rótulo.
-                        indice === BARRAS.length - 1 ? "bg-primary" : "bg-primary/25"
-                      )}
+                      style={{
+                        height: `${altura}%`,
+                        background: TINTAS[indice % TINTAS.length],
+                      }}
+                      className="min-w-0 flex-1 rounded-t-[3px]"
                     />
                   ))}
                 </div>
@@ -147,9 +150,12 @@ export function MockupProduto() {
                 </span>
 
                 <ul className="mt-2.5 flex flex-col gap-2 lg:mt-4 lg:gap-3">
-                  {mockup.lista.itens.map((item) => (
+                  {mockup.lista.itens.map((item, indice) => (
                     <li key={item.titulo} className="flex items-center gap-2 lg:gap-3">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/12 text-[9px] font-semibold text-primary lg:size-8 lg:text-[11px]">
+                      <span
+                        className="grid size-6 shrink-0 place-items-center rounded-full text-[9px] font-semibold text-ink lg:size-8 lg:text-[11px]"
+                        style={{ background: TINTAS[indice % TINTAS.length] }}
+                      >
                         {iniciaisDe(item.pessoa)}
                       </span>
                       <span className="min-w-0 flex-1">

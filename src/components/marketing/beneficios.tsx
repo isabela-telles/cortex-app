@@ -8,11 +8,11 @@ import { landing } from "@/content/site"
  * depois já chega reconhecendo o lugar.
  */
 /**
- * As mesmas três tintas dos atalhos de Home (`#E0AFFF`, `#B4E0FF`, `#A5FFDD`),
- * uma por card, na mesma ordem. Antes o disco era `superficie-elevada` neutro
- * — o único trecho sem cor numa landing que agora usa a malha de marca.
+ * As mesmas duas tintas das etiquetas do app (Blog, Quizzes): roxo e verde,
+ * sem azul — pra bater com o resto do sistema de cor, não inventar uma
+ * terceira variação só pra landing.
  */
-const TINTAS = ["#E0AFFF", "#B4E0FF", "#A5FFDD"]
+const TINTAS = ["#E0AFFF", "#A5FFDD"]
 
 export function Beneficios() {
   const { beneficios } = landing
