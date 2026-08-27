@@ -48,6 +48,7 @@ import {
   type LucideIcon,
   type LucideProps,
 } from "lucide-react"
+import { FREEHAND } from "./freehand-icons"
 
 /**
  * O único ponto do app que traduz "nome de ícone" em componente.
@@ -104,17 +105,37 @@ const ICONES = {
   cadeado: Lock,
 } satisfies Record<string, LucideIcon>
 
-export type NomeIcone = keyof typeof ICONES
+export type NomeIcone = keyof typeof ICONES | keyof typeof FREEHAND
 
 type PropsIcone = LucideProps & {
   /** Chave do mapa acima. Nome desconhecido cai num círculo neutro em vez de sumir. */
   nome: string
 }
 
-export function Icone({ nome, strokeWidth = 1.75, ...resto }: PropsIcone) {
-  const Glifo: LucideIcon = ICONES[nome as NomeIcone] ?? Circle
+/**
+ * `FREEHAND` tem prioridade: são os traços reais do protótipo (assets/ic-*.svg,
+ * já com `currentColor` no lugar do preto fixo). O que não está lá cai no
+ * Lucide, que segura os ícones que o protótipo não usa.
+ */
+export function Icone({ nome, strokeWidth = 1.75, className, style, ...resto }: PropsIcone) {
+  const traco = FREEHAND[nome]
+  if (traco) {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className={className}
+        style={style}
+        dangerouslySetInnerHTML={{ __html: traco }}
+      />
+    )
+  }
+
+  const Glifo: LucideIcon = ICONES[nome as keyof typeof ICONES] ?? Circle
 
   // Decorativo por padrão: todo lugar que usa ícone aqui já tem rótulo em texto
   // ou `aria-label` no botão. Passe `aria-hidden={false}` se precisar do contrário.
-  return <Glifo aria-hidden="true" strokeWidth={strokeWidth} {...resto} />
+  return (
+    <Glifo aria-hidden="true" strokeWidth={strokeWidth} className={className} style={style} {...resto} />
+  )
 }
