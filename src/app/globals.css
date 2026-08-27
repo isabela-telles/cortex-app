@@ -89,6 +89,33 @@ h4 {
   }
 }
 
+/*
+  Preferência manual (o sheet de acessibilidade), não só a do sistema
+  operacional: alguém pode querer reduzir movimento neste app sem mudar a
+  preferência do aparelho inteiro.
+*/
+html[data-reduzir-movimento="true"] *,
+html[data-reduzir-movimento="true"] *::before,
+html[data-reduzir-movimento="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Alto contraste: linhas e texto secundário ficam mais fortes que o padrão do tema. */
+html[data-alto-contraste="true"] {
+  --ds-hairline: #8a8f98;
+  --ds-ink-muted: color-mix(in srgb, var(--ds-ink) 78%, var(--ds-canvas));
+}
+
+html[data-tamanho-texto="sm"] {
+  font-size: 93.75%;
+}
+html[data-tamanho-texto="lg"] {
+  font-size: 112.5%;
+}
+
 /* ==========================================================================
    Camada premium
 
