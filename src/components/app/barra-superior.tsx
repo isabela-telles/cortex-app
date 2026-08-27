@@ -2,9 +2,7 @@
 
 import type { RefObject } from "react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { sistema } from "@/content/site"
-import { totalCredits } from "@/lib/progress"
+import { latestCareerResult, totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 import type { Sessao } from "@/lib/types"
 import { Icone } from "./icone"
@@ -27,15 +25,18 @@ function iniciaisDe(nome: string) {
   return (primeira + ultima).toUpperCase()
 }
 
-export function BarraSuperior({ sessao, aoSair }: PropsBarraSuperior) {
+export function BarraSuperior({ sessao }: PropsBarraSuperior) {
   const { dados } = useDados()
   const creditos = totalCredits(dados)
+  const resultado = latestCareerResult(dados)
+  const caminho = resultado ? dados.careerPaths.find((c) => c.id === resultado.chosenPathId) : null
+  const pathLine = caminho ? caminho.name : "One quiz and your plan is ready."
 
   return (
     // `.fio-base` é o fio de luz por dentro da base mais a sombra curta por
     // fora. É o que faz o conteúdo passar POR BAIXO da barra: o `backdrop-blur`
     // sozinho embaça sem separar.
-    <header className="fio-base sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-hairline bg-canvas/80 px-4 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
+    <header className="fio-base sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-hairline bg-canvas/80 px-4 backdrop-blur-md sm:gap-3 sm:px-6 lg:h-[76px] lg:px-8">
       {/* A marca some junto com a coluna fixa no celular, e volta aqui. No
           celular a navegação já é a barra de abas embaixo, então aqui só o
           crédito acompanha, como no protótipo original. */}
@@ -51,41 +52,59 @@ export function BarraSuperior({ sessao, aoSair }: PropsBarraSuperior) {
         <span className="text-[15px] font-semibold text-ink">{creditos}</span>
       </Link>
 
-      <div className="ml-auto hidden min-w-0 items-center gap-2 sm:gap-3 lg:flex">
-        <div
-          // O tour de boas-vindas aponta pra este bloco. Ver src/content/tour.ts.
-          data-tour="perfil"
-          className="flex min-w-0 items-center gap-2.5"
+      {/* Desktop: busca à esquerda, ícones e perfil à direita — como no
+          painel web do protótipo. Sem backend de busca ainda: o campo é
+          real, mas não filtra nada por trás. */}
+      <div
+        className="hidden h-11 w-full max-w-[380px] items-center gap-2.5 rounded-2xl border border-hairline px-3.5 lg:flex"
+        style={{ background: "#FDFDFF" }}
+      >
+        <Icone nome="busca" className="size-[22px] shrink-0 text-ink" />
+        <input
+          placeholder="Search topics, mentors, articles"
+          className="w-full bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
+        />
+      </div>
+
+      <div className="ml-auto hidden min-w-0 items-center gap-2 lg:flex">
+        <button
+          type="button"
+          aria-label="Language and accessibility"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-elevated"
         >
+          <Icone nome="globo" className="size-6 text-ink" />
+        </button>
+
+        <button
+          type="button"
+          aria-label="Notifications"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-elevated"
+        >
+          <Icone nome="sino" className="size-6 text-ink" />
+        </button>
+
+        <Link
+          href="/app/progress"
+          className="flex h-11 items-center gap-1.5 rounded-full px-3.5"
+          style={{ background: "#A5FFDD" }}
+        >
+          <Icone nome="dinheiro" className="size-[22px] text-ink" />
+          <span className="text-[15px] font-semibold text-ink">{creditos}</span>
+        </Link>
+
+        <Link href="/app/settings" className="flex h-11 items-center gap-2.5 rounded-full pl-2">
           <span
             aria-hidden="true"
-            // `.realce-interno` é a luz de cima e o peso de baixo em sombra
-            // interna, que acompanha a curva do disco. A cor continua sendo a
-            // primária sólida, então o par `primary-ink`/`primary` validado nos
-            // 71 temas segue valendo atrás da letra.
-            className="realce-interno grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-ink"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-[#E0AFFF] text-[15px] font-bold text-ink"
+            style={{ fontFamily: "var(--font-syne), var(--font-inter), sans-serif" }}
           >
             {iniciaisDe(sessao.nome)}
           </span>
-          {/* Escondido só visualmente no celular: quem usa leitor de tela
-              continua sabendo em qual conta está. */}
-          <span className="flex min-w-0 flex-col leading-tight max-sm:sr-only">
-            <span className="truncate text-sm text-ink">{sessao.nome}</span>
-            <span className="truncate text-xs text-muted">{sessao.email}</span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-[15px] font-semibold text-ink">{sessao.nome}</span>
+            <span className="truncate text-[13px] font-medium text-muted">{pathLine}</span>
           </span>
-        </div>
-
-        <span aria-hidden="true" className="hidden h-6 w-px bg-hairline sm:block" />
-
-        <Button
-          variante="secundaria"
-          onClick={aoSair}
-          aria-label={sistema.casca.sair}
-          iconeEsquerda={<Icone nome="sair" />}
-          className="shrink-0 max-sm:w-10 max-sm:px-0"
-        >
-          <span className="hidden sm:inline">{sistema.casca.sair}</span>
-        </Button>
+        </Link>
       </div>
     </header>
   )
