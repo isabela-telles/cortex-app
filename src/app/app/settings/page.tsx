@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
+import { CaminhoDeCarreira } from "@/components/app/settings/caminho-de-carreira"
 import { DadosExemplo } from "@/components/app/settings/dados-exemplo"
 import { Perfil } from "@/components/app/settings/perfil"
 import { SeletorDesignSystem } from "@/components/app/settings/seletor-design-system"
@@ -25,6 +26,7 @@ export default function PaginaConfiguracoes() {
         <SeletorDesignSystem />
 
         <div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
+          <CaminhoDeCarreira />
           <DadosExemplo />
           <Perfil />
         </div>
