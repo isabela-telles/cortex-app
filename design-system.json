@@ -5,23 +5,23 @@
   "mode": "light",
   "tokens": {
     "canvas": "#FFFFFF",
-    "surface": "#FDFDFF",
+    "surface": "#FFFFFF",
     "surfaceElevated": "#F7F9FE",
-    "ink": "#0B0B0C",
+    "ink": "#000000",
     "inkMuted": "#4A4F5C",
-    "primary": "#E0AFFF",
-    "primaryInk": "#000000",
-    "primaryHover": "#8A4FC4",
+    "primary": "#000000",
+    "primaryInk": "#FFFFFF",
+    "primaryHover": "#262626",
     "hairline": "#E7E8EA",
     "success": "#0F5C43",
     "danger": "#8E1F1F",
-    "warning": "#92400E"
+    "warning": "#8E1F1F"
   },
   "type": {
-    "display": "var(--font-syne), var(--font-hanken), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
+    "display": "var(--font-hanken), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
     "body": "var(--font-hanken), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",
-    "displayWeight": 800,
-    "tracking": "-0.01em"
+    "displayWeight": 600,
+    "tracking": "0em"
   },
   "radius": "12px",
   "radiusSurface": "16px",
