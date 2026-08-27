@@ -34,9 +34,12 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
   // A senha só existe pra completar a anatomia da tela: nunca é lida em
   // `aoEnviar`, nunca vira parte de `seguirParaOApp`, e não é guardada em
   // lugar nenhum. Escrever aqui e nunca reaproveitar é o jeito de garantir
-  // que ninguém a conecte a nada por engano depois.
+  // que ninguém a conecte a nada por engano depois. O comprimento mínimo
+  // abaixo é só para dar feedback de tela: não é checado em lugar nenhum.
   const [senha, setSenha] = useState("")
+  const [senhaVisivel, setSenhaVisivel] = useState(false)
   const [erroUsuario, setErroUsuario] = useState("")
+  const [erroSenha, setErroSenha] = useState("")
   const [modalAberto, setModalAberto] = useState(false)
   const [entrando, setEntrando] = useState(false)
   const [indoParaOGoogle, setIndoParaOGoogle] = useState(false)
@@ -58,6 +61,11 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
     const valor = usuario.trim()
     if (valor.includes("@") && !PARECE_EMAIL.test(valor)) {
       setErroUsuario(entrada.campos.username.erro)
+      return
+    }
+
+    if (senha && senha.length < 4) {
+      setErroSenha(entrada.campos.password.erro)
       return
     }
 
@@ -155,11 +163,36 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
                 <Input
                   rotulo={entrada.campos.password.rotulo}
                   ajuda={entrada.campos.password.ajuda}
+                  erro={erroSenha || undefined}
                   value={senha}
-                  onChange={(evento) => setSenha(evento.target.value)}
-                  type="password"
+                  onChange={(evento) => {
+                    setSenha(evento.target.value)
+                    if (erroSenha) setErroSenha("")
+                  }}
+                  type={senhaVisivel ? "text" : "password"}
                   autoComplete="current-password"
+                  iconeDireita={
+                    // O `span` que envolve isto no `Input` é `pointer-events-none`
+                    // de propósito (ícone decorativo); `pointer-events-auto` aqui
+                    // reabre o clique só neste botão, sem mexer no componente
+                    // compartilhado.
+                    <button
+                      type="button"
+                      onClick={() => setSenhaVisivel((visivel) => !visivel)}
+                      aria-label={senhaVisivel ? entrada.senha.ocultar : entrada.senha.mostrar}
+                      className="pointer-events-auto -m-2 p-2 text-muted transition-colors duration-150 hover:text-ink"
+                    >
+                      <Icone nome={senhaVisivel ? "olho-fechado" : "olho"} className="size-4" />
+                    </button>
+                  }
                 />
+
+                <Link
+                  href="/login/forgot"
+                  className="-mt-2 self-end text-[12.5px] text-muted transition-colors duration-150 hover:text-ink"
+                >
+                  {entrada.esqueciSenha}
+                </Link>
 
                 <Button
                   type="submit"
@@ -169,9 +202,19 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
                   className="mt-2"
                   iconeDireita={<Icone nome="seta-direita" />}
                 >
-                  {entrada.entrarDireto}
+                  {entrando ? entrada.entrando : entrada.entrarDireto}
                 </Button>
               </form>
+
+              <p className="mt-5 text-center text-[13px] text-muted">
+                <button
+                  type="button"
+                  onClick={seguirParaOApp}
+                  className="font-medium text-ink underline decoration-hairline underline-offset-2 transition-colors hover:decoration-ink"
+                >
+                  {entrada.criarConta}
+                </button>
+              </p>
 
               <p className="mt-5 text-[12.5px] leading-relaxed text-muted">{entrada.aviso}</p>
             </div>
