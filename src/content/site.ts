@@ -596,11 +596,39 @@ export const entrada = {
     password: {
       rotulo: "Password",
       ajuda: "Stays in this browser only. It's never sent anywhere or saved.",
+      erro: "Needs at least 4 characters.",
     },
   },
 
   entrarDireto: "Sign in",
+  entrando: "Signing you in",
   aviso: "This isn't real authentication: the session is saved in your browser and disappears if you clear the site's data. The password above isn't checked or stored anywhere.",
+
+  senha: {
+    mostrar: "Show password",
+    ocultar: "Hide password",
+  },
+
+  esqueciSenha: "Forgot your password?",
+  criarConta: "Create an account",
+
+  recuperar: {
+    voltar: "Back to sign in",
+    titulo: "Reset your password",
+    subtitulo:
+      "Enter your email and we'll send a link to get back in. Like the rest of this demo, nothing is actually sent — it's here to show the flow.",
+    rotuloEmail: "Email",
+    placeholderEmail: "marina@ourteam.com",
+    erroEmail: "That email looks incomplete. Check the @ and the domain.",
+    enviar: "Send reset link",
+    enviando: "Sending",
+    enviado: {
+      titulo: "Check your email",
+      texto: "If an account exists for that address, a reset link is on its way.",
+    },
+    reenviar: "Send it again",
+    contagemPrefixo: "Send it again in ",
+  },
 
   modalGoogle: {
     titulo: "How to connect Google for real",
