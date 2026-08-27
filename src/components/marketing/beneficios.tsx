@@ -34,7 +34,7 @@ export function Beneficios() {
         <ul className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5 lg:mt-12">
           {beneficios.itens.map((item, indice) => (
             <li key={item.titulo} className="h-full">
-              <Card className="h-full transition-colors duration-150 hover:border-primary/30">
+              <Card className="h-full transition-shadow duration-150">
                 <CardConteudo className="p-6 lg:p-7">
                   <span
                     className="grid size-11 place-items-center rounded-full"
