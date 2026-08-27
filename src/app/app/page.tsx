@@ -49,7 +49,9 @@ export default function PaginaInicial() {
           <span className="max-w-[280px] text-[22px] leading-tight font-semibold text-ink">
             {copy.semCaminho.titulo}
           </span>
-          <span className="max-w-[320px] text-base text-ink/80">{copy.semCaminho.texto}</span>
+          <span className="max-w-[320px] text-base" style={{ color: "#3D4250" }}>
+            {copy.semCaminho.texto}
+          </span>
           <Link
             href="/app/career-quiz"
             className="flex h-[52px] w-fit items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-canvas"
@@ -60,6 +62,21 @@ export default function PaginaInicial() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
+          <Link
+            href={quizDaSemanaFeito ? "/app/progress" : "/app/quizzes"}
+            className="flex flex-col gap-2.5 rounded-3xl bg-[#E0AFFF] p-[18px]"
+          >
+            <span className="w-fit rounded-lg bg-white/80 px-2.5 py-1 text-[13px] font-semibold text-ink">
+              This week
+            </span>
+            <span className="max-w-[270px] text-lg leading-snug font-semibold text-ink">
+              {quizDaSemanaFeito ? "Nice work — quiz done for this week" : "Your weekly quiz is ready"}
+            </span>
+            <span className="text-base" style={{ color: "#3D4250" }}>
+              {quizDaSemanaFeito ? "Come back Monday for a fresh one." : "A few minutes, and it counts toward your credits."}
+            </span>
+          </Link>
+
           <div className="flex items-center gap-4 rounded-3xl bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
             <div
               className="flex size-[84px] shrink-0 items-center justify-center rounded-full"
@@ -69,7 +86,7 @@ export default function PaginaInicial() {
             >
               <div className="flex size-16 flex-col items-center justify-center rounded-full bg-surface">
                 <span className="text-[22px] leading-none font-bold text-ink">{donePct}%</span>
-                <span className="text-[13px] text-muted">done</span>
+                <span className="text-[13px] font-medium text-muted">done</span>
               </div>
             </div>
             <div className="flex flex-1 flex-col gap-2">
@@ -94,7 +111,8 @@ export default function PaginaInicial() {
           {proximoTopico && (
             <Link
               href={`/app/learn/${proximoTopico.id}`}
-              className="flex flex-col gap-2.5 rounded-3xl bg-elevated p-4"
+              className="flex flex-col gap-2.5 rounded-3xl p-4"
+              style={{ background: "#FDFDFF" }}
             >
               <div className="flex items-center justify-between">
                 <span className="text-[15px] font-semibold text-ink">Continue where you left off</span>
@@ -186,22 +204,23 @@ function Ladrilho({
       <div className="flex items-center justify-between">
         <span
           className="flex size-9 items-center justify-center rounded-[10px]"
-          style={{ background: bloqueado ? "var(--ds-surface-elevated)" : tint }}
+          style={{ background: bloqueado ? "#F3F5FA" : tint }}
         >
-          <Icone nome={icone} className="size-[22px] text-ink" />
+          <Icone
+            nome={icone}
+            className="size-[22px]"
+            style={{ color: bloqueado ? "#4A4F5C" : "#000000" }}
+          />
         </span>
-        <Icone
-          nome={bloqueado ? "cadeado" : "seta-direita"}
-          className="size-5 text-muted"
-        />
+        <Icone nome={bloqueado ? "cadeado" : "seta-direita"} className="size-5 text-ink" />
       </div>
       <span className="text-[15px] font-semibold text-ink">{titulo}</span>
-      <span className="text-[13px] text-muted">{meta}</span>
+      <span className="text-[13px] font-medium text-muted">{meta}</span>
     </div>
   )
 
   if (bloqueado || !href) {
-    return <div className="opacity-70">{conteudo}</div>
+    return conteudo
   }
 
   return <Link href={href}>{conteudo}</Link>
