@@ -37,7 +37,7 @@ export default function PaginaBlog() {
               type="button"
               onClick={() => setFiltro("all")}
               className={`flex h-11 items-center rounded-lg px-3.5 text-[15px] font-semibold ${
-                filtro === "all" ? "bg-ink text-canvas" : "border border-hairline text-ink"
+                filtro === "all" ? "bg-ink text-canvas" : "border border-hairline bg-white text-ink"
               }`}
             >
               {copy.filtroTodos}
@@ -48,7 +48,7 @@ export default function PaginaBlog() {
                 type="button"
                 onClick={() => setFiltro(categoria)}
                 className={`flex h-11 items-center rounded-lg px-3.5 text-[15px] font-semibold ${
-                  filtro === categoria ? "bg-ink text-canvas" : "border border-hairline text-ink"
+                  filtro === categoria ? "bg-ink text-canvas" : "border border-hairline bg-white text-ink"
                 }`}
               >
                 {copy.categorias[categoria]}

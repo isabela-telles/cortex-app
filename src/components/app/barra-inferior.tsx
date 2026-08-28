@@ -64,7 +64,7 @@ export function BarraInferior() {
     <>
       <nav
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="flex justify-between px-2 pt-1">
           {ABAS.map((aba) => {

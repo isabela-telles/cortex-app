@@ -63,7 +63,7 @@ export function CardRodape({ divisor = false, className, ...props }: CardRodapeP
     <div
       className={cn(
         "flex flex-wrap items-center gap-2 px-5 pb-5",
-        divisor ? "mt-1 border-t border-hairline pt-4" : "pt-0",
+        divisor ? "mt-1 border-t border-ink pt-4" : "pt-0",
         className
       )}
       {...props}

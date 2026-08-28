@@ -78,7 +78,7 @@ export default function PaginaPagamento() {
             <span className="text-base text-muted">{copy.duracao}</span>
             <span className="text-base font-semibold text-ink">{SESSION_LENGTH}</span>
           </div>
-          <div className="h-px bg-hairline" />
+          <div className="h-px bg-ink" />
           <div className="flex justify-between">
             <span className="text-[18px] font-semibold text-ink">{copy.total}</span>
             <span className="text-[18px] font-bold text-ink">{total}</span>

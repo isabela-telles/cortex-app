@@ -46,7 +46,7 @@ export default function PaginaCreditos() {
       </Link>
       <h1 className="hidden text-[28px] leading-9 font-semibold text-ink lg:block">Credits</h1>
 
-      <div className="flex flex-col gap-1.5 rounded-3xl bg-[#E0AFFF] p-[22px]">
+      <div className="flex flex-col gap-1.5 rounded-3xl bg-[#E0AFFF] p-[22px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
         <span className="text-[13px] font-semibold tracking-[0.06em] text-ink/70 uppercase">Balance</span>
         <span className="text-[34px] leading-tight font-bold text-ink">{creditos} credits</span>
         <span className="text-base" style={{ color: "#3D4250" }}>

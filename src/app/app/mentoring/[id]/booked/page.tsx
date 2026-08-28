@@ -26,7 +26,10 @@ export default function PaginaReservado() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-5 px-4 text-center">
-      <div className="flex size-[104px] items-center justify-center rounded-full" style={{ background: "#A5FFDD" }}>
+      <div
+        className="flex size-[104px] items-center justify-center rounded-full shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+        style={{ background: "#A5FFDD" }}
+      >
         <Icone nome="check-circulo" className="size-[52px]" style={{ color: "#0F5C43" }} />
       </div>
       <h1 className="text-[28px] leading-9 font-semibold text-ink">{copy.titulo}</h1>

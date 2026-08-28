@@ -14,7 +14,7 @@ type PropsCabecalhoPagina = {
  */
 export function CabecalhoPagina({ titulo, descricao, acoes }: PropsCabecalhoPagina) {
   return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-hairline pb-5 sm:mb-8 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+    <div className="mb-6 flex flex-col gap-4 border-b border-ink pb-5 sm:mb-8 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="min-w-0">
         <h1 className="text-xl text-ink sm:text-2xl">{titulo}</h1>
         {descricao && <p className="mt-1.5 max-w-prose text-sm text-muted">{descricao}</p>}

@@ -60,7 +60,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
       {/* `.fio-base` é o fio de luz por dentro da base mais a sombra curta por
           fora. É o que faz o conteúdo passar POR BAIXO da barra: o
           `backdrop-blur` sozinho embaça sem separar. */}
-      <header className="fio-base sticky top-0 z-30 flex h-16 items-center gap-1 border-b border-hairline bg-canvas/80 px-4 backdrop-blur-md sm:gap-2 sm:px-6 lg:h-[76px] lg:px-8">
+      <header className="fio-base sticky top-0 z-30 flex h-16 items-center gap-1 border-b border-ink bg-canvas/80 px-4 backdrop-blur-md sm:gap-2 sm:px-6 lg:h-[76px] lg:px-8">
         {/* A marca some junto com a coluna fixa no celular, e volta aqui. No
             celular a navegação já é a barra de abas embaixo. */}
         <Link href="/app" className="realce-marca flex min-w-0 items-center rounded-ds transition-opacity hover:opacity-80 pointer-coarse:min-h-11 lg:hidden">

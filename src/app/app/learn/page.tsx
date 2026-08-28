@@ -40,7 +40,7 @@ export default function PaginaLearn() {
         descricao={copy.descricao}
         acoes={
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
             style={{ background: "#A5FFDD", color: "#0F5C43" }}
           >
             <Icone nome="dinheiro" className="size-3.5" />
@@ -83,7 +83,7 @@ export default function PaginaLearn() {
                 type="button"
                 onClick={() => setFiltro(chaveFiltro)}
                 className={`flex h-11 items-center rounded-lg px-3.5 text-[15px] font-semibold ${
-                  filtro === chaveFiltro ? "bg-ink text-canvas" : "border border-hairline text-ink"
+                  filtro === chaveFiltro ? "bg-ink text-canvas" : "border border-hairline bg-white text-ink"
                 }`}
               >
                 {rotulo}

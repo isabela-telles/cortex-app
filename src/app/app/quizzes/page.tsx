@@ -28,7 +28,7 @@ export default function PaginaQuizzes() {
         descricao={copy.descricao}
         acoes={
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
             style={{ background: "#A5FFDD", color: "#0F5C43" }}
           >
             <Icone nome="dinheiro" className="size-3.5" />
@@ -41,7 +41,7 @@ export default function PaginaQuizzes() {
         <EstadoVazio icone={<Icone nome="quebra-cabeca" />} titulo={sistema.vazio.titulo} />
       ) : (
         <>
-          <div className="mb-4 flex border-b border-hairline">
+          <div className="mb-4 flex border-b border-ink">
             {NIVEIS.map((n) => (
               <button
                 key={n}

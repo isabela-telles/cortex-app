@@ -169,7 +169,7 @@ export default function PaginaInicial() {
         </div>
 
         {!caminho ? (
-          <div className="flex flex-col gap-3.5 rounded-3xl bg-[#E0AFFF] p-5">
+          <div className="flex flex-col gap-3.5 rounded-3xl bg-[#E0AFFF] p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
             <span className="max-w-[280px] text-[22px] leading-tight font-semibold text-ink">
               {copy.semCaminho.titulo}
             </span>
@@ -186,7 +186,7 @@ export default function PaginaInicial() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2.5 rounded-3xl bg-[#E0AFFF] p-[18px]">
+            <div className="flex flex-col gap-2.5 rounded-3xl bg-[#E0AFFF] p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
               <Link href={bannerAtivo.href} className="flex flex-col gap-2.5">
                 <span
                   className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
@@ -272,7 +272,7 @@ export default function PaginaInicial() {
             <p className="text-base text-muted">{progressLine}</p>
           </div>
 
-          <div className="flex items-center justify-between gap-6 rounded-3xl bg-[#E0AFFF] p-8">
+          <div className="flex items-center justify-between gap-6 rounded-3xl bg-[#E0AFFF] p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
             <div className="flex max-w-[520px] flex-col gap-2.5">
               <span
                 className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"

@@ -37,7 +37,10 @@ export default function PaginaArtigo() {
         titulo={artigo.title}
         acoes={
           <div className="flex items-center gap-2">
-            <span className="rounded-full px-2.5 py-1 text-xs font-medium" style={corCategoria(artigo.category)}>
+            <span
+              className="rounded-full px-2.5 py-1 text-xs font-medium shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              style={corCategoria(artigo.category)}
+            >
               {copy.categorias[artigo.category]}
             </span>
             <button
