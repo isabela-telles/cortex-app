@@ -52,8 +52,11 @@ export function Heroi() {
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           {/* O relevo da `.pilula` dispensa borda: o fio claro em cima e o
               escuro embaixo já desenham o objeto. Somar `border` viraria anel. */}
-          <p className="pilula text-xs text-muted sm:text-[13px]">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+          <p
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium sm:text-[13px]"
+            style={{ background: "#E0AFFF", color: "#581C87" }}
+          >
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
             {hero.eyebrow}
           </p>
 

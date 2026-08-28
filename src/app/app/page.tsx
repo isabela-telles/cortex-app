@@ -134,7 +134,10 @@ export default function PaginaInicial() {
               href={quizDaSemanaFeito ? "/app/progress" : "/app/quizzes"}
               className="flex flex-col gap-2.5 rounded-3xl bg-[#E0AFFF] p-[18px]"
             >
-              <span className="w-fit rounded-lg bg-white/80 px-2.5 py-1 text-[13px] font-semibold text-ink">
+              <span
+                className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
+                style={{ background: "#A5FFDD", color: "#0F5C43" }}
+              >
                 This week
               </span>
               <span className="max-w-[270px] text-lg leading-snug font-semibold text-ink">
@@ -206,7 +209,10 @@ export default function PaginaInicial() {
 
           <div className="flex items-center justify-between gap-6 rounded-3xl bg-[#E0AFFF] p-8">
             <div className="flex max-w-[520px] flex-col gap-2.5">
-              <span className="w-fit rounded-lg bg-white/80 px-2.5 py-1 text-[13px] font-semibold text-ink">
+              <span
+                className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
+                style={{ background: "#A5FFDD", color: "#0F5C43" }}
+              >
                 {streak > 0 ? "Streak alive" : "Get started"}
               </span>
               <span className="text-[22px] leading-tight font-semibold text-ink">

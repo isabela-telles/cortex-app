@@ -82,8 +82,9 @@ export function Modal({
           aria-describedby={descricao ? `${idBase}-descricao` : undefined}
           tabIndex={-1}
           className={cn(
-            "superficie-elevada fio-luz relative flex max-h-[92dvh] w-full flex-col overflow-hidden",
-            "rounded-t-ds-surface border border-hairline outline-none sm:max-h-[85dvh] sm:rounded-ds-surface",
+            "relative flex max-h-[92dvh] w-full flex-col overflow-hidden bg-surface",
+            "shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]",
+            "rounded-t-3xl outline-none sm:max-h-[85dvh] sm:rounded-3xl",
             "transition-[opacity,transform] duration-200 ease-out",
             visivel
               ? "translate-y-0 opacity-100 sm:scale-100"
@@ -96,7 +97,7 @@ export function Modal({
             {icone && (
               <span
                 aria-hidden="true"
-                className="superficie-elevada mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full [&_svg]:size-[18px]"
+                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-elevated [&_svg]:size-[18px]"
               >
                 {icone}
               </span>
