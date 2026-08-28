@@ -56,8 +56,10 @@ export function BarraInferior() {
   const pathname = usePathname()
   const [maisAberto, setMaisAberto] = useState(false)
 
+  // "/app" (Home) é prefixo de toda outra rota do app — sem a exceção abaixo,
+  // `startsWith` acendia a aba Home junto com qualquer outra aba ativa.
   const ativa = (aba: Aba) =>
-    aba.grupo.some((prefixo) => pathname === prefixo || pathname.startsWith(`${prefixo}/`))
+    aba.grupo.some((prefixo) => pathname === prefixo || (prefixo !== "/app" && pathname.startsWith(`${prefixo}/`)))
   const maisAtivo = GRUPO_MAIS.some((prefixo) => pathname === prefixo || pathname.startsWith(`${prefixo}/`))
 
   return (

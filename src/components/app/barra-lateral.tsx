@@ -19,7 +19,10 @@ type PropsBarraLateral = {
 }
 
 function ehAtivo(atual: string, grupo: string[]) {
-  return grupo.some((href) => atual === href || atual.startsWith(`${href}/`))
+  // `/app` (Home) é prefixo de toda outra rota do app — sem a exceção
+  // abaixo, `startsWith` acendia Home em qualquer página, além da que
+  // estivesse ativa de verdade.
+  return grupo.some((href) => atual === href || (href !== "/app" && atual.startsWith(`${href}/`)))
 }
 
 export function BarraLateral({ aberta, aoFechar, aoSair }: PropsBarraLateral) {
