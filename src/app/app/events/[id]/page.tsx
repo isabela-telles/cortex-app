@@ -92,7 +92,7 @@ export default function PaginaEvento() {
         </div>
       </div>
 
-      <div className="sticky bottom-0 border-t border-hairline bg-canvas/80 py-3 backdrop-blur-md lg:static lg:border-0 lg:bg-transparent lg:pt-0 lg:backdrop-blur-none">
+      <div className="sticky bottom-0 py-3 lg:static lg:pt-0">
         <button
           type="button"
           onClick={inscrever}
