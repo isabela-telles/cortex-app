@@ -1,0 +1,111 @@
+I ran a full QA pass on the deployed Cortex app (https://cortex-app-ivory.vercel.app/) and traced every issue back to specific files in this repo. Work through the items below in order. This is a real product (see AGENTS.md and DECISIONS.md before changing anything — don't treat this as scaffolding), so keep every fix consistent with the existing design-system.json tokens and the patterns already used elsewhere in the codebase rather than introducing new one-off styles. After each fix, run typecheck/lint/build and fix anything it surfaces. Use the project's existing Portuguese-comment/English-copy convention when you touch adjacent code.
+
+Read `node_modules/next/dist/docs/` for anything Next.js-API-related before writing code that touches routing/server behavior — this repo pins a Next.js version newer than your training data, per AGENTS.md.
+
+---
+
+TASK 1 — Header: remove the black line and the flat white bar (High priority, trivial)
+
+File: `src/components/app/barra-superior.tsx`, the `<header>` element (~line 63).
+
+Currently: `className="fio-base sticky top-0 z-30 ... border-b border-ink bg-canvas/80 backdrop-blur-md ..."`.
+
+`border-ink` renders as a literal solid black 1px line under the header, and `bg-canvas/80` washes it in solid white — both look harsh against the soft mesh-gradient background (`.malha-cortex` in `src/app/globals.css`) used behind the rest of the app frame.
+
+Fix: replace `border-ink` with the existing `border-hairline` token (already used everywhere else in the app for subtle dividers), or remove the border entirely and rely on the existing `.fio-base` inset-shadow class, which was designed for this. Separately, reconsider whether `bg-canvas/80` should stay a flat near-white slab, or should let more of the mesh gradient show through so the header reads as floating over the background rather than a solid shelf sitting on top of it. Apply consistently to both the mobile and desktop header markup in this same file.
+
+---
+
+TASK 2 — Add shadow/elevation to the credits pill and avatar bubble (High priority, trivial)
+
+File: `src/components/app/barra-superior.tsx`.
+
+The credits pill (`<Link href="/app/wallet" ... style={{ background: "#A5FFDD" }}>`, both the mobile version ~line 79 and desktop version ~line 149) and the avatar circle (`style={{ background: "#E0AFFF" }}`, ~line 161) currently have no shadow classes at all.
+
+Fix: add the same soft shadow used by every other card/surface in the app:
+`shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]`
+to all four of these elements (mobile credits pill, desktop credits pill, avatar circle, and check `components/app/painel-mais.tsx` / other bottom-bar credit chips for the same missing shadow while you're in there — search the repo for `#A5FFDD` and `#E0AFFF` used as flat `background` without a shadow class, and fix all of them consistently, not just the ones in the top bar).
+
+---
+
+TASK 3 — Fix the notification banner card colors clashing with the background mesh (Medium priority)
+
+Files: `src/app/globals.css` (`.malha-cortex`, ~line 526), `src/app/app/wallet/page.tsx` (Balance card, ~line 49), `src/app/app/page.tsx` (hero/quiz banner, tiles), `src/lib/notificacoes.ts` (notification icon tints), `src/components/app/painel-mais.tsx` (tile tints).
+
+Root cause: the ambient background mesh is built from exactly `#E0AFFF` (lavender), `#B4E0FF` (sky blue), and `#A5FFDD` (mint) as translucent radial blobs. Several solid cards reuse these same exact hex values as flat, opaque fills — most visibly the Credits "Balance" card and the dashboard hero banner — so they visually blend into rather than stand out from the background, especially where the mesh leans toward a different one of the three hues than the card's own color.
+
+Fix: pick ONE of these approaches (your judgment on which fits the design system best) and apply it consistently everywhere these three hex values are used as flat card/tile backgrounds:
+(a) Shift the card-fill versions of these colors a few steps darker/more saturated so they read as distinct accent colors rather than "more of the same background," OR
+(b) Add a visible border or the standard card shadow (see Task 2's shadow value) to every card using these flat fills, so they separate from the mesh by elevation instead of by hue.
+Do a repo-wide search for `#E0AFFF`, `#B4E0FF`, `#A5FFDD`, and `#EDE3FF` used as backgrounds to catch every instance — this is not just the Credits page.
+
+---
+
+TASK 4 — Fix the dashboard hero banner: no auto-advance, poor discoverability, mobile/desktop mismatch (Medium priority)
+
+File: `src/app/app/page.tsx` — the `banners` array, `bannerIndex` state, and the two render blocks (mobile ~line 189-216, desktop ~line 275-309).
+
+Current behavior: up to 3 rotating cards (registered event / newest blog post / weekly quiz status), navigable only via tiny dot indicators (6px/20px) with no arrows and no swipe. There is no timer anywhere advancing `bannerIndex` automatically.
+
+Fix:
+1. Add an auto-advance timer (`useEffect` + `setInterval`, a few seconds per slide, pausing/resetting on manual interaction) that cycles `bannerIndex` through `banners.length`. Respect the existing "Reduce motion" accessibility preference (`document.documentElement.dataset.reduzirMovimento` / the `usePreferenciasDeAcessibilidade` hook in `src/lib/acessibilidade.ts`) — don't auto-advance when that's on.
+2. Make manual navigation more discoverable: increase the dot hit targets and/or add prev/next arrow controls when `banners.length > 1`.
+3. Fix the mobile/desktop inconsistency: on mobile this section only renders once the user has a chosen career path (`caminho` truthy); on desktop it renders unconditionally. Decide on one behavior and make both breakpoints match.
+
+---
+
+TASK 5 — Fix the high-contrast accessibility toggle (High priority — accessibility, root cause already found)
+
+Files: `src/app/layout.tsx` (~line 37-46) and `src/app/globals.css` (~line 107-110).
+
+Root cause: `src/app/layout.tsx` sets `style={vars}` as an **inline style** directly on `<html>`, where `vars` includes `--ds-hairline` and `--ds-ink-muted` from `design-system.json`. `globals.css` has a rule `html[data-alto-contraste="true"] { --ds-hairline: #8a8f98; --ds-ink-muted: color-mix(...); }` meant to override those same two custom properties when high contrast is on — but an inline `style` attribute always beats a stylesheet rule on the same element for the same property (short of `!important`), so this rule is permanently shadowed and never takes effect. This is why toggling "High contrast" in the accessibility panel (`src/components/app/painel-acessibilidade.tsx`) produces no visible change.
+
+Fix:
+1. Resolve the cascade conflict. Recommended approach: stop putting the design-system tokens on `<html>` via the `style` attribute; instead inject them via a `<style>` tag (e.g. `:root { --ds-...: ...; }`) rendered in `<head>`, which stylesheet rules like `html[data-alto-contraste="true"]` can then correctly override. (Alternative: have `usePreferenciasDeAcessibilidade`'s `aplicar()` function in `src/lib/acessibilidade.ts` set `--ds-hairline`/`--ds-ink-muted` directly via `document.documentElement.style.setProperty(...)` when high contrast is on, so it wins by the same inline-style mechanism — pick whichever fits the codebase's existing patterns better.)
+2. Once it's actually wired up, strengthen what "high contrast" actually changes — right now it only nudges the hairline border color and muted-text color by a small amount, which is too subtle to perceive even when it IS applying. Real high-contrast mode should meaningfully increase text/background contrast ratios, thicken borders on interactive elements, and disable low-opacity/blur effects (e.g. the header's `backdrop-blur-md` / `bg-canvas/80` from Task 1) site-wide.
+
+---
+
+TASK 6 — Language selector doesn't translate the app (High priority, large — flag scope with me before starting)
+
+File: `src/lib/acessibilidade.ts` (`aplicar()`, ~line 45-54), `src/content/site.ts` (all app copy), `src/components/app/painel-acessibilidade.tsx` (the language picker UI).
+
+Current behavior: selecting English / Português / Español only sets `document.documentElement.lang`, which affects screen-reader pronunciation. No translation system exists anywhere in the repo — all copy is hardcoded English strings in `src/content/site.ts`.
+
+This is a real feature gap, not a quick fix — please don't attempt a shortcut translation (e.g. machine-translating strings inline) without checking with me first, since it affects the whole app's content architecture. Two acceptable directions:
+(a) **Full fix:** build a proper i18n layer — restructure `src/content/site.ts` (and any other hardcoded copy) into per-language string tables, add a way to select the active language at render time based on the `idioma` preference from `usePreferenciasDeAcessibilidade`, and translate the existing English copy into Português and Español.
+(b) **Scoped-down fix (do this first if (a) is too large for now):** be honest in the UI about current scope — e.g. relabel the control or add a short note clarifying it currently affects accessibility/pronunciation only, not app language, until full translations exist. This avoids the control looking broken.
+Tell me which direction you're taking before writing a lot of code here.
+
+---
+
+TASK 7 — Make "Captions on by default" and "Read aloud" toggles actually do something, or remove them (Medium priority)
+
+Files: `src/lib/acessibilidade.ts`, `src/components/app/painel-acessibilidade.tsx`.
+
+Both toggles save a preference and set a `data-*` attribute on `<html>` (`data-legendas`, `data-ler-em-voz-alta`), but nothing else in the codebase reads either one — no captions render anywhere, no "read aloud" speaker icon exists on lessons/articles despite the panel's own copy claiming "Shows a speaker on lessons and articles."
+
+Fix: either implement the minimum real behavior these toggles promise (a captions/transcript affordance on video content, a speaker/read-aloud control on lesson and article pages that's shown/hidden based on the preference), or — if that's out of scope for this pass — remove these two toggles from the panel rather than leaving controls that silently do nothing. Confirm with me which you're doing.
+
+---
+
+TASK 8 — Verify "Mark all as read" is fixed and deployed; add visible feedback (Low priority, trivial)
+
+Files: `src/lib/notificacoes.ts`, `src/components/app/painel-notificacoes.tsx`, `src/app/app/page.tsx` (desktop notifications widget).
+
+I traced this and the underlying logic is correct — both the mobile bottom-sheet panel and the desktop right-rail widget call the same shared `marcarTodasComoLidas` handler, and it correctly updates the shared read-state store, clearing the unread badge. `src/lib/notificacoes.ts` has a comment describing a past bug where the bell's unread count got stuck because "read" state lived in separate per-component state instead of a shared store — that's already fixed in this file.
+
+1. Run `git log -1 --format=%cd -- src/lib/notificacoes.ts` and check whether this fix is committed, then confirm the Vercel deployment is up to date with the latest commit on the branch you're working from (redeploy if not) — the live site may simply have been tested against an older build.
+2. Regardless, add a small visible confirmation when "Mark all as read" is clicked (e.g. a brief toast, or a fade-out transition on the unread indicators) — right now the only feedback is unread items losing bold weight and a small dot disappearing, which is subtle enough to look like nothing happened.
+
+---
+
+TASK 9 — Remove or repurpose the orphaned `/app/settings` route (Low priority, trivial)
+
+File: `src/app/app/settings/page.tsx`.
+
+This route renders only "Nothing to configure here yet." and isn't linked from `src/lib/nav.ts` or `src/components/app/painel-mais.tsx` — it's unreachable from the UI. Either remove the route, redirect it to somewhere useful, or build out real settings content. Your call — flag which you pick.
+
+---
+
+After all tasks: run the full build (`npm run build` or equivalent) and the existing lint/typecheck scripts, fix anything that breaks, and give me a summary of what changed per task plus anything you'd like a decision on (Tasks 6 and 7 in particular need my sign-off on scope before you go too far).

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { sistema } from "@/content/site"
 import { usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
-import { CARTAO_DESTAQUE_LILAS } from "@/lib/career-path-color"
+import { CARTAO_DESTAQUE_BORDA, CARTAO_DESTAQUE_LILAS } from "@/lib/career-path-color"
 import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
 import { contar, paraISO, somarDias } from "@/lib/formato"
 import { proximaSessao, resumoPorExtenso, SESSION_LENGTH } from "@/lib/mentoring"
@@ -195,7 +195,7 @@ export default function PaginaInicial() {
 
         {!caminho ? (
           <div
-            className="flex flex-col gap-3.5 rounded-3xl p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+            className={`flex flex-col gap-3.5 rounded-3xl p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
             style={{ background: CARTAO_DESTAQUE_LILAS }}
           >
             <span className="max-w-[280px] text-[22px] leading-tight font-semibold text-ink">
@@ -215,7 +215,7 @@ export default function PaginaInicial() {
         ) : (
           <div className="flex flex-col gap-4">
             <div
-              className="flex flex-col gap-2.5 rounded-3xl p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              className={`flex flex-col gap-2.5 rounded-3xl p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
               style={{ background: CARTAO_DESTAQUE_LILAS }}
             >
               <Link href={bannerAtivo.href} className="flex flex-col gap-2.5">
@@ -225,7 +225,13 @@ export default function PaginaInicial() {
                 >
                   {bannerAtivo.tag}
                 </span>
-                <span className="max-w-[270px] text-lg leading-snug font-semibold text-ink">{bannerAtivo.titulo}</span>
+                {/* min-h + line-clamp reserve the same 2-line height whether the
+                    rotating title is short ("Quiz done for this week") or long
+                    (a blog headline) — without this the whole card resized on
+                    every auto-advance, jumping the layout under it. */}
+                <span className="line-clamp-2 min-h-[50px] max-w-[270px] text-lg leading-snug font-semibold text-ink">
+                  {bannerAtivo.titulo}
+                </span>
                 <span className="text-base" style={{ color: "#3D4250" }}>
                   {bannerAtivo.sub}
                 </span>
@@ -292,7 +298,7 @@ export default function PaginaInicial() {
 
           {!caminho ? (
             <div
-              className="flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
               style={{ background: CARTAO_DESTAQUE_LILAS }}
             >
               <div className="flex max-w-[520px] flex-col gap-2.5">
@@ -311,7 +317,7 @@ export default function PaginaInicial() {
             </div>
           ) : (
             <div
-              className="flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
               style={{ background: CARTAO_DESTAQUE_LILAS }}
             >
               <div className="flex max-w-[520px] flex-col gap-2.5">
@@ -321,7 +327,12 @@ export default function PaginaInicial() {
                 >
                   {bannerAtivo.tag}
                 </span>
-                <span className="text-[22px] leading-tight font-semibold text-ink">{bannerAtivo.titulo}</span>
+                {/* Same fixed-height reservation as the mobile title above —
+                    keeps the card from resizing as it rotates between a short
+                    and a long headline. */}
+                <span className="line-clamp-2 min-h-[55px] text-[22px] leading-tight font-semibold text-ink">
+                  {bannerAtivo.titulo}
+                </span>
                 <span className="text-base" style={{ color: "#3D4250" }}>
                   {bannerAtivo.sub}
                 </span>

@@ -21,10 +21,25 @@ export function tintaDaTrilha(caminhos: CareerPath[], caminhoId: string) {
 /**
  * A malha de fundo (`.malha-cortex` em `globals.css`) é feita destes mesmos
  * três tons — `#E0AFFF`, `#B4E0FF`, `#A5FFDD` — como manchas translúcidas.
- * Um cartão cheio (não um ícone, não um badge) pintado com o tom exato some
- * dentro da mancha em vez de se destacar dela, sombra ou não. Este é o mesmo
- * lilás, só que mais escuro e mais saturado, reservado para cartão em tela
- * cheia (Balance do Wallet, o banner de Home, o resultado de quiz) — nunca
- * para ícone, badge ou avatar, que continuam com `#E0AFFF` puro.
+ * Um cartão cheio (não um ícone, não um badge) pintado com o tom exato pode
+ * somar dentro da mancha em vez de se destacar dela.
+ *
+ * Uma primeira tentativa resolveu isso escurecendo e saturando o lilás
+ * (`#C48CFF`) só para esses cartões — mas aí ele deixa de ser a MESMA cor da
+ * marca usada em todo o resto do app (ícones, avatar, badge, o próprio
+ * `#E0AFFF` de `TINTAS` acima) e passa a destoar por conta própria. Em vez
+ * disso, o cartão em tela cheia (Balance do Wallet, o banner de Home, o
+ * resultado de quiz) usa o `#E0AFFF` de sempre e se separa da malha por
+ * borda + sombra (ver `CARTAO_DESTAQUE_BORDA` e o `shadow-[...]` já usado
+ * nesses cartões), não por uma cor diferente.
  */
-export const CARTAO_DESTAQUE_LILAS = "#C48CFF"
+export const CARTAO_DESTAQUE_LILAS = "#E0AFFF"
+
+/**
+ * Borda sutil só para os cartões em tela cheia acima — é o que os separa da
+ * malha de fundo agora que a cor de preenchimento voltou a ser a mesma do
+ * resto da marca. `black/10` em vez de um tom fixo porque funciona sobre
+ * qualquer uma das quatro tintas (lilás, azul, menta, lilás claro), sem
+ * introduzir mais uma cor no sistema.
+ */
+export const CARTAO_DESTAQUE_BORDA = "border border-black/10"
