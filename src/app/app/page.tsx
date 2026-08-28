@@ -6,6 +6,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { sistema } from "@/content/site"
+import { usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
+import { CARTAO_DESTAQUE_LILAS } from "@/lib/career-path-color"
 import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
 import { contar, paraISO, somarDias } from "@/lib/formato"
 import { proximaSessao, resumoPorExtenso, SESSION_LENGTH } from "@/lib/mentoring"
@@ -21,8 +23,19 @@ export default function PaginaInicial() {
   const { dados } = useDados()
   const sessao = useSessao()
   const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
+  const { prefs } = usePreferenciasDeAcessibilidade()
   const [agora] = useState(() => new Date())
   const [bannerIndex, setBannerIndex] = useState(0)
+  const [notifsMarcadasAgora, setNotifsMarcadasAgora] = useState(false)
+
+  // Mesma confirmação de 2s do painel mobile (ver PainelNotificacoes): sem
+  // ela, o único sinal era o texto perder o negrito, sutil demais pra
+  // parecer que o clique funcionou.
+  function aoMarcarTodasNotifs() {
+    marcarTodasComoLidas()
+    setNotifsMarcadasAgora(true)
+    window.setTimeout(() => setNotifsMarcadasAgora(false), 2000)
+  }
 
   const resultado = latestCareerResult(dados)
   const caminho = resultado ? dados.careerPaths.find((c) => c.id === resultado.chosenPathId) : null
@@ -106,6 +119,18 @@ export default function PaginaInicial() {
 
   const bannerAtivo = banners[Math.min(bannerIndex, banners.length - 1)]
 
+  // Gira sozinho a cada poucos segundos, mas respeita "reduzir movimento" e
+  // reinicia a contagem sempre que `bannerIndex` muda — inclusive por clique
+  // manual — pra ninguém trocar o slide na mão e ver ele avançar de novo
+  // logo em seguida.
+  useEffect(() => {
+    if (banners.length <= 1 || prefs.reduzirMovimento) return
+    const id = setInterval(() => {
+      setBannerIndex((i) => (i + 1) % banners.length)
+    }, 6000)
+    return () => clearInterval(id)
+  }, [banners.length, prefs.reduzirMovimento, bannerIndex])
+
   const titulo = primeiroNome
     ? copy.saudacao.comNome.replace("{saudacao}", saudacao).replace("{nome}", primeiroNome)
     : saudacao
@@ -169,7 +194,10 @@ export default function PaginaInicial() {
         </div>
 
         {!caminho ? (
-          <div className="flex flex-col gap-3.5 rounded-3xl bg-[#E0AFFF] p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
+          <div
+            className="flex flex-col gap-3.5 rounded-3xl p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+            style={{ background: CARTAO_DESTAQUE_LILAS }}
+          >
             <span className="max-w-[280px] text-[22px] leading-tight font-semibold text-ink">
               {copy.semCaminho.titulo}
             </span>
@@ -186,7 +214,10 @@ export default function PaginaInicial() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2.5 rounded-3xl bg-[#E0AFFF] p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
+            <div
+              className="flex flex-col gap-2.5 rounded-3xl p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              style={{ background: CARTAO_DESTAQUE_LILAS }}
+            >
               <Link href={bannerAtivo.href} className="flex flex-col gap-2.5">
                 <span
                   className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
@@ -199,20 +230,7 @@ export default function PaginaInicial() {
                   {bannerAtivo.sub}
                 </span>
               </Link>
-              {banners.length > 1 && (
-                <div className="flex items-center gap-1.5 pt-1">
-                  {banners.map((_, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setBannerIndex(i)}
-                      aria-label={`Show highlight ${i + 1}`}
-                      className="h-1.5 rounded-full transition-[width]"
-                      style={{ width: i === bannerIndex ? 20 : 6, background: i === bannerIndex ? "#000000" : "rgba(26,34,76,.35)" }}
-                    />
-                  ))}
-                </div>
-              )}
+              <ControlesBanner banners={banners} bannerIndex={bannerIndex} aoEscolher={setBannerIndex} />
             </div>
 
             <div className="flex items-center gap-4 rounded-3xl bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
@@ -272,42 +290,53 @@ export default function PaginaInicial() {
             <p className="text-base text-muted">{progressLine}</p>
           </div>
 
-          <div className="flex items-center justify-between gap-6 rounded-3xl bg-[#E0AFFF] p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
-            <div className="flex max-w-[520px] flex-col gap-2.5">
-              <span
-                className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
-                style={{ background: "#A5FFDD", color: "#0F5C43" }}
-              >
-                {bannerAtivo.tag}
-              </span>
-              <span className="text-[22px] leading-tight font-semibold text-ink">{bannerAtivo.titulo}</span>
-              <span className="text-base" style={{ color: "#3D4250" }}>
-                {bannerAtivo.sub}
-              </span>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-3">
+          {!caminho ? (
+            <div
+              className="flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              style={{ background: CARTAO_DESTAQUE_LILAS }}
+            >
+              <div className="flex max-w-[520px] flex-col gap-2.5">
+                <span className="text-[22px] leading-tight font-semibold text-ink">{copy.semCaminho.titulo}</span>
+                <span className="text-base" style={{ color: "#3D4250" }}>
+                  {copy.semCaminho.texto}
+                </span>
+              </div>
               <Link
-                href={bannerAtivo.href}
-                className="flex h-[52px] shrink-0 items-center rounded-full bg-ink px-[22px] text-[15px] font-semibold text-canvas"
+                href="/app/career-quiz"
+                className="flex h-[52px] shrink-0 items-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-canvas"
               >
-                {bannerAtivo.cta}
+                {copy.semCaminho.acao}
+                <Icone nome="seta-direita" className="size-5" />
               </Link>
-              {banners.length > 1 && (
-                <div className="flex items-center gap-1.5">
-                  {banners.map((_, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setBannerIndex(i)}
-                      aria-label={`Show highlight ${i + 1}`}
-                      className="h-1.5 rounded-full transition-[width]"
-                      style={{ width: i === bannerIndex ? 20 : 6, background: i === bannerIndex ? "#000000" : "rgba(26,34,76,.35)" }}
-                    />
-                  ))}
-                </div>
-              )}
             </div>
-          </div>
+          ) : (
+            <div
+              className="flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              style={{ background: CARTAO_DESTAQUE_LILAS }}
+            >
+              <div className="flex max-w-[520px] flex-col gap-2.5">
+                <span
+                  className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
+                  style={{ background: "#A5FFDD", color: "#0F5C43" }}
+                >
+                  {bannerAtivo.tag}
+                </span>
+                <span className="text-[22px] leading-tight font-semibold text-ink">{bannerAtivo.titulo}</span>
+                <span className="text-base" style={{ color: "#3D4250" }}>
+                  {bannerAtivo.sub}
+                </span>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-3">
+                <Link
+                  href={bannerAtivo.href}
+                  className="flex h-[52px] shrink-0 items-center rounded-full bg-ink px-[22px] text-[15px] font-semibold text-canvas"
+                >
+                  {bannerAtivo.cta}
+                </Link>
+                <ControlesBanner banners={banners} bannerIndex={bannerIndex} aoEscolher={setBannerIndex} />
+              </div>
+            </div>
+          )}
 
           <div className="flex gap-5">
             <div className="flex flex-1 items-center gap-[18px] rounded-3xl bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
@@ -424,13 +453,17 @@ export default function PaginaInicial() {
                     </span>
                   </Link>
                 ))}
-                <button
-                  type="button"
-                  onClick={marcarTodasComoLidas}
-                  className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink"
-                >
-                  Mark all as read
-                </button>
+                <div className="flex h-11 items-center gap-2.5">
+                  <button type="button" onClick={aoMarcarTodasNotifs} className="text-[15px] font-semibold text-ink">
+                    Mark all as read
+                  </button>
+                  {notifsMarcadasAgora && (
+                    <span role="status" className="flex items-center gap-1 text-[13px] font-semibold text-success">
+                      <Icone nome="check" className="size-3.5" />
+                      Done
+                    </span>
+                  )}
+                </div>
               </>
             )}
           </div>
@@ -444,6 +477,65 @@ function saudacaoPara(hora: number) {
   if (hora < 12) return copy.saudacao.manha
   if (hora < 18) return copy.saudacao.tarde
   return copy.saudacao.noite
+}
+
+type PropsControlesBanner = {
+  banners: unknown[]
+  bannerIndex: number
+  aoEscolher: (indice: number) => void
+}
+
+/**
+ * Setas + pontos pra trocar de destaque na mão. Os pontos eram o único jeito
+ * de navegar e o alvo de toque era literalmente a largura da barrinha (6 a
+ * 20px) — quase impossível de acertar num celular. Agora cada ponto mora
+ * dentro de um botão de 24px, e as setas dão um alvo óbvio pra quem nem
+ * reparou que dava pra arrastar o dedo pelos pontos.
+ */
+function ControlesBanner({ banners, bannerIndex, aoEscolher }: PropsControlesBanner) {
+  if (banners.length <= 1) return null
+  const total = banners.length
+
+  return (
+    <div className="flex items-center gap-0.5 pt-1">
+      <button
+        type="button"
+        onClick={() => aoEscolher((bannerIndex - 1 + total) % total)}
+        aria-label="Show previous highlight"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+      >
+        <Icone nome="seta-esquerda" className="size-4 text-ink" />
+      </button>
+      <div className="flex items-center">
+        {banners.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => aoEscolher(i)}
+            aria-label={`Show highlight ${i + 1}`}
+            aria-current={i === bannerIndex}
+            className="flex h-6 w-6 shrink-0 items-center justify-center"
+          >
+            <span
+              className="h-1.5 rounded-full transition-[width]"
+              style={{
+                width: i === bannerIndex ? 20 : 6,
+                background: i === bannerIndex ? "#000000" : "rgba(26,34,76,.35)",
+              }}
+            />
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => aoEscolher((bannerIndex + 1) % total)}
+        aria-label="Show next highlight"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+      >
+        <Icone nome="seta-direita" className="size-4 text-ink" />
+      </button>
+    </div>
+  )
 }
 
 function AnelProgresso({ pct, tamanho, tamanhoInterno }: { pct: number; tamanho: number; tamanhoInterno: number }) {

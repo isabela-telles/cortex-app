@@ -60,7 +60,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
       {/* `.fio-base` é o fio de luz por dentro da base mais a sombra curta por
           fora. É o que faz o conteúdo passar POR BAIXO da barra: o
           `backdrop-blur` sozinho embaça sem separar. */}
-      <header className="fio-base sticky top-0 z-30 flex h-16 items-center gap-1 border-b border-ink bg-canvas/80 px-4 backdrop-blur-md sm:gap-2 sm:px-6 lg:h-[76px] lg:px-8">
+      <header className="fio-base sticky top-0 z-30 flex h-16 items-center gap-1 bg-canvas/55 px-4 backdrop-blur-md sm:gap-2 sm:px-6 lg:h-[76px] lg:px-8">
         {/* A marca some junto com a coluna fixa no celular, e volta aqui. No
             celular a navegação já é a barra de abas embaixo. */}
         <Link href="/app" className="realce-marca flex min-w-0 items-center rounded-ds transition-opacity hover:opacity-80 pointer-coarse:min-h-11 lg:hidden">
@@ -76,7 +76,10 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
             <Icone nome="sino" className="size-6 text-ink" />
           </BotaoIcone>
 
-          <Link href="/app/wallet" className="flex h-9 items-center gap-1.5 rounded-full bg-elevated px-3">
+          <Link
+            href="/app/wallet"
+            className="flex h-9 items-center gap-1.5 rounded-full bg-elevated px-3 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+          >
             <Icone nome="dinheiro" className="size-[18px] text-ink" />
             <span className="text-[15px] font-semibold text-ink">{creditos}</span>
           </Link>
@@ -148,7 +151,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
 
           <Link
             href="/app/wallet"
-            className="flex h-11 items-center gap-1.5 rounded-full px-3.5"
+            className="flex h-11 items-center gap-1.5 rounded-full px-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
             style={{ background: "#A5FFDD" }}
           >
             <Icone nome="dinheiro" className="size-[22px] text-ink" />
@@ -161,7 +164,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
           <div className="flex h-11 items-center gap-2.5 rounded-full pl-2">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#E0AFFF] text-[15px] font-bold text-ink"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#E0AFFF] text-[15px] font-bold text-ink shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
               style={{ fontFamily: "var(--font-syne), var(--font-inter), sans-serif" }}
             >
               {iniciaisDe(sessao.nome)}

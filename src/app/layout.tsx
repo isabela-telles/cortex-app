@@ -34,16 +34,30 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // Os tokens do design-system.json viram custom properties aqui, no servidor.
   // É isso que faz trocar o JSON repintar o app inteiro sem tocar em componente.
-  const vars = toCssVars(designSystem) as React.CSSProperties
+  //
+  // Isto vai numa tag <style> em vez de `style` inline no <html> de propósito:
+  // estilo inline vence QUALQUER regra de folha de estilo pela mesma
+  // propriedade no mesmo elemento, sem exceção de especificidade. Com os
+  // tokens inline, a regra de alto contraste em globals.css
+  // (`html[data-alto-contraste="true"]`), que existe só pra sobrescrever
+  // `--ds-hairline`/`--ds-ink-muted`, nunca teria efeito nenhum — o toggle
+  // ficaria mudo. Como `:root { ... }` numa folha de estilo, a regra
+  // qualificada por atributo vence normalmente pela cascata.
+  const vars = toCssVars(designSystem)
+  const varsCss = Object.entries(vars)
+    .map(([chave, valor]) => `${chave}:${valor}`)
+    .join(";")
 
   return (
     <html
       lang="en"
       className={`${inter.variable} ${syne.variable} ${hostGrotesk.variable} h-full`}
-      style={vars}
       data-ds={designSystem.id}
       data-mode={designSystem.mode}
     >
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: `:root{${varsCss}}` }} />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   )

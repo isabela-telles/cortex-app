@@ -35,6 +35,13 @@ export function PainelAcessibilidade({ aberto, aoFechar }: Props) {
       espacoPx={16}
     >
       <Secao rotulo="Language">
+        {/* Nenhuma tradução existe ainda (ver src/content/site.ts): trocar o
+            idioma aqui só muda a pronúncia do leitor de tela (`<html lang>`),
+            não o texto do app. Esta linha é pra ninguém achar o controle
+            quebrado por esperar um app inteiro traduzido. */}
+        <p className="-mt-1 text-[13px] leading-relaxed text-muted">
+          Changes screen-reader pronunciation only — the app&rsquo;s own text isn&rsquo;t translated yet.
+        </p>
         <div className="overflow-hidden rounded-2xl border border-hairline">
           {IDIOMAS.map((idioma, i) => {
             const selecionado = prefs.idioma === idioma.valor

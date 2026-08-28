@@ -17,3 +17,14 @@ export function tintaDaTrilha(caminhos: CareerPath[], caminhoId: string) {
   const indice = caminhos.findIndex((c) => c.id === caminhoId)
   return TINTAS[(indice < 0 ? 0 : indice) % TINTAS.length]
 }
+
+/**
+ * A malha de fundo (`.malha-cortex` em `globals.css`) é feita destes mesmos
+ * três tons — `#E0AFFF`, `#B4E0FF`, `#A5FFDD` — como manchas translúcidas.
+ * Um cartão cheio (não um ícone, não um badge) pintado com o tom exato some
+ * dentro da mancha em vez de se destacar dela, sombra ou não. Este é o mesmo
+ * lilás, só que mais escuro e mais saturado, reservado para cartão em tela
+ * cheia (Balance do Wallet, o banner de Home, o resultado de quiz) — nunca
+ * para ícone, badge ou avatar, que continuam com `#E0AFFF` puro.
+ */
+export const CARTAO_DESTAQUE_LILAS = "#C48CFF"

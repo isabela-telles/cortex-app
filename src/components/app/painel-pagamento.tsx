@@ -59,7 +59,10 @@ export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: P
     <FolhaInferior aberto={pacote !== null} aoFechar={fechar} titulo="Payment" alturaMaximaPct={88} espacoPx={16}>
       {pacote && pago && (
         <div className="flex flex-col items-center gap-3 py-2 text-center">
-          <span className="flex size-[84px] items-center justify-center rounded-full" style={{ background: "#A5FFDD" }}>
+          <span
+            className="flex size-[84px] items-center justify-center rounded-full shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+            style={{ background: "#A5FFDD" }}
+          >
             <Icone nome="check-circulo" className="size-10" style={{ color: "#0F5C43" }} />
           </span>
           <span className="text-[22px] leading-[30px] font-semibold text-ink">Payment complete</span>

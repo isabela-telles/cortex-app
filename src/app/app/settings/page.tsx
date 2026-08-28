@@ -1,24 +1,16 @@
-import type { Metadata } from "next"
-import { marca, sistema } from "@/content/site"
-
-const copy = sistema.configuracoes
-
-export const metadata: Metadata = {
-  title: `${copy.titulo} · ${marca.nome}`,
-}
+import { redirect } from "next/navigation"
 
 /**
- * Página esvaziada de propósito: sem seletor de design system, sem troca de
- * trilha, sem reset de dados de exemplo, sem perfil. Nenhum desses blocos
- * está pronto pra ficar exposto agora, e o avatar/nome na barra de topo
- * parou de apontar pra cá (ver `barra-superior.tsx`) — a única porta que
- * sobra é quem digitar o endereço à mão, e essa pessoa cai aqui, não num
- * erro 404.
+ * A rota fica de propósito (endereço digitado à mão não pode virar 404), mas
+ * não tem mais nenhuma porta de entrada na UI: o avatar da barra de topo não
+ * aponta mais pra cá (ver `barra-superior.tsx`) e a aba "More" do celular
+ * abre um painel próprio (`PainelMais`) em vez de navegar. Segurar uma
+ * página vazia com "Nothing to configure here yet." só pra alguém digitar o
+ * endereço é pior do que mandar direto pra Home, que é onde tudo o que
+ * existe de verdade já está. Os quatro componentes que um dia formaram esta
+ * página (SeletorDesignSystem, CaminhoDeCarreira, DadosExemplo, Perfil)
+ * continuam em `src/components/app/settings/`, sem uso, caso a página volte.
  */
 export default function PaginaConfiguracoes() {
-  return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">
-      <p className="text-sm text-muted">Nothing to configure here yet.</p>
-    </div>
-  )
+  redirect("/app")
 }

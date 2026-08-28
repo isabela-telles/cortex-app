@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
 import { EstadoVazio, FolhaInferior } from "@/components/ui"
@@ -11,17 +12,31 @@ type Props = { aberto: boolean; aoFechar: () => void }
 export function PainelNotificacoes({ aberto, aoFechar }: Props) {
   const { dados } = useDados()
   const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
+  const [marcadoAgora, setMarcadoAgora] = useState(false)
+
+  // O único sinal de antes era o peso do texto mudando de bold pra normal e
+  // um pontinho sumindo — sutil o bastante pra parecer que o clique não fez
+  // nada. Esta confirmação some sozinha depois de 2s.
+  function aoMarcarTodas() {
+    marcarTodasComoLidas()
+    setMarcadoAgora(true)
+    window.setTimeout(() => setMarcadoAgora(false), 2000)
+  }
 
   return (
     <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo="Notifications" alturaMaximaPct={78} espacoPx={14}>
       {notificacoes.length > 0 && (
-        <button
-          type="button"
-          onClick={marcarTodasComoLidas}
-          className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink"
-        >
-          Mark all as read
-        </button>
+        <div className="flex h-11 items-center gap-2.5">
+          <button type="button" onClick={aoMarcarTodas} className="text-[15px] font-semibold text-ink">
+            Mark all as read
+          </button>
+          {marcadoAgora && (
+            <span role="status" className="flex items-center gap-1 text-[13px] font-semibold text-success">
+              <Icone nome="check" className="size-3.5" />
+              Done
+            </span>
+          )}
+        </div>
       )}
 
       {notificacoes.length === 0 ? (

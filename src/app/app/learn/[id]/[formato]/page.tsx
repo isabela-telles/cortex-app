@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useParams, useRouter, notFound } from "next/navigation"
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
 import { sistema } from "@/content/site"
+import { useLerEmVozAlta, usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
 import { duracaoDaLicao, licaoEstaLida, marcarLicaoLida, useLicoesLidas } from "@/lib/licoes"
 import { useDados } from "@/lib/store"
 import type { Flashcard, ReviewFormat } from "@/lib/types"
@@ -24,7 +25,8 @@ export default function PaginaLicao() {
   const router = useRouter()
   const { dados, markTopicLearned } = useDados()
   const lidas = useLicoesLidas()
-  const [emVozAlta, setEmVozAlta] = useState(false)
+  const { prefs } = usePreferenciasDeAcessibilidade()
+  const { falando: emVozAlta, alternar: alternarVozAltaTexto } = useLerEmVozAlta()
 
   const topico = dados.topics.find((t) => t.id === id)
   if (!topico) notFound()
@@ -37,23 +39,8 @@ export default function PaginaLicao() {
   const proximoFormato = topico.reviewFormats[indiceLicao + 1]
   const textoLegivel = textoDaLicao(topico, formato)
 
-  useEffect(() => {
-    return () => {
-      window.speechSynthesis?.cancel()
-    }
-  }, [])
-
   function alternarVozAlta() {
-    if (emVozAlta) {
-      window.speechSynthesis.cancel()
-      setEmVozAlta(false)
-      return
-    }
-    const fala = new SpeechSynthesisUtterance(`${FORMATO_ROTULO[formato!]}. ${textoLegivel}`)
-    fala.onend = () => setEmVozAlta(false)
-    fala.onerror = () => setEmVozAlta(false)
-    window.speechSynthesis.speak(fala)
-    setEmVozAlta(true)
+    alternarVozAltaTexto(`${FORMATO_ROTULO[formato!]}. ${textoLegivel}`)
   }
 
   const completar = () => {
@@ -76,14 +63,18 @@ export default function PaginaLicao() {
         <span className="text-[15px] font-semibold text-muted">
           {copy.licaoContador.replace("{n}", String(indiceLicao + 1)).replace("{total}", String(topico.reviewFormats.length))}
         </span>
-        <button
-          type="button"
-          onClick={alternarVozAlta}
-          aria-label="Read aloud"
-          className="flex size-11 shrink-0 items-center justify-center rounded-ds text-ink"
-        >
-          <Icone nome="som" className="size-5" />
-        </button>
+        {prefs.lerEmVozAlta ? (
+          <button
+            type="button"
+            onClick={alternarVozAlta}
+            aria-label="Read aloud"
+            className="flex size-11 shrink-0 items-center justify-center rounded-ds text-ink"
+          >
+            <Icone nome="som" className="size-5" />
+          </button>
+        ) : (
+          <span aria-hidden="true" className="size-11 shrink-0" />
+        )}
       </div>
 
       <div className="mb-5 h-1 shrink-0 rounded-full bg-[color:var(--ds-hairline)]">
@@ -110,7 +101,7 @@ export default function PaginaLicao() {
               <span className="rounded-lg px-2.5 py-1 text-[13px] font-semibold text-white" style={{ background: "rgba(23,24,28,.86)" }}>
                 {duracaoDaLicao(formato)} min {formato}
               </span>
-              {formato === "video" && (
+              {formato === "video" && prefs.legendas && (
                 <span
                   className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] font-semibold text-white"
                   style={{ background: "rgba(23,24,28,.86)" }}
@@ -124,6 +115,16 @@ export default function PaginaLicao() {
         )}
 
         {formato === "video" && <p className="text-[17px] leading-[26px] text-ink">{topico.videoNote}</p>}
+
+        {formato === "video" && prefs.legendas && (
+          <div className="flex flex-col gap-1.5 rounded-2xl border border-hairline bg-elevated p-4">
+            <span className="flex items-center gap-1.5 text-[13px] font-semibold tracking-[0.04em] text-muted uppercase">
+              <Icone nome="legenda" className="size-4" />
+              Transcript
+            </span>
+            <p className="text-sm leading-relaxed text-ink">{topico.videoNote}</p>
+          </div>
+        )}
         {formato === "photo" && <p className="text-[17px] leading-[26px] text-ink">{topico.photoNote}</p>}
         {formato === "scenario" && <p className="text-[17px] leading-[26px] text-ink">{topico.scenario}</p>}
         {formato === "flashcard" && <Flashcards cartas={topico.flashcards} />}

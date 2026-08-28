@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { Button, Confirmar } from "@/components/ui"
 import { sistema } from "@/content/site"
+import { CARTAO_DESTAQUE_LILAS } from "@/lib/career-path-color"
 import { REVIEW_THRESHOLD } from "@/lib/model"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
@@ -80,7 +81,7 @@ export function QuizTaking({ quizId, mode, opponentName, voltarHref }: Props) {
       <div className="mx-auto flex max-w-xl flex-col gap-5">
         <div
           className="flex flex-col gap-1.5 rounded-3xl p-6 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-          style={{ background: "#E0AFFF" }}
+          style={{ background: CARTAO_DESTAQUE_LILAS }}
         >
           <span className="text-[13px] font-semibold tracking-[0.06em] text-ink/70 uppercase">
             {mode === "game" && opponentName

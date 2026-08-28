@@ -77,3 +77,34 @@ export function usePreferenciasDeAcessibilidade() {
 
   return { prefs, atualizar }
 }
+
+/**
+ * Fala um texto em voz alta pelo Web Speech API (sem servidor, sem áudio
+ * gravado). Extraído daqui em vez de ficar só na lição (`[formato]/page.tsx`)
+ * porque o artigo do blog precisa do mesmo botão liga/desliga — o painel de
+ * acessibilidade promete "speaker em lições E artigos", não só lições.
+ */
+export function useLerEmVozAlta() {
+  const [falando, setFalando] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      window.speechSynthesis?.cancel()
+    }
+  }, [])
+
+  function alternar(texto: string) {
+    if (falando) {
+      window.speechSynthesis.cancel()
+      setFalando(false)
+      return
+    }
+    const fala = new SpeechSynthesisUtterance(texto)
+    fala.onend = () => setFalando(false)
+    fala.onerror = () => setFalando(false)
+    window.speechSynthesis.speak(fala)
+    setFalando(true)
+  }
+
+  return { falando, alternar }
+}

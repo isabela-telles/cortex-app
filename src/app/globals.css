@@ -103,10 +103,38 @@ html[data-reduzir-movimento="true"] *::after {
   scroll-behavior: auto !important;
 }
 
-/* Alto contraste: linhas e texto secundário ficam mais fortes que o padrão do tema. */
+/*
+  Alto contraste: linhas e texto secundário ficam de verdade mais fortes que
+  o padrão do tema (não só um leve ajuste), bordas de controle interativo
+  engrossam, e todo desfoque/transparência baixa (o `backdrop-blur` e o
+  `bg-canvas/NN` do cabeçalho, por exemplo) desliga — baixa opacidade e
+  desfoque são o oposto do que "alto contraste" promete.
+
+  Estas variáveis só têm efeito porque `layout.tsx` injeta os tokens do
+  design-system.json numa tag `<style>` em vez de `style` inline no `<html>`:
+  estilo inline vence regra de folha de estilo pela MESMA propriedade no
+  MESMO elemento, então as linhas abaixo ficariam sempre sombreadas até essa
+  mudança (ver `src/app/layout.tsx`).
+*/
 html[data-alto-contraste="true"] {
-  --ds-hairline: #8a8f98;
-  --ds-ink-muted: color-mix(in srgb, var(--ds-ink) 78%, var(--ds-canvas));
+  --ds-hairline: #3a3d44;
+  --ds-ink-muted: color-mix(in srgb, var(--ds-ink) 90%, var(--ds-canvas));
+}
+
+html[data-alto-contraste="true"] [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+}
+
+html[data-alto-contraste="true"] header.fio-base {
+  background-color: var(--ds-canvas) !important;
+}
+
+html[data-alto-contraste="true"] button[class*="border"],
+html[data-alto-contraste="true"] a[class*="border"],
+html[data-alto-contraste="true"] input[class*="border"],
+html[data-alto-contraste="true"] select[class*="border"],
+html[data-alto-contraste="true"] textarea[class*="border"] {
+  border-width: 2px !important;
 }
 
 /*

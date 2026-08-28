@@ -7,6 +7,7 @@ import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Card, CardConteudo } from "@/components/ui"
 import { sistema } from "@/content/site"
+import { useLerEmVozAlta, usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
 import { alternarArtigoSalvo, corCategoria, useArtigosSalvos } from "@/lib/blog"
 import { dataPorExtenso } from "@/lib/formato"
 import { useDados } from "@/lib/store"
@@ -17,6 +18,8 @@ export default function PaginaArtigo() {
   const { id } = useParams<{ id: string }>()
   const { dados } = useDados()
   const salvos = useArtigosSalvos()
+  const { prefs } = usePreferenciasDeAcessibilidade()
+  const { falando, alternar } = useLerEmVozAlta()
   const artigo = dados.articles.find((a) => a.id === id)
 
   if (!artigo) notFound()
@@ -52,6 +55,16 @@ export default function PaginaArtigo() {
             >
               <Icone nome={salvo ? "salvo" : "salvar"} className="size-5" />
             </button>
+            {prefs.lerEmVozAlta && (
+              <button
+                type="button"
+                onClick={() => alternar(`${artigo.title}. ${artigo.body}`)}
+                aria-label="Read aloud"
+                className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-elevated"
+              >
+                <Icone nome="som" className="size-5" />
+              </button>
+            )}
           </div>
         }
       />
@@ -75,6 +88,12 @@ export default function PaginaArtigo() {
               {artigo.author} · {dataPorExtenso(artigo.publishedAt.slice(0, 10))}
             </p>
           </div>
+          {falando && (
+            <div className="flex items-center gap-2.5 rounded-xl bg-elevated px-3.5 py-3">
+              <Icone nome="raio" className="size-5 shrink-0 text-ink" />
+              <span className="text-base leading-6 text-ink">{sistema.acoes.lendoEmVozAlta}</span>
+            </div>
+          )}
           <p className="text-sm leading-relaxed whitespace-pre-line text-ink">{artigo.body}</p>
 
           {artigo.category === "story" && (

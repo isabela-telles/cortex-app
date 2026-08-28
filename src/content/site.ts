@@ -498,6 +498,7 @@ export const sistema = {
     limpar: "Clear",
     buscar: "Search",
     selecione: "Select…",
+    lendoEmVozAlta: "Reading aloud — tap the speaker again to stop.",
   },
 
   /**
