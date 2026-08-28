@@ -640,9 +640,9 @@ export const entrada = {
   criarConta: "Create an account",
 
   web: {
-    heroTitulo: "Navigate your career transition with confidence.",
+    heroTitulo: "Fifteen minutes a day toward the career you actually want.",
     heroTexto:
-      "Explore complex concepts, evaluate your learning limits with structured quizzes, and gain direct tutoring from domain professionals.",
+      "One short topic a day, a quiz to check what stuck, and a mentor when you're ready for the next step.",
     copyright: "© 2026 Cortex Labs. All rights reserved.",
     titulo: "Sign in",
     subtitulo: "Enter your credentials to access your dashboard.",
@@ -727,6 +727,15 @@ export const entrada = {
     copiado: "Copied!",
     falhaCopia: "Couldn't copy automatically. Select the text above and use Ctrl+C (or Cmd+C).",
   },
+}
+
+/**
+ * A tela de erro 404 (`not-found.tsx`), para qualquer endereço que não existe.
+ */
+export const naoEncontrada = {
+  titulo: "This page doesn't exist yet.",
+  texto: "Check the address, or head back — nothing's broken, this one just isn't here.",
+  acao: "Back to Cortex",
 }
 
 /**
