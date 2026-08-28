@@ -373,7 +373,7 @@ export default function PaginaInicial() {
                     alt=""
                     width={52}
                     height={52}
-                    className="size-[52px] shrink-0 rounded-full border border-hairline object-cover"
+                    className="size-[52px] shrink-0 rounded-full border border-hairline bg-white object-cover"
                   />
                   <div className="flex flex-col gap-0.5">
                     <span className="text-base font-semibold text-ink">{proxima.mentor.name}</span>

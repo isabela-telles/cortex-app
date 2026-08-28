@@ -42,7 +42,7 @@ export default function PaginaMentoring() {
               alt=""
               width={56}
               height={56}
-              className="size-14 shrink-0 rounded-full border border-hairline object-cover"
+              className="size-14 shrink-0 rounded-full border border-hairline bg-white object-cover"
             />
             <div className="min-w-0 flex-1">
               <p className="text-[18px] leading-[26px] font-semibold text-ink">{mentor.name}</p>

@@ -48,8 +48,8 @@ export default function PaginaEvento() {
         Events
       </Link>
 
-      <div className="relative h-[180px] w-full overflow-hidden bg-elevated">
-        <Image src={evento.imageUrl} alt="" fill sizes="672px" className="object-cover" />
+      <div className="flex h-[240px] items-center justify-center overflow-hidden rounded-3xl bg-elevated">
+        <Image src={evento.imageUrl} alt="" width={672} height={240} className="h-full w-full object-contain" />
       </div>
 
       <div className="flex flex-col gap-5 py-5">
@@ -70,7 +70,7 @@ export default function PaginaEvento() {
               alt=""
               width={44}
               height={44}
-              className="size-11 shrink-0 rounded-full border border-hairline object-cover"
+              className="size-11 shrink-0 rounded-full border border-hairline bg-white object-cover"
             />
             <div className="flex-1">
               <p className="text-base font-semibold text-ink">{anfitriao.name}</p>

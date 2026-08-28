@@ -33,7 +33,7 @@ export default function PaginaMentor() {
             alt=""
             width={88}
             height={88}
-            className="size-[88px] shrink-0 rounded-full border border-hairline object-cover"
+            className="size-[88px] shrink-0 rounded-full border border-hairline bg-white object-cover"
           />
           <div className="flex flex-col gap-1">
             <h1 className="text-[22px] leading-[30px] font-semibold text-ink">{mentor.name}</h1>
