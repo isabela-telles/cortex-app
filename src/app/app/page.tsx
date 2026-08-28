@@ -9,8 +9,10 @@ import { sistema } from "@/content/site"
 import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
 import { paraISO, somarDias } from "@/lib/formato"
 import { proximaSessao, resumoPorExtenso, SESSION_LENGTH } from "@/lib/mentoring"
+import { marcarNotificacaoLida, useNotificacoes } from "@/lib/notificacoes"
 import { dayStreak, latestCareerResult, learnedTopicIds, totalCredits, weeklyQuizDoneThisWeek } from "@/lib/progress"
 import { useDados, useSessao } from "@/lib/store"
+import type { EventItem } from "@/lib/types"
 
 const copy = sistema.home
 
@@ -18,7 +20,9 @@ export default function PaginaInicial() {
   const router = useRouter()
   const { dados } = useDados()
   const sessao = useSessao()
+  const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
   const [agora] = useState(() => new Date())
+  const [bannerIndex, setBannerIndex] = useState(0)
 
   const resultado = latestCareerResult(dados)
   const caminho = resultado ? dados.careerPaths.find((c) => c.id === resultado.chosenPathId) : null
@@ -52,6 +56,55 @@ export default function PaginaInicial() {
   const licoesEstaSemana = dados.topicProgress.filter(
     (p) => paraISO(new Date(p.completedAt)) >= seteDiasAtras
   ).length
+
+  // O banner de topo gira entre até três sinais reais — sem isso, mobile e
+  // desktop mostravam dois cartões fixos e diferentes um do outro, nenhum
+  // dos dois girando como no protótipo.
+  const proximoEventoRegistrado =
+    dados.eventRegistrations
+      .map((r) => dados.events.find((e) => e.id === r.eventId))
+      .filter((e): e is EventItem => !!e && new Date(e.startsAt).getTime() >= agora.getTime())
+      .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())[0] ?? null
+
+  const artigoRecente =
+    [...dados.articles].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())[0] ??
+    null
+
+  const banners: Array<{ tag: string; titulo: string; sub: string; href: string; cta: string }> = []
+
+  if (proximoEventoRegistrado) {
+    banners.push({
+      tag: "You're registered",
+      titulo: proximoEventoRegistrado.title,
+      sub: new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(
+        new Date(proximoEventoRegistrado.startsAt)
+      ),
+      href: `/app/events/${proximoEventoRegistrado.id}`,
+      cta: "View event",
+    })
+  }
+
+  if (artigoRecente) {
+    const publicadoRecentemente = paraISO(new Date(artigoRecente.publishedAt)) >= seteDiasAtras
+    const minutosLeitura = Math.max(1, Math.round(artigoRecente.body.split(/\s+/).length / 200))
+    banners.push({
+      tag: publicadoRecentemente ? "New this week" : "From the blog",
+      titulo: artigoRecente.title,
+      sub: `${minutosLeitura} min read`,
+      href: `/app/blog/${artigoRecente.id}`,
+      cta: "Read article",
+    })
+  }
+
+  banners.push({
+    tag: quizDaSemanaFeito ? "Nice work" : "This week",
+    titulo: quizDaSemanaFeito ? "Quiz done for this week" : "Your weekly quiz is ready",
+    sub: quizDaSemanaFeito ? "Come back Monday for a fresh one." : "A few minutes, and it counts toward your credits.",
+    href: quizDaSemanaFeito ? "/app/progress" : "/app/quizzes",
+    cta: quizDaSemanaFeito ? "See results" : "Start quiz",
+  })
+
+  const bannerAtivo = banners[Math.min(bannerIndex, banners.length - 1)]
 
   const titulo = primeiroNome
     ? copy.saudacao.comNome.replace("{saudacao}", saudacao).replace("{nome}", primeiroNome)
@@ -133,25 +186,34 @@ export default function PaginaInicial() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <Link
-              href={quizDaSemanaFeito ? "/app/progress" : "/app/quizzes"}
-              className="flex flex-col gap-2.5 rounded-3xl bg-[#E0AFFF] p-[18px]"
-            >
-              <span
-                className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
-                style={{ background: "#A5FFDD", color: "#0F5C43" }}
-              >
-                This week
-              </span>
-              <span className="max-w-[270px] text-lg leading-snug font-semibold text-ink">
-                {quizDaSemanaFeito ? "Nice work — quiz done for this week" : "Your weekly quiz is ready"}
-              </span>
-              <span className="text-base" style={{ color: "#3D4250" }}>
-                {quizDaSemanaFeito
-                  ? "Come back Monday for a fresh one."
-                  : "A few minutes, and it counts toward your credits."}
-              </span>
-            </Link>
+            <div className="flex flex-col gap-2.5 rounded-3xl bg-[#E0AFFF] p-[18px]">
+              <Link href={bannerAtivo.href} className="flex flex-col gap-2.5">
+                <span
+                  className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
+                  style={{ background: "#A5FFDD", color: "#0F5C43" }}
+                >
+                  {bannerAtivo.tag}
+                </span>
+                <span className="max-w-[270px] text-lg leading-snug font-semibold text-ink">{bannerAtivo.titulo}</span>
+                <span className="text-base" style={{ color: "#3D4250" }}>
+                  {bannerAtivo.sub}
+                </span>
+              </Link>
+              {banners.length > 1 && (
+                <div className="flex items-center gap-1.5 pt-1">
+                  {banners.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setBannerIndex(i)}
+                      aria-label={`Show highlight ${i + 1}`}
+                      className="h-1.5 rounded-full transition-[width]"
+                      style={{ width: i === bannerIndex ? 20 : 6, background: i === bannerIndex ? "#000000" : "rgba(26,34,76,.35)" }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="flex items-center gap-4 rounded-3xl bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
               <AnelProgresso pct={donePct} tamanho={84} tamanhoInterno={64} />
@@ -216,21 +278,35 @@ export default function PaginaInicial() {
                 className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
                 style={{ background: "#A5FFDD", color: "#0F5C43" }}
               >
-                {streak > 0 ? "Streak alive" : "Get started"}
+                {bannerAtivo.tag}
               </span>
-              <span className="text-[22px] leading-tight font-semibold text-ink">
-                {streak > 0 ? `${streak}-day streak — keep it going` : "Start your streak today"}
-              </span>
+              <span className="text-[22px] leading-tight font-semibold text-ink">{bannerAtivo.titulo}</span>
               <span className="text-base" style={{ color: "#3D4250" }}>
-                {proximoTopico ? "One lesson keeps it going." : "You're all caught up for now."}
+                {bannerAtivo.sub}
               </span>
             </div>
-            <Link
-              href={proximoTopico ? `/app/learn/${proximoTopico.id}` : "/app/learn"}
-              className="flex h-[52px] shrink-0 items-center rounded-full bg-ink px-[22px] text-[15px] font-semibold text-canvas"
-            >
-              {proximoTopico ? "Resume lesson" : "Browse topics"}
-            </Link>
+            <div className="flex shrink-0 flex-col items-end gap-3">
+              <Link
+                href={bannerAtivo.href}
+                className="flex h-[52px] shrink-0 items-center rounded-full bg-ink px-[22px] text-[15px] font-semibold text-canvas"
+              >
+                {bannerAtivo.cta}
+              </Link>
+              {banners.length > 1 && (
+                <div className="flex items-center gap-1.5">
+                  {banners.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setBannerIndex(i)}
+                      aria-label={`Show highlight ${i + 1}`}
+                      className="h-1.5 rounded-full transition-[width]"
+                      style={{ width: i === bannerIndex ? 20 : 6, background: i === bannerIndex ? "#000000" : "rgba(26,34,76,.35)" }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex gap-5">
@@ -326,9 +402,37 @@ export default function PaginaInicial() {
             )}
           </div>
 
-          <div className="flex flex-col gap-3" style={{ background: "#FDFDFF", borderRadius: "24px", padding: "20px" }}>
+          <div className="flex flex-col gap-3 rounded-3xl bg-elevated p-5">
             <span className="text-lg leading-snug font-semibold text-ink">Notifications</span>
-            <p className="text-base text-muted">You&apos;re all caught up.</p>
+            {notificacoes.length === 0 ? (
+              <p className="text-base text-muted">You&apos;re all caught up.</p>
+            ) : (
+              <>
+                {notificacoes.slice(0, 3).map((n) => (
+                  <Link
+                    key={n.id}
+                    href={n.href}
+                    onClick={() => marcarNotificacaoLida(n.id)}
+                    className="flex items-start gap-2.5"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`mt-2 size-2.5 shrink-0 rounded-full ${n.lida ? "bg-transparent" : "bg-ink"}`}
+                    />
+                    <span className={`text-base leading-6 text-ink ${n.lida ? "font-normal" : "font-semibold"}`}>
+                      {n.texto}
+                    </span>
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  onClick={marcarTodasComoLidas}
+                  className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink"
+                >
+                  Mark all as read
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -396,12 +500,15 @@ function Ladrilho({ icone, tint, titulo, meta, href, bloqueado = false }: PropsL
 function LadrilhoDesktop({ icone, tint, titulo, meta, href, bloqueado = false }: PropsLadrilho) {
   const conteudo = (
     <div className="flex flex-1 flex-col gap-2 rounded-3xl bg-surface p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
-      <span
-        className="flex size-11 items-center justify-center rounded-xl"
-        style={{ background: bloqueado ? "#F3F5FA" : tint }}
-      >
-        <Icone nome={icone} className="size-6" style={{ color: bloqueado ? "#4A4F5C" : "#000000" }} />
-      </span>
+      <div className="flex items-center justify-between">
+        <span
+          className="flex size-11 items-center justify-center rounded-xl"
+          style={{ background: bloqueado ? "#F3F5FA" : tint }}
+        >
+          <Icone nome={icone} className="size-6" style={{ color: bloqueado ? "#4A4F5C" : "#000000" }} />
+        </span>
+        <Icone nome={bloqueado ? "cadeado" : "seta-direita"} className="size-5 text-ink" />
+      </div>
       <span className="text-lg leading-snug font-semibold text-ink">{titulo}</span>
       <span className="text-base text-muted">{meta}</span>
     </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useParams, notFound } from "next/navigation"
+import { useParams, useRouter, notFound } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
@@ -9,6 +9,7 @@ import { useDados } from "@/lib/store"
 
 export default function PaginaEvento() {
   const { id } = useParams<{ id: string }>()
+  const router = useRouter()
   const { dados, registerForEvent } = useDados()
   const [inscrevendo, setInscrevendo] = useState(false)
 
@@ -29,10 +30,12 @@ export default function PaginaEvento() {
   }).format(new Date(evento.startsAt))
 
   function inscrever() {
-    if (!evento || inscrito || vagas <= 0) return
+    if (!evento || inscrito || vagas <= 0 || inscrevendo) return
     setInscrevendo(true)
-    registerForEvent(evento.id)
-    setInscrevendo(false)
+    window.setTimeout(() => {
+      registerForEvent(evento.id)
+      router.push(`/app/events/${evento.id}/registered`)
+    }, 700)
   }
 
   return (
@@ -45,8 +48,8 @@ export default function PaginaEvento() {
         Events
       </Link>
 
-      <div className="relative h-[240px] w-full overflow-hidden rounded-3xl bg-elevated">
-        <Image src={evento.imageUrl} alt="" fill sizes="672px" className="object-contain" />
+      <div className="relative h-[180px] w-full overflow-hidden bg-elevated">
+        <Image src={evento.imageUrl} alt="" fill sizes="672px" className="object-cover" />
       </div>
 
       <div className="flex flex-col gap-5 py-5">
@@ -97,9 +100,10 @@ export default function PaginaEvento() {
           type="button"
           onClick={inscrever}
           disabled={inscrito || vagas <= 0 || inscrevendo}
-          className="flex h-[52px] w-full items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas disabled:opacity-50"
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-ink text-[15px] font-semibold text-canvas disabled:opacity-50"
         >
-          {inscrito ? "You're registered" : vagas <= 0 ? "Full" : "Register"}
+          {inscrevendo && <span className="size-5 animate-spin rounded-full border-2 border-canvas/45 border-t-canvas" />}
+          {inscrito ? "You're registered" : vagas <= 0 ? "Full" : inscrevendo ? "Registering" : "Register"}
         </button>
       </div>
     </div>

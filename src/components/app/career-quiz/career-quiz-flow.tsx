@@ -14,7 +14,7 @@ import type { CareerQuizResult } from "@/lib/types"
 
 const copy = sistema.careerQuiz
 
-type Etapa = "intro" | "perguntas" | "resultado"
+type Etapa = "intro" | "perguntas" | "analisando" | "resultado"
 
 export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: CareerQuizResult | null }) {
   const { dados, submitCareerQuizResult } = useDados()
@@ -39,15 +39,18 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
       return
     }
 
-    const calculo = resultFromAnswers(novas)
-    const novo = submitCareerQuizResult({
-      strengths: calculo.strengths,
-      weaknesses: calculo.weaknesses,
-      recommendedPathIds: calculo.recommendedPathIds,
-      chosenPathId: calculo.recommendedPathIds[0] ?? "",
-    })
-    setResultado(novo)
-    setEtapa("resultado")
+    setEtapa("analisando")
+    window.setTimeout(() => {
+      const calculo = resultFromAnswers(novas)
+      const novo = submitCareerQuizResult({
+        strengths: calculo.strengths,
+        weaknesses: calculo.weaknesses,
+        recommendedPathIds: calculo.recommendedPathIds,
+        chosenPathId: calculo.recommendedPathIds[0] ?? "",
+      })
+      setResultado(novo)
+      setEtapa("resultado")
+    }, 1400)
   }
 
   function refazer() {
@@ -116,6 +119,17 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
             </div>
           </CardConteudo>
         </Card>
+      )}
+
+      {etapa === "analisando" && (
+        <div className="mx-auto flex min-h-[50vh] max-w-xl flex-col items-center justify-center gap-6 px-10 text-center">
+          <span
+            className="size-16 animate-spin rounded-full border-4"
+            style={{ borderColor: "var(--ds-hairline)", borderTopColor: "var(--ds-ink)" }}
+          />
+          <span className="text-[22px] leading-[30px] font-semibold text-ink">Analyzing your answers…</span>
+          <span className="text-base leading-6 text-muted">Matching you to four career directions.</span>
+        </div>
       )}
 
       {etapa === "resultado" && resultado && (

@@ -62,7 +62,7 @@ export default function LayoutSistema({ children }: { children: React.ReactNode 
         {sistema.casca.pularParaConteudo}
       </a>
 
-      <BarraLateral aberta={menuAberto} aoFechar={fecharMenu} />
+      <BarraLateral aberta={menuAberto} aoFechar={fecharMenu} aoSair={encerrarSessao} />
 
       {/* O recuo compensa a coluna fixa; no celular ela é drawer e não ocupa espaço. */}
       <div className="lg:pl-[260px]">
@@ -70,7 +70,6 @@ export default function LayoutSistema({ children }: { children: React.ReactNode 
           sessao={sessao}
           menuAberto={menuAberto}
           aoAbrirMenu={abrirMenu}
-          aoSair={encerrarSessao}
           refBotaoMenu={refBotaoMenu}
         />
 

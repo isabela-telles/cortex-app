@@ -101,6 +101,7 @@ export default function PaginaCreditos() {
 
       <PainelPagamento
         pacote={pacoteEscolhido}
+        saldoAtual={creditos}
         aoFechar={() => setPacoteEscolhido(null)}
         aoConfirmar={(p) => buyCreditPack(p.quantidade, p.preco)}
       />

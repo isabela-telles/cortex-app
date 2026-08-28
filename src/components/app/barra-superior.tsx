@@ -17,7 +17,6 @@ type PropsBarraSuperior = {
   sessao: Sessao
   menuAberto: boolean
   aoAbrirMenu: () => void
-  aoSair: () => void
   refBotaoMenu: RefObject<HTMLButtonElement | null>
 }
 

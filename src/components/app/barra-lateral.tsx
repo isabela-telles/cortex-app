@@ -15,13 +15,14 @@ import { Logo } from "./logo"
 type PropsBarraLateral = {
   aberta: boolean
   aoFechar: () => void
+  aoSair: () => void
 }
 
 function ehAtivo(atual: string, grupo: string[]) {
   return grupo.some((href) => atual === href || atual.startsWith(`${href}/`))
 }
 
-export function BarraLateral({ aberta, aoFechar }: PropsBarraLateral) {
+export function BarraLateral({ aberta, aoFechar, aoSair }: PropsBarraLateral) {
   const atual = usePathname()
   const refFechar = useRef<HTMLButtonElement>(null)
   const { dados } = useDados()
@@ -155,6 +156,15 @@ export function BarraLateral({ aberta, aoFechar }: PropsBarraLateral) {
             Add credits
           </Link>
         </div>
+
+        <button
+          type="button"
+          onClick={aoSair}
+          className="flex h-11 items-center gap-2.5 rounded-xl px-3.5 text-[15px] font-semibold text-danger transition-colors hover:bg-elevated"
+        >
+          <Icone nome="sair" className="size-5" />
+          Log out
+        </button>
       </aside>
     </>
   )

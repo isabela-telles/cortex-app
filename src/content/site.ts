@@ -443,8 +443,12 @@ export const sistema = {
       interview: "Interview",
       story: "Story",
     },
+    filtroTodos: "All",
     detalhe: {
       voltar: "Back to Blog",
+      ctaTitulo: "Ready to start your own?",
+      ctaTexto: "Fifteen minutes a day is the whole method. Pick a topic and see how it feels.",
+      ctaBotao: "Browse Learning topics",
     },
   },
 

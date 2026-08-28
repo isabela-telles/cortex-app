@@ -1,12 +1,17 @@
 "use client"
 
 import { useState } from "react"
+import { Icone } from "@/components/app/icone"
 import { Button, FolhaInferior, Input } from "@/components/ui"
 
 type Pacote = { quantidade: number; preco: string }
 
 type Props = {
   pacote: Pacote | null
+  /** Saldo já reativo: no instante em que a tela de sucesso aparece, a compra
+   *  já foi aplicada em `aoConfirmar`, então isto já É o saldo depois dela —
+   *  não soma de novo. */
+  saldoAtual: number
   aoFechar: () => void
   aoConfirmar: (pacote: Pacote) => void
 }
@@ -16,13 +21,17 @@ type Props = {
  * formulário de cartão falso dentro: sem isso, "Add credits" creditava a
  * conta na hora do clique, sem nenhuma parada no meio que parecesse
  * pagamento de verdade — mesmo sendo, como o resto do demo, só simulado.
+ *
+ * Depois de "pagar" tem uma segunda tela, de sucesso, em vez de fechar
+ * direto: sem ela a compra some sem nenhuma confirmação de que funcionou.
  */
-export function PainelPagamento({ pacote, aoFechar, aoConfirmar }: Props) {
+export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: Props) {
   const [numero, setNumero] = useState("")
   const [validade, setValidade] = useState("")
   const [cvc, setCvc] = useState("")
   const [nome, setNome] = useState("")
   const [pagando, setPagando] = useState(false)
+  const [pago, setPago] = useState(false)
 
   function fechar() {
     setNumero("")
@@ -30,6 +39,7 @@ export function PainelPagamento({ pacote, aoFechar, aoConfirmar }: Props) {
     setCvc("")
     setNome("")
     setPagando(false)
+    setPago(false)
     aoFechar()
   }
 
@@ -40,13 +50,28 @@ export function PainelPagamento({ pacote, aoFechar, aoConfirmar }: Props) {
     // sempre, só que agora depois de uma tela que parece pagamento.
     window.setTimeout(() => {
       aoConfirmar(pacote)
-      fechar()
+      setPagando(false)
+      setPago(true)
     }, 600)
   }
 
   return (
     <FolhaInferior aberto={pacote !== null} aoFechar={fechar} titulo="Payment" alturaMaximaPct={88} espacoPx={16}>
-      {pacote && (
+      {pacote && pago && (
+        <div className="flex flex-col items-center gap-3 py-2 text-center">
+          <span className="flex size-[84px] items-center justify-center rounded-full" style={{ background: "#A5FFDD" }}>
+            <Icone nome="check-circulo" className="size-10" style={{ color: "#0F5C43" }} />
+          </span>
+          <span className="text-[22px] leading-[30px] font-semibold text-ink">Payment complete</span>
+          <span className="text-base leading-6 text-muted">
+            {pacote.quantidade} credits added. Your balance is now {saldoAtual} credits.
+          </span>
+          <Button onClick={fechar} className="mt-2 h-12 w-full">
+            Done
+          </Button>
+        </div>
+      )}
+      {pacote && !pago && (
         <>
           <div className="flex items-center justify-between rounded-2xl border border-hairline bg-elevated px-4 py-3.5">
             <span className="text-base font-semibold text-ink">{pacote.quantidade} credits</span>

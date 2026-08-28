@@ -7,7 +7,7 @@ import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Card, CardConteudo } from "@/components/ui"
 import { sistema } from "@/content/site"
-import { corCategoria } from "@/lib/blog"
+import { alternarArtigoSalvo, corCategoria, useArtigosSalvos } from "@/lib/blog"
 import { dataPorExtenso } from "@/lib/formato"
 import { useDados } from "@/lib/store"
 
@@ -16,9 +16,12 @@ const copy = sistema.blog
 export default function PaginaArtigo() {
   const { id } = useParams<{ id: string }>()
   const { dados } = useDados()
+  const salvos = useArtigosSalvos()
   const artigo = dados.articles.find((a) => a.id === id)
 
   if (!artigo) notFound()
+
+  const salvo = salvos.has(artigo.id)
 
   return (
     <>
@@ -33,12 +36,20 @@ export default function PaginaArtigo() {
       <CabecalhoPagina
         titulo={artigo.title}
         acoes={
-          <span
-            className="rounded-full px-2.5 py-1 text-xs font-medium"
-            style={corCategoria(artigo.category)}
-          >
-            {copy.categorias[artigo.category]}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full px-2.5 py-1 text-xs font-medium" style={corCategoria(artigo.category)}>
+              {copy.categorias[artigo.category]}
+            </span>
+            <button
+              type="button"
+              onClick={() => alternarArtigoSalvo(artigo.id)}
+              aria-label={salvo ? "Remove bookmark" : "Save article"}
+              aria-pressed={salvo}
+              className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-elevated"
+            >
+              <Icone nome={salvo ? "salvo" : "salvar"} className="size-5" />
+            </button>
+          </div>
         }
       />
 
@@ -62,6 +73,19 @@ export default function PaginaArtigo() {
             </p>
           </div>
           <p className="text-sm leading-relaxed whitespace-pre-line text-ink">{artigo.body}</p>
+
+          {artigo.category === "story" && (
+            <div className="mt-2 flex flex-col gap-2.5 rounded-2xl bg-elevated p-4">
+              <span className="text-[15px] font-semibold text-ink">{copy.detalhe.ctaTitulo}</span>
+              <span className="text-sm leading-relaxed text-muted">{copy.detalhe.ctaTexto}</span>
+              <Link
+                href="/app/learn"
+                className="flex min-h-11 items-center justify-center rounded-xl bg-ink px-4 text-sm font-semibold text-canvas"
+              >
+                {copy.detalhe.ctaBotao}
+              </Link>
+            </div>
+          )}
         </CardConteudo>
       </Card>
     </>

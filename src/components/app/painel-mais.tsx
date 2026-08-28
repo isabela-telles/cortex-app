@@ -1,8 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Icone, type NomeIcone } from "@/components/app/icone"
 import { FolhaInferior } from "@/components/ui"
+import { sair } from "@/lib/store"
 
 type Props = { aberto: boolean; aoFechar: () => void }
 
@@ -27,6 +29,14 @@ const ITENS: ItemMais[] = [
 ]
 
 export function PainelMais({ aberto, aoFechar }: Props) {
+  const router = useRouter()
+
+  function sairDaConta() {
+    sair()
+    aoFechar()
+    router.replace("/login")
+  }
+
   return (
     <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo="More" alturaMaximaPct={78} espacoPx={14}>
       <div className="grid grid-cols-2 gap-3">
@@ -47,6 +57,15 @@ export function PainelMais({ aberto, aoFechar }: Props) {
           </Link>
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={sairDaConta}
+        className="flex h-12 items-center gap-2.5 rounded-2xl px-4 text-[15px] font-semibold text-danger"
+      >
+        <Icone nome="sair" className="size-5" />
+        Log out
+      </button>
     </FolhaInferior>
   )
 }

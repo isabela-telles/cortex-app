@@ -2,6 +2,8 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowRightLeft,
+  Bookmark,
+  BookmarkCheck,
   Brain,
   Building2,
   Calendar,
@@ -128,6 +130,8 @@ const ICONES = {
   raio: Zap,
   lampada: Lightbulb,
   "x-circulo": CircleX,
+  salvar: Bookmark,
+  salvo: BookmarkCheck,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES | keyof typeof FREEHAND
