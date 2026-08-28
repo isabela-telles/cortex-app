@@ -1,10 +1,29 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
+import type { NomeIcone } from "@/components/app/icone"
 import { topicsNeedingReview, weeklyQuizDoneThisWeek } from "./progress"
 import type { Data } from "./types"
 
-export type Notificacao = { id: string; texto: string; href: string }
+export type Notificacao = { id: string; texto: string; href: string; quando: string; icone: NomeIcone; tint: string }
+
+/**
+ * "há 2 horas", "Ontem", "há 3 dias" — o mesmo vocabulário relativo do
+ * protótipo (`2 hours ago`, `Yesterday`, `3 days ago`), calculado a partir
+ * de um timestamp real em vez de um texto fixo repetido em todo item.
+ */
+function formatarQuando(dataISO: string): string {
+  const diffMs = Date.now() - new Date(dataISO).getTime()
+  const diffMin = Math.round(diffMs / 60_000)
+  if (diffMin < 60) return diffMin <= 1 ? "Just now" : `${diffMin} minutes ago`
+  const diffHoras = Math.round(diffMin / 60)
+  if (diffHoras < 24) return diffHoras === 1 ? "1 hour ago" : `${diffHoras} hours ago`
+  const diffDias = Math.round(diffHoras / 24)
+  if (diffDias === 1) return "Yesterday"
+  if (diffDias < 7) return `${diffDias} days ago`
+  const diffSemanas = Math.round(diffDias / 7)
+  return diffSemanas === 1 ? "1 week ago" : `${diffSemanas} weeks ago`
+}
 
 /**
  * Nada de lista falsa: cada item aqui vem de um dado real (`quizAttempts`,
@@ -15,7 +34,14 @@ export function notificacoesDe(dados: Data): Notificacao[] {
   const lista: Notificacao[] = []
 
   if (!weeklyQuizDoneThisWeek(dados)) {
-    lista.push({ id: "quiz-semanal", texto: "Your weekly quiz is ready.", href: "/app/quizzes" })
+    lista.push({
+      id: "quiz-semanal",
+      texto: "Your weekly quiz is ready.",
+      href: "/app/quizzes",
+      quando: "This week",
+      icone: "quebra-cabeca",
+      tint: "#B4E0FF",
+    })
   }
 
   const revisar = topicsNeedingReview(dados)[0]
@@ -24,6 +50,9 @@ export function notificacoesDe(dados: Data): Notificacao[] {
       id: `revisar-${revisar.topic.id}`,
       texto: `${revisar.topic.title} could use a second look.`,
       href: `/app/learn/${revisar.topic.id}`,
+      quando: formatarQuando(revisar.attempt.completedAt),
+      icone: "brain",
+      tint: "#E0AFFF",
     })
   }
 
@@ -33,7 +62,14 @@ export function notificacoesDe(dados: Data): Notificacao[] {
   for (const p of recentes) {
     const topico = dados.topics.find((t) => t.id === p.topicId)
     if (topico) {
-      lista.push({ id: `feito-${p.id}`, texto: `You finished ${topico.title}.`, href: `/app/learn/${topico.id}` })
+      lista.push({
+        id: `feito-${p.id}`,
+        texto: `You finished ${topico.title}.`,
+        href: `/app/learn/${topico.id}`,
+        quando: formatarQuando(p.completedAt),
+        icone: "check",
+        tint: "#A5FFDD",
+      })
     }
   }
 
@@ -98,8 +134,8 @@ function marcarTodasComoLidas(ids: string[]) {
 
 export function useNotificacoes(dados: Data) {
   const lidas = useSyncExternalStore(inscrever, lerLidas, () => new Set<string>())
-  const notificacoes = notificacoesDe(dados)
-  const naoLidas = notificacoes.filter((n) => !lidas.has(n.id)).length
+  const notificacoes = notificacoesDe(dados).map((n) => ({ ...n, lida: lidas.has(n.id) }))
+  const naoLidas = notificacoes.filter((n) => !n.lida).length
 
   return {
     notificacoes,

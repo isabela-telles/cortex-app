@@ -40,10 +40,22 @@ export function PainelNotificacoes({ aberto, aoFechar }: Props) {
                   marcarNotificacaoLida(n.id)
                   aoFechar()
                 }}
-                className="flex items-start gap-2.5 rounded-ds px-2 py-2.5 text-sm text-ink transition-colors hover:bg-elevated"
+                className={`flex items-start gap-3 rounded-xl px-3.5 py-3 transition-colors hover:bg-elevated ${n.lida ? "" : "bg-elevated"}`}
               >
-                <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
-                <span className="leading-relaxed">{n.texto}</span>
+                <span
+                  aria-hidden="true"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                  style={{ background: n.tint }}
+                >
+                  <Icone nome={n.icone} className="size-5" style={{ color: "#000000" }} />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className={`text-[16px] leading-6 text-ink ${n.lida ? "font-normal" : "font-semibold"}`}>
+                    {n.texto}
+                  </span>
+                  <span className="text-[13px] font-medium text-muted">{n.quando}</span>
+                </span>
+                {!n.lida && <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-ink" />}
               </Link>
             </li>
           ))}
