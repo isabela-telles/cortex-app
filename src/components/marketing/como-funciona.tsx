@@ -12,8 +12,12 @@ import { landing } from "@/content/site"
  * São dois elementos e não um com classes responsivas porque o gradiente muda de
  * direção junto com o eixo, e direção de gradiente não cabe numa classe.
  */
-/** As mesmas três tintas de `Beneficios`, mantendo a sequência de cor entre as duas dobras. */
-const TINTAS = ["#E0AFFF", "#A5FFDD"]
+/**
+ * As mesmas tintas roxo/verde de `Beneficios`, mais o azul da própria malha de
+ * fundo (`rgba(180, 224, 255)` em `.malha-cortex`) para o terceiro passo — sem
+ * o azul, o passo 3 repetia o roxo do passo 1 e as duas pílulas ficavam iguais.
+ */
+const TINTAS = ["#E0AFFF", "#A5FFDD", "#B4E0FF"]
 
 export function ComoFunciona() {
   const { comoFunciona } = landing
@@ -50,7 +54,7 @@ export function ComoFunciona() {
                       className="absolute top-10 -bottom-8 left-[27px] w-px md:hidden"
                       style={{
                         backgroundImage:
-                          "linear-gradient(to bottom, var(--ds-hairline), transparent)",
+                          "linear-gradient(to bottom, #000000, transparent)",
                       }}
                     />
                     <span
@@ -58,7 +62,7 @@ export function ComoFunciona() {
                       className="absolute top-4 left-16 -right-8 hidden h-px md:block"
                       style={{
                         backgroundImage:
-                          "linear-gradient(to right, var(--ds-hairline), transparent)",
+                          "linear-gradient(to right, #000000, transparent)",
                       }}
                     />
                   </>
@@ -69,12 +73,16 @@ export function ComoFunciona() {
                     peça termina sem depender do texto. O `self-start` é
                     obrigatório: no celular o item é uma linha flex, e sem ele a
                     pílula estica até a altura do parágrafo ao lado. Cada passo
-                    ganha uma das três tintas de `Beneficios`, com o número em
+                    ganha uma das três tintas de `TINTAS`, com o número em
                     preto: o mesmo par bg-clara/texto-preto que os discos de
                     ícone de Home usam, então lê bem nas três cores. */}
                 <span
-                  className="grid w-14 shrink-0 place-items-center self-start rounded-full py-1.5 font-display text-[13px] font-semibold tabular-nums"
-                  style={{ background: TINTAS[indice % TINTAS.length], color: "#000000" }}
+                  className="grid w-14 shrink-0 place-items-center self-start rounded-full border py-1.5 font-display text-[13px] font-semibold tabular-nums"
+                  style={{
+                    background: TINTAS[indice % TINTAS.length],
+                    borderColor: "#000000",
+                    color: "#000000",
+                  }}
                 >
                   {passo.numero}
                 </span>
