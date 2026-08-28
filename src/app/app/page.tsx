@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { sistema } from "@/content/site"
 import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
-import { paraISO, somarDias } from "@/lib/formato"
+import { contar, paraISO, somarDias } from "@/lib/formato"
 import { proximaSessao, resumoPorExtenso, SESSION_LENGTH } from "@/lib/mentoring"
 import { marcarNotificacaoLida, useNotificacoes } from "@/lib/notificacoes"
 import { dayStreak, latestCareerResult, learnedTopicIds, totalCredits, weeklyQuizDoneThisWeek } from "@/lib/progress"
@@ -228,7 +228,7 @@ export default function PaginaInicial() {
                   </span>
                   <span className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
                     <Icone nome="flame" className="size-4" />
-                    {streak} days
+                    {contar(streak, "day", "days")}
                   </span>
                   <span className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
                     <Icone nome="dinheiro" className="size-4" />
