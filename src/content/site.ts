@@ -587,7 +587,7 @@ export const sistema = {
 export const entrada = {
   voltar: "Back to the site",
 
-  titulo: "The next step towards your future",
+  titulo: "A quiet way to start over, fifteen minutes at a time",
   subtitulo:
     "CORTEX helps adults change careers with confidence — find what you're good at, learn at your own pace, and get support from real mentors.",
 
@@ -640,7 +640,7 @@ export const entrada = {
   criarConta: "Create an account",
 
   web: {
-    heroTitulo: "Fifteen minutes a day toward the career you actually want.",
+    heroTitulo: "A quiet way to start over, fifteen minutes at a time",
     heroTexto:
       "One short topic a day, a quiz to check what stuck, and a mentor when you're ready for the next step.",
     copyright: "© 2026 Cortex Labs. All rights reserved.",

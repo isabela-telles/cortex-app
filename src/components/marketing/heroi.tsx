@@ -60,9 +60,7 @@ export function Heroi() {
             {hero.eyebrow}
           </p>
 
-          {/* Sem `text-ink`: a `.titulo-gradiente` pinta por `background-clip` e
-              precisa da cor transparente. A primeira linha continua sólida. */}
-          <h1 className="titulo-gradiente mt-6 text-[2rem] leading-[1.08] text-balance sm:text-5xl lg:text-[3.5rem]">
+          <h1 className="text-ink mt-6 text-[2rem] leading-[1.08] text-balance sm:text-5xl lg:text-[3.5rem]">
             {hero.titulo}
           </h1>
 
