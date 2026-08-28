@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react"
 import type { NomeIcone } from "@/components/app/icone"
+import { resumoPorExtenso } from "./mentoring"
 import { topicsNeedingReview, weeklyQuizDoneThisWeek } from "./progress"
 import type { Data } from "./types"
 
@@ -42,6 +43,21 @@ export function notificacoesDe(dados: Data): Notificacao[] {
       icone: "quebra-cabeca",
       tint: "#B4E0FF",
     })
+  }
+
+  const reserva = dados.mentorBookings[0]
+  if (reserva) {
+    const mentor = dados.mentors.find((m) => m.id === reserva.mentorId)
+    if (mentor) {
+      lista.push({
+        id: `sessao-${reserva.id}`,
+        texto: `${mentor.name} confirmed ${resumoPorExtenso(reserva.dateISO, reserva.timeLabel)}.`,
+        href: "/app/mentoring",
+        quando: formatarQuando(reserva.bookedAt),
+        icone: "calendar",
+        tint: "#A5FFDD",
+      })
+    }
   }
 
   const revisar = topicsNeedingReview(dados)[0]

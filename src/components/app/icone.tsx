@@ -10,10 +10,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
+  CircleCheck,
   CircleQuestionMark,
   Clock,
   Compass,
   Copy,
+  CreditCard,
   Database,
   Eye,
   EyeOff,
@@ -36,6 +38,7 @@ import {
   RotateCcw,
   Settings,
   Sparkles,
+  Star,
   Trash2,
   TrendingUp,
   TriangleAlert,
@@ -103,6 +106,10 @@ const ICONES = {
   "quebra-cabeca": Puzzle,
   "mais-horizontal": MoreHorizontal,
   cadeado: Lock,
+  estrela: Star,
+  cartao: CreditCard,
+  "check-circulo": CircleCheck,
+  "circulo-vazio": Circle,
 } satisfies Record<string, LucideIcon>
 
 export type NomeIcone = keyof typeof ICONES | keyof typeof FREEHAND

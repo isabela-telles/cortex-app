@@ -8,6 +8,7 @@ import type {
   EventItem,
   EventRegistration,
   Mentor,
+  MentorBooking,
   Quiz,
   QuizAttempt,
   Topic,
@@ -51,6 +52,7 @@ export const COLECOES = [
   "events",
   "eventRegistrations",
   "creditPurchases",
+  "mentorBookings",
 ] as const
 export type Colecao = (typeof COLECOES)[number]
 
@@ -128,6 +130,7 @@ function montar(linhas: Linha[]): Data {
     events: [],
     eventRegistrations: [],
     creditPurchases: [],
+    mentorBookings: [],
   }
   for (const linha of linhas) {
     if (linha.colecao === "careerPaths") dados.careerPaths.push(linha.dados as CareerPath)
@@ -144,6 +147,8 @@ function montar(linhas: Linha[]): Data {
       dados.eventRegistrations.push(linha.dados as EventRegistration)
     else if (linha.colecao === "creditPurchases")
       dados.creditPurchases.push(linha.dados as CreditPurchase)
+    else if (linha.colecao === "mentorBookings")
+      dados.mentorBookings.push(linha.dados as MentorBooking)
   }
   return dados
 }

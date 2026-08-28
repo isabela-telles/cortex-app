@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { sistema } from "@/content/site"
 import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
 import { paraISO, somarDias } from "@/lib/formato"
+import { proximaSessao, resumoPorExtenso, SESSION_LENGTH } from "@/lib/mentoring"
 import { dayStreak, latestCareerResult, learnedTopicIds, totalCredits, weeklyQuizDoneThisWeek } from "@/lib/progress"
 import { useDados, useSessao } from "@/lib/store"
 
@@ -34,6 +36,7 @@ export default function PaginaInicial() {
   const saudacao = saudacaoPara(agora.getHours())
   const streak = dayStreak(dados)
   const creditos = totalCredits(dados)
+  const proxima = proximaSessao(dados)
 
   const aprendidos = learnedTopicIds(dados)
   const totalTopicos = dados.topics.length
@@ -286,13 +289,41 @@ export default function PaginaInicial() {
         <div className="flex w-80 shrink-0 flex-col gap-5">
           <div className="flex flex-col gap-3.5 rounded-3xl bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
             <span className="text-lg leading-snug font-semibold text-ink">Next session</span>
-            <p className="text-base text-muted">No sessions booked yet.</p>
-            <Link
-              href="/app/mentoring"
-              className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
-            >
-              Browse mentors
-            </Link>
+            {proxima ? (
+              <>
+                <div className="flex items-center gap-3">
+                  <Image
+                    src={proxima.mentor.avatarUrl}
+                    alt=""
+                    width={52}
+                    height={52}
+                    className="size-[52px] shrink-0 rounded-full border border-hairline object-cover"
+                  />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-base font-semibold text-ink">{proxima.mentor.name}</span>
+                    <span className="text-[13px] font-medium text-muted">
+                      {resumoPorExtenso(proxima.reserva.dateISO, proxima.reserva.timeLabel)} · {SESSION_LENGTH}
+                    </span>
+                  </div>
+                </div>
+                <Link
+                  href={`/app/mentoring/${proxima.mentor.id}`}
+                  className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
+                >
+                  Join call
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="text-base text-muted">No sessions booked yet.</p>
+                <Link
+                  href="/app/mentoring"
+                  className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
+                >
+                  Browse mentors
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="flex flex-col gap-3" style={{ background: "#FDFDFF", borderRadius: "24px", padding: "20px" }}>

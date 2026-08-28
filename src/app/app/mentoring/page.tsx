@@ -1,10 +1,9 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
-import { RequestForm } from "@/components/app/mentoring/request-form"
-import { Card, CardConteudo } from "@/components/ui"
 import { sistema } from "@/content/site"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
@@ -31,36 +30,34 @@ export default function PaginaMentoring() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <div className="flex flex-col gap-4">
-          {dados.mentors.map((mentor) => (
-            <Card key={mentor.id}>
-              <CardConteudo className="flex items-start gap-4 py-5">
-                <Image
-                  src={mentor.avatarUrl}
-                  alt=""
-                  width={56}
-                  height={56}
-                  className="size-14 shrink-0 rounded-full border border-hairline object-cover"
-                />
-                <div className="min-w-0">
-                  <p className="font-display text-base text-ink">{mentor.name}</p>
-                  <p className="text-[13px] text-primary">{mentor.role}</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{mentor.bio}</p>
-                  <p className="mt-2 text-[12px] text-muted">
-                    {copy.focoEm}:{" "}
-                    {mentor.focusPathIds
-                      .map((id) => dados.careerPaths.find((c) => c.id === id)?.name)
-                      .filter(Boolean)
-                      .join(", ")}
-                  </p>
-                </div>
-              </CardConteudo>
-            </Card>
-          ))}
-        </div>
-
-        <RequestForm />
+      <div className="flex flex-col gap-3">
+        {dados.mentors.map((mentor) => (
+          <Link
+            key={mentor.id}
+            href={`/app/mentoring/${mentor.id}`}
+            className="flex items-center gap-3 rounded-3xl bg-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+          >
+            <Image
+              src={mentor.avatarUrl}
+              alt=""
+              width={56}
+              height={56}
+              className="size-14 shrink-0 rounded-full border border-hairline object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-[18px] leading-[26px] font-semibold text-ink">{mentor.name}</p>
+              <p className="text-base text-muted">{mentor.role}</p>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <Icone nome="estrela" className="size-[18px] text-ink" />
+                <span className="text-[13px] font-semibold text-muted">{mentor.rating}</span>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-col items-end gap-0.5">
+              <span className="text-base font-bold text-ink">{mentor.price}</span>
+              <span className="text-[13px] font-medium text-muted">{mentor.credits} credits</span>
+            </div>
+          </Link>
+        ))}
       </div>
     </>
   )

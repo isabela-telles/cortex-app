@@ -10,7 +10,8 @@ import type { CareerQuizResult, Data, Quiz, QuizAttempt, Topic } from "./types"
 export function totalCredits(dados: Data): number {
   const ganhos = dados.quizAttempts.reduce((soma, tentativa) => soma + tentativa.creditsEarned, 0)
   const comprados = dados.creditPurchases.reduce((soma, compra) => soma + compra.amount, 0)
-  return ganhos + comprados
+  const gastos = dados.mentorBookings.reduce((soma, reserva) => soma + reserva.amountSpent, 0)
+  return ganhos + comprados - gastos
 }
 
 export function latestCareerResult(dados: Data): CareerQuizResult | null {

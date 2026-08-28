@@ -101,9 +101,28 @@ export type Mentor = {
   id: string
   name: string
   role: string
+  /** First-person pull-quote, shown on the mentor's profile page. */
   bio: string
+  /** Already formatted for display, e.g. "4.9 · 112 reviews". */
+  rating: string
+  /** Card price, e.g. "$80". */
+  price: string
+  /** Same session, priced in credits instead of card. */
+  credits: number
   focusPathIds: string[]
   avatarUrl: string
+}
+
+/** A booked one-to-one mentoring session. */
+export type MentorBooking = {
+  id: string
+  mentorId: string
+  dateISO: string
+  timeLabel: string
+  paymentMethod: "credits" | "card"
+  /** Credits actually deducted. 0 when paid by card. */
+  amountSpent: number
+  bookedAt: string
 }
 
 export type EventItem = {
@@ -144,6 +163,7 @@ export type Data = {
   events: EventItem[]
   eventRegistrations: EventRegistration[]
   creditPurchases: CreditPurchase[]
+  mentorBookings: MentorBooking[]
 }
 
 /**

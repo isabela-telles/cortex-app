@@ -11,6 +11,7 @@ import type {
   Data,
   EventRegistration,
   Mentor,
+  MentorBooking,
   Quiz,
   QuizAttempt,
   QuizMode,
@@ -58,6 +59,7 @@ const VAZIO: Data = {
   events: [],
   eventRegistrations: [],
   creditPurchases: [],
+  mentorBookings: [],
 }
 
 type Modo = "descobrindo" | "navegador" | "banco"
@@ -121,6 +123,7 @@ function lerDoNavegador(): Data {
         ? salvo.eventRegistrations
         : SEED.eventRegistrations,
       creditPurchases: Array.isArray(salvo.creditPurchases) ? salvo.creditPurchases : SEED.creditPurchases,
+      mentorBookings: Array.isArray(salvo.mentorBookings) ? salvo.mentorBookings : SEED.mentorBookings,
     }
   } catch {
     return SEED
@@ -326,6 +329,27 @@ export function useDados() {
     return novo
   }, [])
 
+  /** Confirma o agendamento de uma sessão com mentor. Cada clique cria uma reserva nova. */
+  const bookMentorSession = useCallback(
+    (input: { mentorId: string; dateISO: string; timeLabel: string; paymentMethod: "credits" | "card"; amountSpent: number }) => {
+      const novo: MentorBooking = {
+        id: newId("mb"),
+        mentorId: input.mentorId,
+        dateISO: input.dateISO,
+        timeLabel: input.timeLabel,
+        paymentMethod: input.paymentMethod,
+        amountSpent: input.amountSpent,
+        bookedAt: new Date().toISOString(),
+      }
+      aplicar(
+        (d) => ({ ...d, mentorBookings: [novo, ...d.mentorBookings] }),
+        () => enviar("POST", { colecao: "mentorBookings", item: novo })
+      )
+      return novo
+    },
+    []
+  )
+
   const trocarTudo = useCallback((novos: Data) => {
     aplicar(
       () => novos,
@@ -345,6 +369,7 @@ export function useDados() {
     markTopicLearned,
     registerForEvent,
     buyCreditPack,
+    bookMentorSession,
     restaurarExemplos,
     limparTudo,
   }
