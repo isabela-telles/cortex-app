@@ -1,204 +1,106 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
-import { Badge, Button, Card, CardConteudo } from "@/components/ui"
 import { sistema } from "@/content/site"
-import { tintaDaTrilha } from "@/lib/career-path-color"
-import { cn } from "@/lib/cn"
-import type { ReviewFormat } from "@/lib/types"
+import { licaoEstaLida, licoesLidasDoTopico, useLicoesLidas } from "@/lib/licoes"
+import { learnedTopicIds } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 
-const copy = sistema.learn.detalhe
+const copy = sistema.learn
 
-const FORMATO_ICONE: Record<ReviewFormat, string> = {
-  video: "video",
-  photo: "dados",
-  flashcard: "restaurar",
-  scenario: "compass",
-}
-
-const FORMATO_ROTULO: Record<ReviewFormat, string> = {
-  video: copy.video,
-  photo: copy.foto,
-  flashcard: copy.flashcards,
-  scenario: copy.cenario,
+const FORMATO_ROTULO = {
+  video: copy.detalhe.video,
+  photo: copy.detalhe.foto,
+  flashcard: copy.detalhe.flashcards,
+  scenario: copy.detalhe.cenario,
 }
 
 export function TopicDetail({ topicId }: { topicId: string }) {
-  const { dados, markTopicLearned } = useDados()
-  const topico = dados.topics.find((t) => t.id === topicId)
-  const [aba, setAba] = useState<ReviewFormat | null>(null)
+  const { dados } = useDados()
+  const lidas = useLicoesLidas()
 
+  const indice = dados.topics.findIndex((t) => t.id === topicId)
+  const topico = dados.topics[indice]
   if (!topico) notFound()
 
-  const aprendido = dados.topicProgress.some((p) => p.topicId === topico.id)
-  const caminho = dados.careerPaths.find((c) => c.id === topico.careerPathId)
-  const quiz = dados.quizzes.find((q) => q.topicId === topico.id)
-  const abaAtiva = aba ?? topico.reviewFormats[0] ?? null
+  const aprendidos = learnedTopicIds(dados)
+  const feitas = licoesLidasDoTopico(lidas, topico)
+  const total = topico.reviewFormats.length
+  const pct = aprendidos.has(topico.id) ? 100 : Math.round((feitas / total) * 100)
+
+  // A primeira lição ainda não lida é a "atual" — as depois dela aparecem
+  // fechadas, do mesmo jeito que o protótipo mostra a sequência.
+  let jaAchouAtual = false
 
   return (
-    <>
+    <div className="mx-auto flex max-w-2xl flex-col gap-5">
       <Link
         href="/app/learn"
-        className="-mx-2 mb-4 inline-flex items-center gap-1.5 rounded-ds px-2 py-2 text-[13px] text-muted transition-colors hover:text-ink pointer-coarse:min-h-11"
+        className="-mx-2 inline-flex w-fit items-center gap-1.5 rounded-ds px-2 py-2 text-[13px] text-muted transition-colors hover:text-ink pointer-coarse:min-h-11"
       >
         <Icone nome="seta-esquerda" className="size-4" />
-        {copy.voltar}
+        {copy.detalhe.voltar}
       </Link>
 
-      <CabecalhoPagina
-        titulo={topico.title}
-        descricao={topico.summary}
-        acoes={
-          caminho ? (
-            <span
-              className="rounded-full px-2.5 py-1 text-xs font-medium"
-              style={{ background: tintaDaTrilha(dados.careerPaths, caminho.id), color: "#000000" }}
-            >
-              {caminho.name}
-            </span>
-          ) : undefined
-        }
-      />
+      <span className="text-[13px] font-semibold tracking-[0.04em] text-muted uppercase">
+        {copy.topicoContador.replace("{n}", String(indice + 1)).replace("{total}", String(dados.topics.length))}
+      </span>
 
-      <div className="flex flex-col gap-6">
-        <Card>
-          <CardConteudo className="flex flex-col gap-3 py-6">
-            <h2 className="text-sm font-medium text-ink">{copy.conteudo}</h2>
-            <p className="text-sm leading-relaxed text-muted">{topico.content}</p>
-          </CardConteudo>
-        </Card>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[28px] leading-9 font-semibold text-ink">{topico.title}</h1>
+        <p className="text-base text-muted">{topico.summary}</p>
+      </div>
 
-        {topico.reviewFormats.length > 0 && (
-          <div>
-            <div role="tablist" className="flex flex-wrap gap-2">
-              {topico.reviewFormats.map((formato) => (
-                <button
-                  key={formato}
-                  type="button"
-                  role="tab"
-                  aria-selected={abaAtiva === formato}
-                  onClick={() => setAba(formato)}
-                  className={cn(
-                    "inline-flex h-10 items-center gap-1.5 rounded-ds border px-3.5 text-[13px] font-medium transition-colors pointer-coarse:min-h-11",
-                    abaAtiva === formato
-                      ? "border-primary/40 bg-primary/12 text-primary"
-                      : "border-hairline text-muted hover:bg-elevated hover:text-ink"
-                  )}
-                >
-                  <Icone nome={FORMATO_ICONE[formato]} className="size-4" />
-                  {FORMATO_ROTULO[formato]}
-                </button>
-              ))}
-            </div>
-
-            <Card className="mt-3">
-              <CardConteudo className="py-6">
-                {abaAtiva === "video" && (
-                  <PlaceholderMidia icone="video" texto={topico.videoNote} />
-                )}
-                {abaAtiva === "photo" && (
-                  <PlaceholderMidia icone="dados" texto={topico.photoNote} />
-                )}
-                {abaAtiva === "flashcard" && <Flashcards cartas={topico.flashcards} />}
-                {abaAtiva === "scenario" && (
-                  <p className="text-sm leading-relaxed text-ink">{topico.scenario}</p>
-                )}
-              </CardConteudo>
-            </Card>
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3">
-          {aprendido ? (
-            <Badge variante="sucesso" ponto>
-              {copy.jaAprendido}
-            </Badge>
-          ) : (
-            <Button
-              iconeEsquerda={<Icone nome="check" />}
-              onClick={() => markTopicLearned(topico.id)}
-            >
-              {copy.marcarAprendido}
-            </Button>
-          )}
-
-          {quiz && (
-            <Link
-              href={`/app/quizzes/${quiz.id}`}
-              className="superficie inline-flex h-11 items-center gap-2 rounded-ds border border-hairline px-4 text-sm font-medium text-ink transition-colors hover:bg-elevated pointer-coarse:min-h-11"
-            >
-              {copy.irParaQuiz}
-              <Icone nome="seta-direita" className="size-4" />
-            </Link>
-          )}
+      <div className="flex flex-col gap-2.5 rounded-3xl bg-elevated p-4">
+        <div className="flex items-center justify-between">
+          <span className="text-[15px] font-semibold text-ink">
+            {copy.licoesFeitasLinha.replace("{feitas}", String(feitas)).replace("{total}", String(total))}
+          </span>
+          <span className="text-[15px] font-semibold text-ink">{pct}%</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-[color:var(--ds-hairline)]">
+          <div className="h-2 rounded-full bg-ink transition-[width]" style={{ width: `${pct}%` }} />
         </div>
       </div>
-    </>
-  )
-}
 
-/** Nem vídeo nem foto real existem no projeto: é uma nota descrevendo o que apareceria ali. */
-function PlaceholderMidia({ icone, texto }: { icone: string; texto: string }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="superficie-elevada flex size-10 shrink-0 items-center justify-center rounded-ds-fine border border-hairline text-primary">
-        <Icone nome={icone} className="size-[18px]" />
-      </span>
-      <p className="text-sm leading-relaxed text-muted">{texto}</p>
-    </div>
-  )
-}
+      <div className="flex flex-col gap-2">
+        <span className="text-[22px] leading-[30px] font-semibold text-ink">{copy.licoesTitulo}</span>
+        {topico.reviewFormats.map((formato) => {
+          const lida = licaoEstaLida(lidas, topico.id, formato)
+          const atual = !lida && !jaAchouAtual
+          if (atual) jaAchouAtual = true
 
-function Flashcards({ cartas }: { cartas: { front: string; back: string }[] }) {
-  const [indice, setIndice] = useState(0)
-  const [virado, setVirado] = useState(false)
-  const carta = cartas[indice]
+          const icone = lida ? "check" : atual ? "play-circulo" : "cadeado"
+          const tint = lida ? "#A5FFDD" : atual ? "#E0AFFF" : "#F3F5FA"
+          const ink = "#000000"
 
-  if (!carta) return null
-
-  return (
-    <div className="flex flex-col items-center gap-4">
-      <button
-        type="button"
-        onClick={() => setVirado((v) => !v)}
-        className="superficie-elevada flex min-h-32 w-full max-w-md items-center justify-center rounded-ds-fine border border-hairline p-6 text-center text-sm text-ink transition-colors hover:border-primary/40"
-      >
-        {virado ? carta.back : carta.front}
-      </button>
-
-      <div className="flex items-center gap-3">
-        <Button
-          variante="secundaria"
-          tamanho="sm"
-          disabled={indice === 0}
-          onClick={() => {
-            setIndice((i) => Math.max(0, i - 1))
-            setVirado(false)
-          }}
-          iconeEsquerda={<Icone nome="seta-esquerda" />}
-        />
-        <Button variante="fantasma" tamanho="sm" onClick={() => setVirado((v) => !v)}>
-          {copy.virarCartao}
-        </Button>
-        <Button
-          variante="secundaria"
-          tamanho="sm"
-          disabled={indice === cartas.length - 1}
-          onClick={() => {
-            setIndice((i) => Math.min(cartas.length - 1, i + 1))
-            setVirado(false)
-          }}
-          iconeDireita={<Icone nome="seta-direita" />}
-        />
+          return (
+            <Link
+              key={formato}
+              href={`/app/learn/${topico.id}/${formato}`}
+              className="flex min-h-16 items-center gap-3 rounded-2xl bg-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+            >
+              <span
+                className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                style={{ background: tint }}
+              >
+                <Icone nome={icone} className="size-5" style={{ color: lida || atual ? ink : "#4A4F5C" }} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className={`text-base leading-6 font-semibold ${lida ? "text-muted" : "text-ink"}`}>
+                  {FORMATO_ROTULO[formato]}
+                </p>
+                <p className="text-[13px] font-medium text-muted">
+                  {lida ? "Done" : "Not done yet"}
+                </p>
+              </div>
+              <Icone nome="seta-direita" className="size-[22px] shrink-0 text-ink" />
+            </Link>
+          )
+        })}
       </div>
-      <p role="status" className="text-[13px] text-muted">
-        {indice + 1} / {cartas.length}
-      </p>
     </div>
   )
 }

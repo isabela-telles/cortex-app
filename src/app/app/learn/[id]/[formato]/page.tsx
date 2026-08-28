@@ -1,0 +1,208 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useParams, useRouter, notFound } from "next/navigation"
+import Link from "next/link"
+import { Icone } from "@/components/app/icone"
+import { sistema } from "@/content/site"
+import { duracaoDaLicao, licaoEstaLida, marcarLicaoLida, useLicoesLidas } from "@/lib/licoes"
+import { useDados } from "@/lib/store"
+import type { Flashcard, ReviewFormat } from "@/lib/types"
+
+const copy = sistema.learn
+const FORMATOS: ReviewFormat[] = ["video", "photo", "flashcard", "scenario"]
+
+const FORMATO_ROTULO: Record<ReviewFormat, string> = {
+  video: copy.detalhe.video,
+  photo: copy.detalhe.foto,
+  flashcard: copy.detalhe.flashcards,
+  scenario: copy.detalhe.cenario,
+}
+
+export default function PaginaLicao() {
+  const { id, formato: formatoParam } = useParams<{ id: string; formato: string }>()
+  const router = useRouter()
+  const { dados, markTopicLearned } = useDados()
+  const lidas = useLicoesLidas()
+  const [emVozAlta, setEmVozAlta] = useState(false)
+
+  const topico = dados.topics.find((t) => t.id === id)
+  if (!topico) notFound()
+
+  const formato = FORMATOS.includes(formatoParam as ReviewFormat) ? (formatoParam as ReviewFormat) : null
+  if (!formato || !topico.reviewFormats.includes(formato)) notFound()
+
+  const indiceLicao = topico.reviewFormats.indexOf(formato)
+  const lida = licaoEstaLida(lidas, topico.id, formato)
+  const proximoFormato = topico.reviewFormats[indiceLicao + 1]
+  const textoLegivel = textoDaLicao(topico, formato)
+
+  useEffect(() => {
+    return () => {
+      window.speechSynthesis?.cancel()
+    }
+  }, [])
+
+  function alternarVozAlta() {
+    if (emVozAlta) {
+      window.speechSynthesis.cancel()
+      setEmVozAlta(false)
+      return
+    }
+    const fala = new SpeechSynthesisUtterance(`${FORMATO_ROTULO[formato!]}. ${textoLegivel}`)
+    fala.onend = () => setEmVozAlta(false)
+    fala.onerror = () => setEmVozAlta(false)
+    window.speechSynthesis.speak(fala)
+    setEmVozAlta(true)
+  }
+
+  const completar = () => {
+    if (lida) return
+    const topicoFinalizado = marcarLicaoLida(topico, formato!)
+    if (topicoFinalizado) markTopicLearned(topico.id)
+    window.setTimeout(() => router.push(`/app/learn/${topico.id}`), 700)
+  }
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col">
+      <div className="mb-2 flex items-center justify-between">
+        <Link
+          href={`/app/learn/${topico.id}`}
+          aria-label="Back"
+          className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-ds text-muted transition-colors hover:text-ink"
+        >
+          <Icone nome="seta-esquerda" className="size-5" />
+        </Link>
+        <span className="text-[15px] font-semibold text-muted">
+          {copy.licaoContador.replace("{n}", String(indiceLicao + 1)).replace("{total}", String(topico.reviewFormats.length))}
+        </span>
+        <button
+          type="button"
+          onClick={alternarVozAlta}
+          aria-label="Read aloud"
+          className="flex size-11 shrink-0 items-center justify-center rounded-ds text-ink"
+        >
+          <Icone nome="som" className="size-5" />
+        </button>
+      </div>
+
+      <div className="mb-5 h-1 shrink-0 rounded-full bg-[color:var(--ds-hairline)]">
+        <div
+          className="h-1 rounded-full bg-ink transition-[width]"
+          style={{ width: `${Math.round(((indiceLicao + 1) / topico.reviewFormats.length) * 100)}%` }}
+        />
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <h1 className="text-[28px] leading-9 font-semibold text-ink">{FORMATO_ROTULO[formato]}</h1>
+
+        {emVozAlta && (
+          <div className="flex items-center gap-2.5 rounded-xl bg-elevated px-3.5 py-3">
+            <Icone nome="raio" className="size-5 shrink-0 text-ink" />
+            <span className="text-base leading-6 text-ink">{copy.ouvirEmVozAlta}</span>
+          </div>
+        )}
+
+        {(formato === "video" || formato === "photo") && (
+          <div className="relative flex h-[180px] shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-elevated">
+            <Icone nome={formato === "video" ? "play-circulo" : "imagem"} className="size-11 text-ink" />
+            <div className="absolute bottom-3 left-3 flex gap-2">
+              <span className="rounded-lg px-2.5 py-1 text-[13px] font-semibold text-white" style={{ background: "rgba(23,24,28,.86)" }}>
+                {duracaoDaLicao(formato)} min {formato}
+              </span>
+              {formato === "video" && (
+                <span
+                  className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] font-semibold text-white"
+                  style={{ background: "rgba(23,24,28,.86)" }}
+                >
+                  <Icone nome="legenda" className="size-4" />
+                  Captions on
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {formato === "video" && <p className="text-[17px] leading-[26px] text-ink">{topico.videoNote}</p>}
+        {formato === "photo" && <p className="text-[17px] leading-[26px] text-ink">{topico.photoNote}</p>}
+        {formato === "scenario" && <p className="text-[17px] leading-[26px] text-ink">{topico.scenario}</p>}
+        {formato === "flashcard" && <Flashcards cartas={topico.flashcards} />}
+      </div>
+
+      <div className="mt-6 flex flex-col gap-2 py-3">
+        <button
+          type="button"
+          onClick={completar}
+          disabled={lida}
+          className={`flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold ${
+            lida ? "bg-elevated text-muted" : "bg-ink text-canvas"
+          }`}
+        >
+          <Icone nome={lida ? "check-circulo" : "check"} className="size-5" />
+          {lida ? copy.jaCompleto : copy.marcarCompleto}
+        </button>
+        <span className="text-center text-[13px] font-medium text-muted">
+          {proximoFormato ? copy.proximaLicao.replace("{licao}", FORMATO_ROTULO[proximoFormato]) : copy.ultimaLicao}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function textoDaLicao(topico: { videoNote: string; photoNote: string; scenario: string; flashcards: Flashcard[] }, formato: ReviewFormat) {
+  if (formato === "video") return topico.videoNote
+  if (formato === "photo") return topico.photoNote
+  if (formato === "scenario") return topico.scenario
+  return topico.flashcards.map((c) => `${c.front}. ${c.back}`).join(". ")
+}
+
+function Flashcards({ cartas }: { cartas: Flashcard[] }) {
+  const [indice, setIndice] = useState(0)
+  const [virado, setVirado] = useState(false)
+  const carta = cartas[indice]
+
+  if (!carta) return null
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <button
+        type="button"
+        onClick={() => setVirado((v) => !v)}
+        className="flex min-h-40 w-full items-center justify-center rounded-3xl bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink"
+      >
+        {virado ? carta.back : carta.front}
+      </button>
+
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          disabled={indice === 0}
+          onClick={() => {
+            setIndice((i) => Math.max(0, i - 1))
+            setVirado(false)
+          }}
+          className="flex size-11 items-center justify-center rounded-full border border-hairline text-ink disabled:opacity-40"
+        >
+          <Icone nome="seta-esquerda" className="size-4" />
+        </button>
+        <button type="button" onClick={() => setVirado((v) => !v)} className="px-2 text-[15px] font-semibold text-ink">
+          {sistema.learn.detalhe.virarCartao}
+        </button>
+        <button
+          type="button"
+          disabled={indice === cartas.length - 1}
+          onClick={() => {
+            setIndice((i) => Math.min(cartas.length - 1, i + 1))
+            setVirado(false)
+          }}
+          className="flex size-11 items-center justify-center rounded-full border border-hairline text-ink disabled:opacity-40"
+        >
+          <Icone nome="seta-direita" className="size-4" />
+        </button>
+      </div>
+      <p role="status" className="text-[13px] text-muted">
+        {indice + 1} / {cartas.length}
+      </p>
+    </div>
+  )
+}

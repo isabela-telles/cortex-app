@@ -4,15 +4,17 @@ import { useState } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Icone } from "@/components/app/icone"
-import { Button, Card, CardConteudo, Confirmar } from "@/components/ui"
+import { Button, Confirmar } from "@/components/ui"
 import { sistema } from "@/content/site"
-import { cn } from "@/lib/cn"
 import { REVIEW_THRESHOLD } from "@/lib/model"
+import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 import type { QuizMode, SelfRating } from "@/lib/types"
 
 const copy = sistema.quizzes.tentar
 const copyResult = sistema.quizzes.resultado
+
+const AVANCO_MS = 1200
 
 type Props = {
   quizId: string
@@ -27,6 +29,8 @@ export function QuizTaking({ quizId, mode, opponentName, voltarHref }: Props) {
   const [indice, setIndice] = useState(0)
   const [acertos, setAcertos] = useState(0)
   const [saindo, setSaindo] = useState(false)
+  const [escolha, setEscolha] = useState<number | null>(null)
+  const [revelado, setRevelado] = useState(false)
   const [resultado, setResultado] = useState<{ score: number; creditsEarned: number } | null>(null)
   const [autoavaliacao, setAutoavaliacao] = useState<SelfRating | null>(null)
 
@@ -34,25 +38,33 @@ export function QuizTaking({ quizId, mode, opponentName, voltarHref }: Props) {
 
   const pergunta = quiz.questions[indice]
 
-  function responder(escolhaIndex: number) {
+  function escolher(escolhaIndex: number) {
+    if (revelado) return
+    setEscolha(escolhaIndex)
+    setRevelado(true)
+
     const certa = escolhaIndex === pergunta.correctIndex
     const novosAcertos = certa ? acertos + 1 : acertos
 
-    if (indice + 1 < quiz!.questions.length) {
-      setAcertos(novosAcertos)
-      setIndice(indice + 1)
-      return
-    }
+    window.setTimeout(() => {
+      if (indice + 1 < quiz!.questions.length) {
+        setAcertos(novosAcertos)
+        setIndice(indice + 1)
+        setEscolha(null)
+        setRevelado(false)
+        return
+      }
 
-    const score = Math.round((novosAcertos / quiz!.questions.length) * 100)
-    const tentativa = submitQuizAttempt({
-      quizId: quiz!.id,
-      mode,
-      score,
-      selfRating: null,
-      opponentName,
-    })
-    setResultado({ score: tentativa.score, creditsEarned: tentativa.creditsEarned })
+      const score = Math.round((novosAcertos / quiz!.questions.length) * 100)
+      const tentativa = submitQuizAttempt({
+        quizId: quiz!.id,
+        mode,
+        score,
+        selfRating: null,
+        opponentName,
+      })
+      setResultado({ score: tentativa.score, creditsEarned: tentativa.creditsEarned })
+    }, AVANCO_MS)
   }
 
   function escolherAutoavaliacao(nota: SelfRating) {
@@ -61,82 +73,94 @@ export function QuizTaking({ quizId, mode, opponentName, voltarHref }: Props) {
 
   if (resultado) {
     const precisaRevisar = resultado.score < REVIEW_THRESHOLD
+    const acertosTexto = Math.round((resultado.score / 100) * quiz.questions.length)
+    const saldo = totalCredits(dados)
 
     return (
-      <Card className="mx-auto max-w-xl">
-        <CardConteudo className="flex flex-col items-center gap-4 py-9 text-center">
-          <span
-            className={cn(
-              "flex size-12 items-center justify-center rounded-full border",
-              resultado.score >= REVIEW_THRESHOLD
-                ? "superficie-elevada border-hairline text-success"
-                : "border-warning/30 bg-warning/10 text-warning"
-            )}
-          >
-            <Icone nome={resultado.score >= REVIEW_THRESHOLD ? "check" : "alerta"} className="size-5" />
+      <div className="mx-auto flex max-w-xl flex-col gap-5">
+        <div className="flex flex-col gap-1.5 rounded-3xl p-6" style={{ background: "#E0AFFF" }}>
+          <span className="text-[13px] font-semibold tracking-[0.06em] text-ink/70 uppercase">
+            {mode === "game" && opponentName
+              ? sistema.game.resultado.desafioTitulo
+              : copyResult.tituloCompleto}
           </span>
+          <span className="text-[34px] leading-[42px] font-bold text-ink">
+            {copyResult.acertou.replace("{certas}", String(acertosTexto)).replace("{total}", String(quiz.questions.length))}
+          </span>
+          <span className="text-[17px] leading-[26px]" style={{ color: "#3D4250" }}>
+            {mode === "game" && opponentName
+              ? sistema.game.resultado.contra.replace("{nome}", opponentName)
+              : resultado.score === 100
+                ? copyResult.limpo
+                : copyResult.solido}
+          </span>
+        </div>
 
-          <h2 className="font-display text-lg text-ink">
-            {mode === "game" ? sistema.game.resultado.desafioTitulo : copyResult.titulo}
-          </h2>
-          {mode === "game" && opponentName && (
-            <p className="text-[13px] text-muted">
-              {sistema.game.resultado.contra.replace("{nome}", opponentName)}
-            </p>
-          )}
-          <p className="text-sm text-muted">
-            {copyResult.acertou
-              .replace("{certas}", String(Math.round((resultado.score / 100) * quiz.questions.length)))
-              .replace("{total}", String(quiz.questions.length))}
-          </p>
-          <p className="text-sm font-medium text-primary">
-            {copyResult.creditos.replace("{n}", String(resultado.creditsEarned))}
-          </p>
-
-          {!autoavaliacao ? (
-            <div className="mt-2 flex flex-col items-center gap-2.5">
-              <p className="text-[13px] text-muted">{copyResult.autoavaliacao}</p>
-              <div className="flex gap-2">
-                <Button variante="secundaria" tamanho="sm" onClick={() => escolherAutoavaliacao("easy")}>
-                  {copyResult.easy}
-                </Button>
-                <Button variante="secundaria" tamanho="sm" onClick={() => escolherAutoavaliacao("okay")}>
-                  {copyResult.okay}
-                </Button>
-                <Button variante="secundaria" tamanho="sm" onClick={() => escolherAutoavaliacao("tough")}>
-                  {copyResult.tough}
-                </Button>
-              </div>
-            </div>
-          ) : precisaRevisar ? (
-            <p className="mt-1 max-w-sm text-[13px] leading-relaxed text-warning">
-              {copyResult.revisarAviso}
-            </p>
-          ) : null}
-
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href={voltarHref}
-              className="preenchimento-acao inline-flex h-11 items-center gap-2 rounded-ds px-4 text-sm font-medium text-primary-ink transition-[filter] duration-150 hover:brightness-[1.08]"
-            >
-              {copyResult.voltar}
-            </Link>
-            <Link
-              href="/app/progress"
-              className="superficie inline-flex h-11 items-center gap-2 rounded-ds border border-hairline px-4 text-sm font-medium text-ink transition-colors hover:bg-elevated"
-            >
-              {copyResult.verProgresso}
-            </Link>
+        <div className="flex gap-3">
+          <div className="flex flex-1 flex-col gap-1 rounded-3xl bg-elevated p-4">
+            <span className="text-[13px] font-semibold text-muted">{copyResult.creditosGanhos}</span>
+            <span className="text-[28px] leading-[34px] font-bold text-success">+{resultado.creditsEarned}</span>
           </div>
-        </CardConteudo>
-      </Card>
+          <div className="flex flex-1 flex-col gap-1 rounded-3xl bg-elevated p-4">
+            <span className="text-[13px] font-semibold text-muted">{copyResult.precisao}</span>
+            <span className="text-[28px] leading-[34px] font-bold text-ink">{resultado.score}%</span>
+          </div>
+        </div>
+
+        <p className="text-base leading-6 text-ink">{copyResult.saldoLinha.replace("{n}", String(saldo))}</p>
+
+        {!autoavaliacao ? (
+          <div className="flex flex-col items-start gap-2.5">
+            <p className="text-[13px] text-muted">{copyResult.autoavaliacao}</p>
+            <div className="flex gap-2">
+              <Button variante="secundaria" tamanho="sm" onClick={() => escolherAutoavaliacao("easy")}>
+                {copyResult.easy}
+              </Button>
+              <Button variante="secundaria" tamanho="sm" onClick={() => escolherAutoavaliacao("okay")}>
+                {copyResult.okay}
+              </Button>
+              <Button variante="secundaria" tamanho="sm" onClick={() => escolherAutoavaliacao("tough")}>
+                {copyResult.tough}
+              </Button>
+            </div>
+          </div>
+        ) : precisaRevisar ? (
+          <p className="max-w-sm text-[13px] leading-relaxed text-warning">{copyResult.revisarAviso}</p>
+        ) : null}
+
+        <div className="mt-2 flex flex-col gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setIndice(0)
+              setAcertos(0)
+              setEscolha(null)
+              setRevelado(false)
+              setAutoavaliacao(null)
+              setResultado(null)
+            }}
+            className="flex h-[52px] items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-canvas"
+          >
+            {copyResult.jogarDeNovo}
+          </button>
+          <Link
+            href={voltarHref}
+            className="flex h-[52px] items-center justify-center rounded-full bg-surface text-[15px] font-semibold text-ink shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+          >
+            {copyResult.voltar}
+          </Link>
+          <Link href="/app/progress" className="text-center text-[13px] font-medium text-muted hover:text-ink">
+            {copyResult.verProgresso}
+          </Link>
+        </div>
+      </div>
     )
   }
 
   return (
-    <>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p role="status" className="text-[13px] font-medium text-muted">
+    <div className="mx-auto flex max-w-xl flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <p role="status" className="text-[15px] font-semibold text-muted">
           {copy.progresso.replace("{atual}", String(indice + 1)).replace("{total}", String(quiz.questions.length))}
         </p>
         <button
@@ -148,23 +172,43 @@ export function QuizTaking({ quizId, mode, opponentName, voltarHref }: Props) {
         </button>
       </div>
 
-      <Card className="mx-auto max-w-xl">
-        <CardConteudo className="flex flex-col gap-5 py-8">
-          <h2 className="font-display text-lg text-ink">{pergunta.prompt}</h2>
-          <div className="flex flex-col gap-2.5">
-            {pergunta.choices.map((escolha, i) => (
-              <button
-                key={escolha}
-                type="button"
-                onClick={() => responder(i)}
-                className="superficie flex min-h-14 items-center rounded-ds-surface border border-hairline px-4 py-3 text-left text-sm text-ink transition-colors duration-150 hover:border-primary/40 hover:bg-elevated"
-              >
-                {escolha}
-              </button>
-            ))}
-          </div>
-        </CardConteudo>
-      </Card>
+      <div className="h-2 overflow-hidden rounded-full bg-[color:var(--ds-hairline)]">
+        <div
+          className="h-2 rounded-full bg-ink transition-[width]"
+          style={{ width: `${Math.round(((indice + 1) / quiz.questions.length) * 100)}%` }}
+        />
+      </div>
+
+      <h2 className="text-[22px] leading-[30px] font-semibold text-ink">{pergunta.prompt}</h2>
+
+      <div className="flex flex-col gap-2.5">
+        {pergunta.choices.map((escolhaTexto, i) => {
+          const foiEscolhida = escolha === i
+          const ehCorreta = i === pergunta.correctIndex
+          const mostrarComoCorreta = revelado && ehCorreta
+          const mostrarComoErrada = revelado && foiEscolhida && !ehCorreta
+
+          return (
+            <button
+              key={escolhaTexto}
+              type="button"
+              onClick={() => escolher(i)}
+              disabled={revelado}
+              className={`flex min-h-[60px] items-center gap-3 rounded-xl border-2 px-4 py-3.5 text-left text-base leading-6 disabled:cursor-default ${
+                mostrarComoCorreta
+                  ? "border-success bg-success/15 font-semibold text-ink"
+                  : mostrarComoErrada
+                    ? "border-danger bg-danger/15 font-semibold text-ink"
+                    : "border-hairline bg-surface text-ink"
+              }`}
+            >
+              <span className="flex-1">{escolhaTexto}</span>
+              {mostrarComoCorreta && <Icone nome="check-circulo" className="size-[22px] shrink-0 text-success" />}
+              {mostrarComoErrada && <Icone nome="x-circulo" className="size-[22px] shrink-0 text-danger" />}
+            </button>
+          )
+        })}
+      </div>
 
       <Confirmar
         aberto={saindo}
@@ -176,6 +220,6 @@ export function QuizTaking({ quizId, mode, opponentName, voltarHref }: Props) {
         }}
         aoCancelar={() => setSaindo(false)}
       />
-    </>
+    </div>
   )
 }
