@@ -50,13 +50,11 @@ export function Heroi() {
 
       <div className="relative mx-auto max-w-[1200px] px-4 pt-14 pb-14 sm:px-6 sm:pt-20 lg:px-8 lg:pt-28 lg:pb-24">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-          {/* O relevo da `.pilula` dispensa borda: o fio claro em cima e o
-              escuro embaixo já desenham o objeto. Somar `border` viraria anel. */}
-          <p
-            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium sm:text-[13px]"
-            style={{ background: "#E0AFFF", color: "#581C87" }}
-          >
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+          {/* Mesmo vidro fosco do cabeçalho (`bg-canvas/55` + `backdrop-blur-md`
+              em `barra-superior.tsx`) em vez do lilás sólido: aqui, sobre o
+              gradiente da dobra, o `border-hairline` é o que separa a pílula
+              do fundo — o relevo da versão antiga dependia da cor cheia. */}
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas/55 px-4 py-1.5 text-xs font-medium text-ink backdrop-blur-md sm:text-[13px]">
             {hero.eyebrow}
           </p>
 

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { sistema } from "@/content/site"
 import { usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
-import { CARTAO_DESTAQUE_BORDA, CARTAO_DESTAQUE_LILAS } from "@/lib/career-path-color"
+import { CARTAO_DESTAQUE_BG, CARTAO_DESTAQUE_BORDA } from "@/lib/career-path-color"
 import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
 import { contar, paraISO, somarDias } from "@/lib/formato"
 import { proximaSessao, resumoPorExtenso, SESSION_LENGTH } from "@/lib/mentoring"
@@ -188,8 +188,7 @@ export default function PaginaInicial() {
 
         {!caminho ? (
           <div
-            className={`flex flex-col gap-3.5 rounded-3xl p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
-            style={{ background: CARTAO_DESTAQUE_LILAS }}
+            className={`flex flex-col gap-3.5 rounded-3xl p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
           >
             <span className="max-w-[280px] text-[22px] leading-tight font-semibold text-ink">
               {copy.semCaminho.titulo}
@@ -208,8 +207,7 @@ export default function PaginaInicial() {
         ) : (
           <div className="flex flex-col gap-4">
             <div
-              className={`flex flex-col gap-2.5 rounded-3xl p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
-              style={{ background: CARTAO_DESTAQUE_LILAS }}
+              className={`flex flex-col gap-2.5 rounded-3xl p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
             >
               <Link href={bannerAtivo.href} className="flex flex-col gap-2.5">
                 <span
@@ -291,8 +289,7 @@ export default function PaginaInicial() {
 
           {!caminho ? (
             <div
-              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
-              style={{ background: CARTAO_DESTAQUE_LILAS }}
+              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
             >
               <div className="flex max-w-[520px] flex-col gap-2.5">
                 <span className="text-[22px] leading-tight font-semibold text-ink">{copy.semCaminho.titulo}</span>
@@ -310,8 +307,7 @@ export default function PaginaInicial() {
             </div>
           ) : (
             <div
-              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA}`}
-              style={{ background: CARTAO_DESTAQUE_LILAS }}
+              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
             >
               <div className="flex max-w-[520px] flex-col gap-2.5">
                 <span

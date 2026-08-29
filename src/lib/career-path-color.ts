@@ -19,27 +19,18 @@ export function tintaDaTrilha(caminhos: CareerPath[], caminhoId: string) {
 }
 
 /**
- * A malha de fundo (`.malha-cortex` em `globals.css`) é feita destes mesmos
- * três tons — `#E0AFFF`, `#B4E0FF`, `#A5FFDD` — como manchas translúcidas.
- * Um cartão cheio (não um ícone, não um badge) pintado com o tom exato pode
- * somar dentro da mancha em vez de se destacar dela.
- *
- * Uma primeira tentativa resolveu isso escurecendo e saturando o lilás
- * (`#C48CFF`) só para esses cartões — mas aí ele deixa de ser a MESMA cor da
- * marca usada em todo o resto do app (ícones, avatar, badge, o próprio
- * `#E0AFFF` de `TINTAS` acima) e passa a destoar por conta própria. Em vez
- * disso, o cartão em tela cheia (Balance do Wallet, o banner de Home, o
- * resultado de quiz) usa o `#E0AFFF` de sempre e se separa da malha por
- * borda + sombra (ver `CARTAO_DESTAQUE_BORDA` e o `shadow-[...]` já usado
- * nesses cartões), não por uma cor diferente.
+ * Cartão cheio (não um ícone, não um badge) em vidro fosco: mesma receita da
+ * `header` de `barra-superior.tsx` — `bg-canvas/55` (branco translúcido, já
+ * que `--ds-canvas` é `#FFFFFF` no tema claro) + `backdrop-blur-md` — em vez
+ * do lilás sólido `#E0AFFF` que essas telas usavam antes. Usado no Balance do
+ * Wallet, no banner de Home e no resultado de quiz.
  */
-export const CARTAO_DESTAQUE_LILAS = "#E0AFFF"
+export const CARTAO_DESTAQUE_BG = "bg-canvas/55 backdrop-blur-md"
 
 /**
  * Borda sutil só para os cartões em tela cheia acima — é o que os separa da
- * malha de fundo agora que a cor de preenchimento voltou a ser a mesma do
- * resto da marca. `black/10` em vez de um tom fixo porque funciona sobre
- * qualquer uma das quatro tintas (lilás, azul, menta, lilás claro), sem
- * introduzir mais uma cor no sistema.
+ * malha de fundo por trás do vidro fosco. `border-hairline` porque é a mesma
+ * linha usada nas outras superfícies claras do app (a busca do cabeçalho,
+ * por exemplo), não uma cor inventada só para estes cartões.
  */
-export const CARTAO_DESTAQUE_BORDA = "border border-black/10"
+export const CARTAO_DESTAQUE_BORDA = "border border-hairline"
