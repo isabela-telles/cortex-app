@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
 import { EstadoVazio, FolhaInferior } from "@/components/ui"
@@ -12,34 +11,20 @@ type Props = { aberto: boolean; aoFechar: () => void }
 export function PainelNotificacoes({ aberto, aoFechar }: Props) {
   const { dados } = useDados()
   const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
-  const [marcadoAgora, setMarcadoAgora] = useState(false)
-
-  // O único sinal de antes era o peso do texto mudando de bold pra normal e
-  // um pontinho sumindo — sutil o bastante pra parecer que o clique não fez
-  // nada. Esta confirmação some sozinha depois de 2s.
-  function aoMarcarTodas() {
-    marcarTodasComoLidas()
-    setMarcadoAgora(true)
-    window.setTimeout(() => setMarcadoAgora(false), 2000)
-  }
+  // Lida = some da lista, não só perde o negrito. "Mark all as read" some
+  // com tudo na hora; um item marcado ao abrir seu link só some quando a
+  // pessoa voltar pra este painel, porque `lidas` é lido de novo então.
+  const visiveis = notificacoes.filter((n) => !n.lida)
 
   return (
     <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo="Notifications" alturaMaximaPct={78} espacoPx={14}>
-      {notificacoes.length > 0 && (
-        <div className="flex h-11 items-center gap-2.5">
-          <button type="button" onClick={aoMarcarTodas} className="text-[15px] font-semibold text-ink">
-            Mark all as read
-          </button>
-          {marcadoAgora && (
-            <span role="status" className="flex items-center gap-1 text-[13px] font-semibold text-success">
-              <Icone nome="check" className="size-3.5" />
-              Done
-            </span>
-          )}
-        </div>
+      {visiveis.length > 0 && (
+        <button type="button" onClick={marcarTodasComoLidas} className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink">
+          Mark all as read
+        </button>
       )}
 
-      {notificacoes.length === 0 ? (
+      {visiveis.length === 0 ? (
         <EstadoVazio
           icone={<Icone nome="check" />}
           titulo="You're all caught up"
@@ -47,7 +32,7 @@ export function PainelNotificacoes({ aberto, aoFechar }: Props) {
         />
       ) : (
         <ul className="flex flex-col gap-1">
-          {notificacoes.map((n) => (
+          {visiveis.map((n) => (
             <li key={n.id}>
               <Link
                 href={n.href}
@@ -55,7 +40,7 @@ export function PainelNotificacoes({ aberto, aoFechar }: Props) {
                   marcarNotificacaoLida(n.id)
                   aoFechar()
                 }}
-                className={`flex items-start gap-3 rounded-xl px-3.5 py-3 transition-colors hover:bg-elevated ${n.lida ? "" : "bg-elevated"}`}
+                className="flex items-start gap-3 rounded-xl bg-elevated px-3.5 py-3 transition-colors hover:bg-elevated/70"
               >
                 <span
                   aria-hidden="true"
@@ -65,12 +50,10 @@ export function PainelNotificacoes({ aberto, aoFechar }: Props) {
                   <Icone nome={n.icone} className="size-5" style={{ color: "#000000" }} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className={`text-[16px] leading-6 text-ink ${n.lida ? "font-normal" : "font-semibold"}`}>
-                    {n.texto}
-                  </span>
+                  <span className="text-[16px] leading-6 font-semibold text-ink">{n.texto}</span>
                   <span className="text-[13px] font-medium text-muted">{n.quando}</span>
                 </span>
-                {!n.lida && <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-ink" />}
+                <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-ink" />
               </Link>
             </li>
           ))}

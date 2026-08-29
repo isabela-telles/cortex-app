@@ -23,19 +23,12 @@ export default function PaginaInicial() {
   const { dados } = useDados()
   const sessao = useSessao()
   const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
+  // Lida = some da lista, não só perde o negrito (ver PainelNotificacoes,
+  // que faz o mesmo pro painel mobile).
+  const notificacoesVisiveis = notificacoes.filter((n) => !n.lida)
   const { prefs } = usePreferenciasDeAcessibilidade()
   const [agora] = useState(() => new Date())
   const [bannerIndex, setBannerIndex] = useState(0)
-  const [notifsMarcadasAgora, setNotifsMarcadasAgora] = useState(false)
-
-  // Mesma confirmação de 2s do painel mobile (ver PainelNotificacoes): sem
-  // ela, o único sinal era o texto perder o negrito, sutil demais pra
-  // parecer que o clique funcionou.
-  function aoMarcarTodasNotifs() {
-    marcarTodasComoLidas()
-    setNotifsMarcadasAgora(true)
-    window.setTimeout(() => setNotifsMarcadasAgora(false), 2000)
-  }
 
   const resultado = latestCareerResult(dados)
   const caminho = resultado ? dados.careerPaths.find((c) => c.id === resultado.chosenPathId) : null
@@ -444,37 +437,28 @@ export default function PaginaInicial() {
 
           <div className="flex flex-col gap-3 rounded-3xl bg-elevated p-5">
             <span className="text-lg leading-snug font-semibold text-ink">Notifications</span>
-            {notificacoes.length === 0 ? (
+            {notificacoesVisiveis.length === 0 ? (
               <p className="text-base text-muted">You&apos;re all caught up.</p>
             ) : (
               <>
-                {notificacoes.slice(0, 3).map((n) => (
+                {notificacoesVisiveis.slice(0, 3).map((n) => (
                   <Link
                     key={n.id}
                     href={n.href}
                     onClick={() => marcarNotificacaoLida(n.id)}
                     className="flex items-start gap-2.5"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`mt-2 size-2.5 shrink-0 rounded-full ${n.lida ? "bg-transparent" : "bg-ink"}`}
-                    />
-                    <span className={`text-base leading-6 text-ink ${n.lida ? "font-normal" : "font-semibold"}`}>
-                      {n.texto}
-                    </span>
+                    <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-ink" />
+                    <span className="text-base leading-6 font-semibold text-ink">{n.texto}</span>
                   </Link>
                 ))}
-                <div className="flex h-11 items-center gap-2.5">
-                  <button type="button" onClick={aoMarcarTodasNotifs} className="text-[15px] font-semibold text-ink">
-                    Mark all as read
-                  </button>
-                  {notifsMarcadasAgora && (
-                    <span role="status" className="flex items-center gap-1 text-[13px] font-semibold text-success">
-                      <Icone nome="check" className="size-3.5" />
-                      Done
-                    </span>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={marcarTodasComoLidas}
+                  className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink"
+                >
+                  Mark all as read
+                </button>
               </>
             )}
           </div>

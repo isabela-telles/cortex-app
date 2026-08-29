@@ -138,15 +138,23 @@ html[data-alto-contraste="true"] textarea[class*="border"] {
 }
 
 /*
-  Base 1px maior que o padrão do navegador (16px -> 17px): o texto do app
-  inteiro estava difícil de ler. Fica antes das regras de `data-tamanho-
-  texto` de propósito — elas escrevem um valor absoluto, não somam a este, e
-  106.25% foi escolhido pra não colidir com o valor de "lg" (112.5%) logo
-  abaixo: sem essa distância, o padrão novo e o passo "Large" do seletor de
-  acessibilidade virariam o mesmo tamanho.
+  A base foi levantada pra 106.25% (16px -> 17px) num passo anterior pra
+  melhorar legibilidade, mas isso engordou toda classe de texto em `rem`
+  (text-sm/base/lg/xl…) por todo o app — cartão, sidebar, texto de apoio —
+  a ponto de pesar demais sobre o resto do layout. 103.125% (16.5px) é o
+  meio-termo: ainda um pouco acima do padrão do navegador, mas visivelmente
+  mais leve que antes. Só afeta classes em `rem`; classes com valor literal
+  em `px` (a maioria dos rótulos da barra lateral, por exemplo) não mudam
+  com isto, então não precisa de exceção pra elas.
+
+  Fica antes das regras de `data-tamanho-texto` de propósito — elas
+  escrevem um valor absoluto, não somam a este, e 103.125% foi escolhido
+  pra não colidir com o valor de "lg" (112.5%) logo abaixo: sem essa
+  distância, o padrão novo e o passo "Large" do seletor de acessibilidade
+  virariam o mesmo tamanho.
 */
 html {
-  font-size: 106.25%;
+  font-size: 103.125%;
 }
 
 html[data-tamanho-texto="sm"] {
