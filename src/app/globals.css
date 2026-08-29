@@ -11,6 +11,7 @@
   --ds-surface-elevated: #18191a;
   --ds-ink: #f7f8f8;
   --ds-ink-muted: #8a8f98;
+  --ds-ink-subtle: #6a7080;
   --ds-primary: #5e6ad2;
   --ds-primary-ink: #ffffff;
   --ds-primary-hover: #828fff;
@@ -18,6 +19,14 @@
   --ds-success: #27a644;
   --ds-danger: #f87171;
   --ds-warning: #f5a623;
+  --ds-focus-ring: #1f4e75;
+  /* Sem fallback de cor: lavender/sky/mint são as três cores auditadas para
+     virar token, e o próprio design-system.json (fonte única) é onde elas
+     moram agora — duplicar o hex aqui também, mesmo como fallback, reabriria
+     o "grep na fonte" que este projeto passou a exigir para essas três. */
+  --ds-lavender-soft: #f3e2ff;
+  --ds-sky-soft: #e2f2ff;
+  --ds-mint-soft: #defff3;
 
   --ds-font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --ds-font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -34,6 +43,7 @@
   --color-elevated: var(--ds-surface-elevated);
   --color-ink: var(--ds-ink);
   --color-muted: var(--ds-ink-muted);
+  --color-subtle: var(--ds-ink-subtle);
   --color-primary: var(--ds-primary);
   --color-primary-ink: var(--ds-primary-ink);
   --color-primary-hover: var(--ds-primary-hover);
@@ -41,6 +51,13 @@
   --color-success: var(--ds-success);
   --color-danger: var(--ds-danger);
   --color-warning: var(--ds-warning);
+  --color-focus-ring: var(--ds-focus-ring);
+  --color-lavender: var(--ds-lavender);
+  --color-sky: var(--ds-sky);
+  --color-mint: var(--ds-mint);
+  --color-lavender-soft: var(--ds-lavender-soft);
+  --color-sky-soft: var(--ds-sky-soft);
+  --color-mint-soft: var(--ds-mint-soft);
 
   --font-display: var(--ds-font-display);
   --font-body: var(--ds-font-body);
@@ -74,7 +91,7 @@ h4 {
   O contorno já acompanha o raio do próprio elemento.
 */
 :focus-visible {
-  outline: 2px solid var(--ds-primary);
+  outline: 2px solid var(--ds-focus-ring);
   outline-offset: 2px;
 }
 
@@ -558,14 +575,24 @@ html[data-tamanho-texto="xl"] {
     E desktop —, então `.malha-cortex` fica sempre ligada. Só existe no claro
     por enquanto — o token de tema não cobre imagem de fundo, então isto fica
     fixo aqui em vez de no design-system.json.
+
+    A receita dos três radiais (lavender a 12%/0%, sky a 88%/8%, mint a
+    50%/110%, todos esmaecendo a transparente por volta de 60%) mora numa
+    única custom property porque `.malha-cortex`, `.malha-cortex-mobile` e
+    `.malha-cortex-painel` são o mesmo fundo em três lugares — cada um trazia
+    sua própria cópia do gradiente, e as três já tinham divergido em posição e
+    opacidade. Ajustar a receita agora muda as três de uma vez.
   */
+  :root {
+    --malha-cortex-radiais:
+      radial-gradient(78% 62% at 12% 0%, color-mix(in srgb, var(--ds-lavender) 90%, transparent) 0%, transparent 60%),
+      radial-gradient(72% 56% at 88% 8%, color-mix(in srgb, var(--ds-sky) 95%, transparent) 0%, transparent 60%),
+      radial-gradient(92% 54% at 50% 110%, color-mix(in srgb, var(--ds-mint) 75%, transparent) 0%, transparent 60%);
+  }
+
   .malha-cortex {
     background-color: #ffffff;
-    background-image:
-      url("/brand/grain-soft.png"),
-      radial-gradient(78% 62% at 16% 10%, rgba(224, 175, 255, 0.95) 0%, rgba(224, 175, 255, 0.5) 38%, rgba(224, 175, 255, 0) 76%),
-      radial-gradient(72% 56% at 90% 6%, rgba(180, 224, 255, 0.98) 0%, rgba(180, 224, 255, 0.54) 38%, rgba(180, 224, 255, 0) 76%),
-      radial-gradient(92% 54% at 44% 74%, rgba(165, 255, 221, 0.78) 0%, rgba(165, 255, 221, 0.36) 38%, rgba(165, 255, 221, 0) 76%);
+    background-image: url("/brand/grain-soft.png"), var(--malha-cortex-radiais);
     background-repeat: repeat, no-repeat, no-repeat, no-repeat;
     background-size: 170px 170px, auto, auto, auto;
     background-position: center, center, center, center;
@@ -581,24 +608,16 @@ html[data-tamanho-texto="xl"] {
   @media (max-width: 63.9975rem) {
     .malha-cortex-mobile {
       background-color: #ffffff;
-      background-image:
-        url("/brand/grain-soft.png"),
-        radial-gradient(78% 62% at 16% 10%, rgba(224, 175, 255, 0.95) 0%, rgba(224, 175, 255, 0.5) 38%, rgba(224, 175, 255, 0) 76%),
-        radial-gradient(72% 56% at 90% 6%, rgba(180, 224, 255, 0.98) 0%, rgba(180, 224, 255, 0.54) 38%, rgba(180, 224, 255, 0) 76%),
-        radial-gradient(92% 54% at 44% 74%, rgba(165, 255, 221, 0.78) 0%, rgba(165, 255, 221, 0.36) 38%, rgba(165, 255, 221, 0) 76%);
+      background-image: url("/brand/grain-soft.png"), var(--malha-cortex-radiais);
       background-repeat: repeat, no-repeat, no-repeat, no-repeat;
       background-size: 170px 170px, auto, auto, auto;
       background-position: center, center, center, center;
     }
   }
 
-  /* Mesma malha, um pouco mais saturada — o painel de marca ao lado do formulário. */
+  /* Mesma malha — o painel de marca ao lado do formulário. */
   .malha-cortex-painel {
-    background-image:
-      url("/brand/grain-soft.png"),
-      radial-gradient(70% 62% at 12% 6%, rgba(224, 175, 255, 0.98) 0%, rgba(224, 175, 255, 0.52) 40%, rgba(224, 175, 255, 0) 78%),
-      radial-gradient(64% 56% at 90% 4%, rgba(180, 224, 255, 1) 0%, rgba(180, 224, 255, 0.56) 40%, rgba(180, 224, 255, 0) 78%),
-      radial-gradient(84% 62% at 48% 94%, rgba(165, 255, 221, 0.92) 0%, rgba(165, 255, 221, 0.42) 40%, rgba(165, 255, 221, 0) 78%);
+    background-image: url("/brand/grain-soft.png"), var(--malha-cortex-radiais);
     background-color: #ffffff;
     background-repeat: repeat, no-repeat, no-repeat, no-repeat;
     background-size: 170px 170px, auto, auto, auto;

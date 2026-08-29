@@ -152,7 +152,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
           <Link
             href="/app/wallet"
             className="flex h-11 items-center gap-1.5 rounded-full px-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD" }}
+            style={{ background: "var(--ds-mint)" }}
           >
             <Icone nome="dinheiro" className="size-[22px] text-ink" />
             <span className="text-[15px] font-semibold text-ink">{creditos}</span>
@@ -164,7 +164,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
           <div className="flex h-11 items-center gap-2.5 rounded-full pl-2">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#E0AFFF] text-[15px] font-bold text-ink shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-lavender text-[15px] font-bold text-ink shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
               style={{ fontFamily: "var(--font-syne), var(--font-inter), sans-serif" }}
             >
               {iniciaisDe(sessao.nome)}

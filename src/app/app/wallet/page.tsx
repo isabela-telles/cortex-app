@@ -27,7 +27,7 @@ export default function PaginaCreditos() {
       quando: qa.completedAt,
       delta: qa.creditsEarned,
       icone: "quebra-cabeca",
-      tint: "#B4E0FF",
+      tint: "var(--ds-sky)",
     })),
     ...dados.creditPurchases.map((cp) => ({
       id: cp.id,
@@ -50,7 +50,7 @@ export default function PaginaCreditos() {
       <div
         className={`flex flex-col gap-1.5 rounded-3xl p-[22px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
       >
-        <span className="text-[13px] font-semibold tracking-[0.06em] text-ink/70 uppercase">Balance</span>
+        <span className="text-[13px] font-semibold tracking-[0.06em] text-subtle uppercase">Balance</span>
         <span className="text-[34px] leading-tight font-bold text-ink">{creditos} credits</span>
         <span className="text-base" style={{ color: "#3D4250" }}>
           Credits go toward mentoring sessions and quiz retries.

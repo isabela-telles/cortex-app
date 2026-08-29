@@ -73,7 +73,7 @@ export function TopicDetail({ topicId }: { topicId: string }) {
           if (atual) jaAchouAtual = true
 
           const icone = lida ? "check" : atual ? "play-circulo" : "cadeado"
-          const tint = lida ? "#A5FFDD" : atual ? "#E0AFFF" : "#F3F5FA"
+          const tint = lida ? "var(--ds-mint)" : atual ? "var(--ds-lavender)" : "#F3F5FA"
           const ink = "#000000"
 
           return (

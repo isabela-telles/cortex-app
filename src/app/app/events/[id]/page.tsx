@@ -57,7 +57,7 @@ export default function PaginaEvento() {
           <h1 className="text-[22px] leading-tight font-semibold text-ink">{evento.title}</h1>
           <span
             className="rounded-full px-2.5 py-1 text-[13px] font-semibold shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "#A5FFDD", color: "#0F5C43" }}
+            style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "var(--ds-mint)", color: "#0F5C43" }}
           >
             {vagas <= 0 ? "Full" : `${vagas} of ${evento.seats} seats left`}
           </span>

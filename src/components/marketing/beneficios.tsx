@@ -12,7 +12,7 @@ import { landing } from "@/content/site"
  * sem azul — pra bater com o resto do sistema de cor, não inventar uma
  * terceira variação só pra landing.
  */
-const TINTAS = ["#E0AFFF", "#A5FFDD"]
+const TINTAS = ["var(--ds-lavender)", "var(--ds-mint)"]
 
 export function Beneficios() {
   const { beneficios } = landing

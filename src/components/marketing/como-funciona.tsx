@@ -14,10 +14,10 @@ import { landing } from "@/content/site"
  */
 /**
  * As mesmas tintas roxo/verde de `Beneficios`, mais o azul da própria malha de
- * fundo (`rgba(180, 224, 255)` em `.malha-cortex`) para o terceiro passo — sem
+ * fundo (`--ds-sky` em `.malha-cortex`) para o terceiro passo — sem
  * o azul, o passo 3 repetia o roxo do passo 1 e as duas pílulas ficavam iguais.
  */
-const TINTAS = ["#E0AFFF", "#A5FFDD", "#B4E0FF"]
+const TINTAS = ["var(--ds-lavender)", "var(--ds-mint)", "var(--ds-sky)"]
 
 export function ComoFunciona() {
   const { comoFunciona } = landing

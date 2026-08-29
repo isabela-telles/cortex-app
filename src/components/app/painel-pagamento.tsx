@@ -61,7 +61,7 @@ export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: P
         <div className="flex flex-col items-center gap-3 py-2 text-center">
           <span
             className="flex size-[84px] items-center justify-center rounded-full shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD" }}
+            style={{ background: "var(--ds-mint)" }}
           >
             <Icone nome="check-circulo" className="size-10" style={{ color: "#0F5C43" }} />
           </span>

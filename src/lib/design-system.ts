@@ -13,6 +13,7 @@ export type DesignTokens = {
   surfaceElevated: string
   ink: string
   inkMuted: string
+  inkSubtle: string
   primary: string
   primaryInk: string
   primaryHover: string
@@ -20,6 +21,13 @@ export type DesignTokens = {
   success: string
   danger: string
   warning: string
+  focusRing: string
+  lavender: string
+  sky: string
+  mint: string
+  lavenderSoft: string
+  skySoft: string
+  mintSoft: string
 }
 
 export type DesignSystem = {
@@ -48,6 +56,7 @@ export function toCssVars(ds: DesignSystem): Record<string, string> {
     "--ds-surface-elevated": ds.tokens.surfaceElevated,
     "--ds-ink": ds.tokens.ink,
     "--ds-ink-muted": ds.tokens.inkMuted,
+    "--ds-ink-subtle": ds.tokens.inkSubtle,
     "--ds-primary": ds.tokens.primary,
     "--ds-primary-ink": ds.tokens.primaryInk,
     "--ds-primary-hover": ds.tokens.primaryHover,
@@ -55,6 +64,13 @@ export function toCssVars(ds: DesignSystem): Record<string, string> {
     "--ds-success": ds.tokens.success,
     "--ds-danger": ds.tokens.danger,
     "--ds-warning": ds.tokens.warning,
+    "--ds-focus-ring": ds.tokens.focusRing,
+    "--ds-lavender": ds.tokens.lavender,
+    "--ds-sky": ds.tokens.sky,
+    "--ds-mint": ds.tokens.mint,
+    "--ds-lavender-soft": ds.tokens.lavenderSoft,
+    "--ds-sky-soft": ds.tokens.skySoft,
+    "--ds-mint-soft": ds.tokens.mintSoft,
     "--ds-font-display": ds.type.display,
     "--ds-font-body": ds.type.body,
     "--ds-display-weight": String(ds.type.displayWeight),

@@ -137,21 +137,21 @@ export default function PaginaInicial() {
     ? [
         {
           icone: "brain",
-          tint: "#E0AFFF",
+          tint: "var(--ds-lavender)",
           titulo: "Learning topics",
           meta: `${aprendidos.size} of ${totalTopicos} done`,
           href: "/app/learn",
         },
         {
           icone: "quebra-cabeca",
-          tint: "#B4E0FF",
+          tint: "var(--ds-sky)",
           titulo: "Quizzes",
           meta: quizDaSemanaFeito ? "Done this week" : "Earn credits",
           href: "/app/quizzes",
         },
         {
           icone: "users",
-          tint: "#A5FFDD",
+          tint: "var(--ds-mint)",
           titulo: "Mentoring",
           meta: "Book a session",
           href: "/app/mentoring",
@@ -167,7 +167,7 @@ export default function PaginaInicial() {
     : [
         {
           icone: "compass",
-          tint: "#E0AFFF",
+          tint: "var(--ds-lavender)",
           titulo: "Career path quiz",
           meta: "5 minutes · start here",
           href: "/app/career-quiz",
@@ -212,7 +212,7 @@ export default function PaginaInicial() {
               <Link href={bannerAtivo.href} className="flex flex-col gap-2.5">
                 <span
                   className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
-                  style={{ background: "#A5FFDD", color: "#0F5C43" }}
+                  style={{ background: "var(--ds-mint)", color: "#0F5C43" }}
                 >
                   {bannerAtivo.tag}
                 </span>
@@ -312,7 +312,7 @@ export default function PaginaInicial() {
               <div className="flex max-w-[520px] flex-col gap-2.5">
                 <span
                   className="w-fit rounded-lg px-2.5 py-1 text-[13px] font-semibold"
-                  style={{ background: "#A5FFDD", color: "#0F5C43" }}
+                  style={{ background: "var(--ds-mint)", color: "#0F5C43" }}
                 >
                   {bannerAtivo.tag}
                 </span>

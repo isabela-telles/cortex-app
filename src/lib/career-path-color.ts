@@ -3,7 +3,7 @@ import type { CareerPath } from "./types"
 /**
  * Uma tinta por trilha de carreira, nas MESMAS quatro cores que já pintam os
  * quatro atalhos de Home (Learning topics, Quizzes, Mentoring, Credits) e o
- * cartão de destaque do Wallet: `#E0AFFF`, `#B4E0FF`, `#A5FFDD`, `#EDE3FF`.
+ * cartão de destaque do Wallet: `lavender`, `sky`, `mint`, `#EDE3FF`.
  * Aplicado aqui ao ícone de cada tópico em Learn e aos filtros por trilha, pra
  * usar o mesmo sistema de cor em vez de inventar uma paleta nova.
  *
@@ -11,7 +11,7 @@ import type { CareerPath } from "./types"
  * `cp-instructional`, `cp-swe`); uma trilha nova cai na quinta cor por `%`,
  * então nunca fica sem tinta.
  */
-const TINTAS = ["#E0AFFF", "#B4E0FF", "#A5FFDD", "#EDE3FF"]
+const TINTAS = ["var(--ds-lavender)", "var(--ds-sky)", "var(--ds-mint)", "#EDE3FF"]
 
 export function tintaDaTrilha(caminhos: CareerPath[], caminhoId: string) {
   const indice = caminhos.findIndex((c) => c.id === caminhoId)
@@ -22,7 +22,7 @@ export function tintaDaTrilha(caminhos: CareerPath[], caminhoId: string) {
  * Cartão cheio (não um ícone, não um badge) em vidro fosco: mesma receita da
  * `header` de `barra-superior.tsx` — `bg-canvas/55` (branco translúcido, já
  * que `--ds-canvas` é `#FFFFFF` no tema claro) + `backdrop-blur-md` — em vez
- * do lilás sólido `#E0AFFF` que essas telas usavam antes. Usado no Balance do
+ * do lilás sólido `--ds-lavender` que essas telas usavam antes. Usado no Balance do
  * Wallet, no banner de Home e no resultado de quiz.
  */
 export const CARTAO_DESTAQUE_BG = "bg-canvas/55 backdrop-blur-md"

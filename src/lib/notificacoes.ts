@@ -41,7 +41,7 @@ export function notificacoesDe(dados: Data): Notificacao[] {
       href: "/app/quizzes",
       quando: "This week",
       icone: "quebra-cabeca",
-      tint: "#B4E0FF",
+      tint: "var(--ds-sky)",
     })
   }
 
@@ -55,7 +55,7 @@ export function notificacoesDe(dados: Data): Notificacao[] {
         href: "/app/mentoring",
         quando: formatarQuando(reserva.bookedAt),
         icone: "calendar",
-        tint: "#A5FFDD",
+        tint: "var(--ds-mint)",
       })
     }
   }
@@ -68,7 +68,7 @@ export function notificacoesDe(dados: Data): Notificacao[] {
       href: `/app/learn/${revisar.topic.id}`,
       quando: formatarQuando(revisar.attempt.completedAt),
       icone: "brain",
-      tint: "#E0AFFF",
+      tint: "var(--ds-lavender)",
     })
   }
 
@@ -84,7 +84,7 @@ export function notificacoesDe(dados: Data): Notificacao[] {
         href: `/app/learn/${topico.id}`,
         quando: formatarQuando(p.completedAt),
         icone: "check",
-        tint: "#A5FFDD",
+        tint: "var(--ds-mint)",
       })
     }
   }

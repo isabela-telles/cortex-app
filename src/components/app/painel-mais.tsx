@@ -19,13 +19,13 @@ type ItemMais = { rotulo: string; href: string; icone: NomeIcone; tint: string }
  * couberam na barra, nas mesmas tintas de Home.
  */
 const ITENS: ItemMais[] = [
-  { rotulo: "Blog", href: "/app/blog", icone: "newspaper", tint: "#E0AFFF" },
-  { rotulo: "Events", href: "/app/events", icone: "calendar", tint: "#B4E0FF" },
-  { rotulo: "Progress", href: "/app/progress", icone: "trending-up", tint: "#A5FFDD" },
+  { rotulo: "Blog", href: "/app/blog", icone: "newspaper", tint: "var(--ds-lavender)" },
+  { rotulo: "Events", href: "/app/events", icone: "calendar", tint: "var(--ds-sky)" },
+  { rotulo: "Progress", href: "/app/progress", icone: "trending-up", tint: "var(--ds-mint)" },
   { rotulo: "Career Quiz", href: "/app/career-quiz", icone: "compass", tint: "#EDE3FF" },
-  { rotulo: "Game", href: "/app/game", icone: "trophy", tint: "#E0AFFF" },
-  { rotulo: "Credits", href: "/app/wallet", icone: "dinheiro", tint: "#A5FFDD" },
-  { rotulo: "UX Challenge", href: "/app/challenge", icone: "sparkles", tint: "#B4E0FF" },
+  { rotulo: "Game", href: "/app/game", icone: "trophy", tint: "var(--ds-lavender)" },
+  { rotulo: "Credits", href: "/app/wallet", icone: "dinheiro", tint: "var(--ds-mint)" },
+  { rotulo: "UX Challenge", href: "/app/challenge", icone: "sparkles", tint: "var(--ds-sky)" },
 ]
 
 export function PainelMais({ aberto, aoFechar }: Props) {

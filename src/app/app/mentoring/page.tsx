@@ -22,7 +22,7 @@ export default function PaginaMentoring() {
         acoes={
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD", color: "#0F5C43" }}
+            style={{ background: "var(--ds-mint)", color: "#0F5C43" }}
           >
             <Icone nome="dinheiro" className="size-3.5" />
             {copy.creditos.replace("{n}", String(creditos))}

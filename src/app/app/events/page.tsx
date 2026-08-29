@@ -47,7 +47,7 @@ export default function PaginaEventos() {
                   <span className="text-[13px] font-semibold text-muted">{formatarData(evento.startsAt)}</span>
                   <span
                     className="rounded-lg px-2 py-0.5 text-[13px] font-semibold"
-                    style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "#A5FFDD", color: "#0F5C43" }}
+                    style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "var(--ds-mint)", color: "#0F5C43" }}
                   >
                     {vagas <= 0 ? "Full" : `${vagas} seats left`}
                   </span>
