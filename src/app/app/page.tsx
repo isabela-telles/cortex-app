@@ -5,10 +5,10 @@ import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Icone } from "@/components/app/icone"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
 import { CARTAO_DESTAQUE_BG, CARTAO_DESTAQUE_BORDA } from "@/lib/career-path-color"
-import { careerQuizFoiAdiado } from "@/lib/career-quiz-gate"
+import { careerQuizFoiConcluidoNestaSessao } from "@/lib/career-quiz-gate"
 import { contar, paraISO, somarDias } from "@/lib/formato"
 import { proximaSessao, resumoPorExtenso, SESSION_LENGTH } from "@/lib/mentoring"
 import { marcarNotificacaoLida, useNotificacoes } from "@/lib/notificacoes"
@@ -16,13 +16,14 @@ import { dayStreak, latestCareerResult, learnedTopicIds, totalCredits, weeklyQui
 import { useDados, useSessao } from "@/lib/store"
 import type { EventItem } from "@/lib/types"
 
-const copy = sistema.home
-
 export default function PaginaInicial() {
   const router = useRouter()
+  const { sistema } = useSite()
+  const copy = sistema.home
+  const painel = copy.painel
   const { dados } = useDados()
   const sessao = useSessao()
-  const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
+  const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados, sistema.notificacoes)
   // Lida = some da lista, não só perde o negrito (ver PainelNotificacoes,
   // que faz o mesmo pro painel mobile).
   const notificacoesVisiveis = notificacoes.filter((n) => !n.lida)
@@ -33,17 +34,18 @@ export default function PaginaInicial() {
   const resultado = latestCareerResult(dados)
   const caminho = resultado ? dados.careerPaths.find((c) => c.id === resultado.chosenPathId) : null
 
-  // Login > Career quiz > perguntas > opções de carreira > dashboard: quem
-  // ainda não tem resultado e não disse "Maybe later" nesta sessão é mandado
-  // pro quiz assim que a Home tenta montar, exatamente como no protótipo.
+  // Login > Career quiz > perguntas > opções de carreira > dashboard: o quiz
+  // é obrigatório a cada entrada, então quem ainda não concluiu ele nesta
+  // sessão é mandado pra lá assim que a Home tenta montar, independente de
+  // qualquer resultado antigo que já esteja guardado.
   useEffect(() => {
-    if (!resultado && !careerQuizFoiAdiado()) {
+    if (!careerQuizFoiConcluidoNestaSessao()) {
       router.replace("/app/career-quiz")
     }
-  }, [resultado, router])
+  }, [router])
 
   const primeiroNome = sessao?.nome.trim().split(/\s+/)[0] ?? ""
-  const saudacao = saudacaoPara(agora.getHours())
+  const saudacao = saudacaoPara(agora.getHours(), copy.saudacao)
   const streak = dayStreak(dados)
   const creditos = totalCredits(dados)
   const proxima = proximaSessao(dados)
@@ -80,13 +82,13 @@ export default function PaginaInicial() {
 
   if (proximoEventoRegistrado) {
     banners.push({
-      tag: "You're registered",
+      tag: painel.banners.registrado,
       titulo: proximoEventoRegistrado.title,
       sub: new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(
         new Date(proximoEventoRegistrado.startsAt)
       ),
       href: `/app/events/${proximoEventoRegistrado.id}`,
-      cta: "View event",
+      cta: painel.banners.verEvento,
     })
   }
 
@@ -94,20 +96,20 @@ export default function PaginaInicial() {
     const publicadoRecentemente = paraISO(new Date(artigoRecente.publishedAt)) >= seteDiasAtras
     const minutosLeitura = Math.max(1, Math.round(artigoRecente.body.split(/\s+/).length / 200))
     banners.push({
-      tag: publicadoRecentemente ? "New this week" : "From the blog",
+      tag: publicadoRecentemente ? painel.banners.novoEstaSemana : painel.banners.doBlog,
       titulo: artigoRecente.title,
-      sub: `${minutosLeitura} min read`,
+      sub: painel.banners.minLeitura.replace("{n}", String(minutosLeitura)),
       href: `/app/blog/${artigoRecente.id}`,
-      cta: "Read article",
+      cta: painel.banners.lerArtigo,
     })
   }
 
   banners.push({
-    tag: quizDaSemanaFeito ? "Nice work" : "This week",
-    titulo: quizDaSemanaFeito ? "Quiz done for this week" : "Your weekly quiz is ready",
-    sub: quizDaSemanaFeito ? "Come back Monday for a fresh one." : "A few minutes, and it counts toward your credits.",
+    tag: quizDaSemanaFeito ? painel.banners.quizFeitoTag : painel.banners.quizPendenteTag,
+    titulo: quizDaSemanaFeito ? painel.banners.quizFeitoTitulo : painel.banners.quizPendenteTitulo,
+    sub: quizDaSemanaFeito ? painel.banners.quizFeitoSub : painel.banners.quizPendenteSub,
     href: quizDaSemanaFeito ? "/app/progress" : "/app/quizzes",
-    cta: quizDaSemanaFeito ? "See results" : "Start quiz",
+    cta: quizDaSemanaFeito ? painel.banners.verResultados : painel.banners.comecarQuiz,
   })
 
   const bannerAtivo = banners[Math.min(bannerIndex, banners.length - 1)]
@@ -127,40 +129,44 @@ export default function PaginaInicial() {
   const titulo = primeiroNome
     ? copy.saudacao.comNome.replace("{saudacao}", saudacao).replace("{nome}", primeiroNome)
     : saudacao
-  const pathLine = caminho ? caminho.name : "One quiz and your plan is ready."
+  const pathLine = caminho ? caminho.name : painel.semTrilhaLinha
   const progressLine =
     licoesEstaSemana > 0
-      ? `Nice work — you finished ${licoesEstaSemana} lesson${licoesEstaSemana === 1 ? "" : "s"} this week.`
-      : "Let's finish a lesson this week."
+      ? painel.progressoSemana.comLicoes
+          .replace("{n}", String(licoesEstaSemana))
+          .replace("{licoes}", licoesEstaSemana === 1 ? painel.progressoSemana.licaoSingular : painel.progressoSemana.licaoPlural)
+      : painel.progressoSemana.semLicoes
 
   const tiles = caminho
     ? [
         {
           icone: "brain",
           tint: "var(--ds-lavender)",
-          titulo: "Learning topics",
-          meta: `${aprendidos.size} of ${totalTopicos} done`,
+          titulo: painel.ladrilhos.aprendizado,
+          meta: painel.ladrilhos.aprendizadoMeta
+            .replace("{aprendidos}", String(aprendidos.size))
+            .replace("{total}", String(totalTopicos)),
           href: "/app/learn",
         },
         {
           icone: "quebra-cabeca",
           tint: "var(--ds-sky)",
-          titulo: "Quizzes",
-          meta: quizDaSemanaFeito ? "Done this week" : "Earn credits",
+          titulo: painel.ladrilhos.quizzes,
+          meta: quizDaSemanaFeito ? painel.ladrilhos.quizzesMetaFeito : painel.ladrilhos.quizzesMetaPendente,
           href: "/app/quizzes",
         },
         {
           icone: "users",
           tint: "var(--ds-mint)",
-          titulo: "Mentoring",
-          meta: "Book a session",
+          titulo: painel.ladrilhos.mentoria,
+          meta: painel.ladrilhos.mentoriaMeta,
           href: "/app/mentoring",
         },
         {
           icone: "dinheiro",
           tint: "#EDE3FF",
-          titulo: "Credits",
-          meta: `${creditos} available`,
+          titulo: painel.ladrilhos.creditos,
+          meta: painel.ladrilhos.creditosMeta.replace("{n}", String(creditos)),
           href: "/app/wallet",
         },
       ]
@@ -168,13 +174,13 @@ export default function PaginaInicial() {
         {
           icone: "compass",
           tint: "var(--ds-lavender)",
-          titulo: "Career path quiz",
-          meta: "5 minutes · start here",
+          titulo: painel.ladrilhos.quizDeCarreira,
+          meta: painel.ladrilhos.quizDeCarreiraMeta,
           href: "/app/career-quiz",
         },
-        { icone: "brain", titulo: "Learning topics", meta: "Unlocks after your quiz", bloqueado: true },
-        { icone: "quebra-cabeca", titulo: "Quizzes", meta: "Unlocks after your quiz", bloqueado: true },
-        { icone: "users", titulo: "Mentoring", meta: "Unlocks after your quiz", bloqueado: true },
+        { icone: "brain", titulo: painel.ladrilhos.aprendizado, meta: painel.ladrilhos.bloqueadoMeta, bloqueado: true },
+        { icone: "quebra-cabeca", titulo: painel.ladrilhos.quizzes, meta: painel.ladrilhos.bloqueadoMeta, bloqueado: true },
+        { icone: "users", titulo: painel.ladrilhos.mentoria, meta: painel.ladrilhos.bloqueadoMeta, bloqueado: true },
       ]
 
   return (
@@ -234,20 +240,22 @@ export default function PaginaInicial() {
               <AnelProgresso pct={donePct} tamanho={84} tamanhoInterno={64} />
               <div className="flex flex-1 flex-col gap-2">
                 <span className="text-base text-ink">
-                  You&apos;ve learned {aprendidos.size} of {totalTopicos} topics.
+                  {painel.progressoLinha
+                    .replace("{aprendidos}", String(aprendidos.size))
+                    .replace("{total}", String(totalTopicos))}
                 </span>
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   <span className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
                     <Icone nome="brain" className="size-4" />
-                    {aprendidos.size} of {totalTopicos}
+                    {painel.contagemDe.replace("{n}", String(aprendidos.size)).replace("{total}", String(totalTopicos))}
                   </span>
                   <span className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
                     <Icone nome="flame" className="size-4" />
-                    {contar(streak, "day", "days")}
+                    {contar(streak, copy.streak.diaSingular, copy.streak.diaPlural)}
                   </span>
                   <span className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
                     <Icone nome="dinheiro" className="size-4" />
-                    {creditos} credits
+                    {sistema.casca.creditosLinha.replace("{n}", String(creditos))}
                   </span>
                 </div>
               </div>
@@ -260,7 +268,7 @@ export default function PaginaInicial() {
                 style={{ background: "#FDFDFF" }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[15px] font-semibold text-ink">Continue where you left off</span>
+                  <span className="text-[15px] font-semibold text-ink">{painel.continuarOnde}</span>
                   <Icone nome="seta-direita" className="size-5 text-ink" />
                 </div>
                 <span className="text-base text-muted">{proximoTopico.title}</span>
@@ -343,16 +351,18 @@ export default function PaginaInicial() {
               <AnelProgresso pct={donePct} tamanho={92} tamanhoInterno={70} />
               <div className="flex flex-1 flex-col gap-2.5">
                 <span className="text-lg leading-snug font-semibold whitespace-nowrap text-ink">
-                  {aprendidos.size} of {totalTopicos} topics finished
+                  {painel.progressoLinhaLonga
+                    .replace("{aprendidos}", String(aprendidos.size))
+                    .replace("{total}", String(totalTopicos))}
                 </span>
                 <div className="flex gap-[18px]">
                   <span className="flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-muted">
                     <Icone nome="flame" className="size-5" />
-                    {streak}-day streak
+                    {painel.diaStreak.replace("{n}", String(streak))}
                   </span>
                   <span className="flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap text-muted">
                     <Icone nome="dinheiro" className="size-5" />
-                    {creditos} credits
+                    {sistema.casca.creditosLinha.replace("{n}", String(creditos))}
                   </span>
                 </div>
               </div>
@@ -375,14 +385,14 @@ export default function PaginaInicial() {
                 className="flex w-80 shrink-0 flex-col justify-center gap-1.5 rounded-3xl p-5"
                 style={{ background: "#FDFDFF" }}
               >
-                <span className="text-[15px] font-semibold text-ink">All caught up</span>
-                <span className="text-base text-muted">Nothing left to resume right now.</span>
+                <span className="text-[15px] font-semibold text-ink">{painel.tudoEmDia.titulo}</span>
+                <span className="text-base text-muted">{painel.tudoEmDia.texto}</span>
               </div>
             )}
           </div>
 
           <div className="flex flex-col gap-3">
-            <span className="text-[22px] leading-snug font-semibold text-ink">Recommended for you</span>
+            <span className="text-[22px] leading-snug font-semibold text-ink">{painel.recomendado}</span>
             <div className="flex gap-5">
               {tiles.map((t) => (
                 <LadrilhoDesktop key={t.titulo} {...t} />
@@ -393,7 +403,7 @@ export default function PaginaInicial() {
 
         <div className="flex w-80 shrink-0 flex-col gap-5">
           <div className="flex flex-col gap-3.5 rounded-3xl bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
-            <span className="text-lg leading-snug font-semibold text-ink">Next session</span>
+            <span className="text-lg leading-snug font-semibold text-ink">{painel.proximaSessao.titulo}</span>
             {proxima ? (
               <>
                 <div className="flex items-center gap-3">
@@ -415,26 +425,26 @@ export default function PaginaInicial() {
                   href={`/app/mentoring/${proxima.mentor.id}`}
                   className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
                 >
-                  Join call
+                  {painel.proximaSessao.entrar}
                 </Link>
               </>
             ) : (
               <>
-                <p className="text-base text-muted">No sessions booked yet.</p>
+                <p className="text-base text-muted">{painel.proximaSessao.semSessoes}</p>
                 <Link
                   href="/app/mentoring"
                   className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
                 >
-                  Browse mentors
+                  {painel.proximaSessao.verMentores}
                 </Link>
               </>
             )}
           </div>
 
           <div className="flex flex-col gap-3 rounded-3xl bg-elevated p-5">
-            <span className="text-lg leading-snug font-semibold text-ink">Notifications</span>
+            <span className="text-lg leading-snug font-semibold text-ink">{painel.notificacoes.titulo}</span>
             {notificacoesVisiveis.length === 0 ? (
-              <p className="text-base text-muted">You&apos;re all caught up.</p>
+              <p className="text-base text-muted">{painel.notificacoes.semNotificacoes}</p>
             ) : (
               <>
                 {notificacoesVisiveis.slice(0, 3).map((n) => (
@@ -453,7 +463,7 @@ export default function PaginaInicial() {
                   onClick={marcarTodasComoLidas}
                   className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink"
                 >
-                  Mark all as read
+                  {painel.notificacoes.marcarTodasLidas}
                 </button>
               </>
             )}
@@ -464,10 +474,10 @@ export default function PaginaInicial() {
   )
 }
 
-function saudacaoPara(hora: number) {
-  if (hora < 12) return copy.saudacao.manha
-  if (hora < 18) return copy.saudacao.tarde
-  return copy.saudacao.noite
+function saudacaoPara(hora: number, saudacao: { manha: string; tarde: string; noite: string }) {
+  if (hora < 12) return saudacao.manha
+  if (hora < 18) return saudacao.tarde
+  return saudacao.noite
 }
 
 type PropsControlesBanner = {
@@ -484,6 +494,9 @@ type PropsControlesBanner = {
  * reparou que dava pra arrastar o dedo pelos pontos.
  */
 function ControlesBanner({ banners, bannerIndex, aoEscolher }: PropsControlesBanner) {
+  const { sistema } = useSite()
+  const { banners: rotulos } = sistema.home.painel
+
   if (banners.length <= 1) return null
   const total = banners.length
 
@@ -492,7 +505,7 @@ function ControlesBanner({ banners, bannerIndex, aoEscolher }: PropsControlesBan
       <button
         type="button"
         onClick={() => aoEscolher((bannerIndex - 1 + total) % total)}
-        aria-label="Show previous highlight"
+        aria-label={rotulos.anterior}
         className="flex size-7 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
       >
         <Icone nome="seta-esquerda" className="size-4 text-ink" />
@@ -503,7 +516,7 @@ function ControlesBanner({ banners, bannerIndex, aoEscolher }: PropsControlesBan
             key={i}
             type="button"
             onClick={() => aoEscolher(i)}
-            aria-label={`Show highlight ${i + 1}`}
+            aria-label={rotulos.mostrar.replace("{n}", String(i + 1))}
             aria-current={i === bannerIndex}
             className="flex h-6 w-6 shrink-0 items-center justify-center"
           >
@@ -520,7 +533,7 @@ function ControlesBanner({ banners, bannerIndex, aoEscolher }: PropsControlesBan
       <button
         type="button"
         onClick={() => aoEscolher((bannerIndex + 1) % total)}
-        aria-label="Show next highlight"
+        aria-label={rotulos.proximo}
         className="flex size-7 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
       >
         <Icone nome="seta-direita" className="size-4 text-ink" />

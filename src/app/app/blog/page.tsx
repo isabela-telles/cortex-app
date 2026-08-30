@@ -6,18 +6,19 @@ import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Card, CardConteudo, EstadoVazio } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { alternarArtigoSalvo, corCategoria, useArtigosSalvos } from "@/lib/blog"
 import { dataCurta } from "@/lib/formato"
 import { useDados } from "@/lib/store"
 import type { ArticleCategory } from "@/lib/types"
 
-const copy = sistema.blog
 const CATEGORIAS: ArticleCategory[] = ["path", "interview", "story"]
 
 export default function PaginaBlog() {
   const { dados } = useDados()
   const salvos = useArtigosSalvos()
+  const { sistema } = useSite()
+  const copy = sistema.blog
   const [filtro, setFiltro] = useState<ArticleCategory | "all">("all")
 
   const artigos = filtro === "all" ? dados.articles : dados.articles.filter((a) => a.category === filtro)
@@ -84,7 +85,7 @@ export default function PaginaBlog() {
                       <button
                         type="button"
                         onClick={() => alternarArtigoSalvo(artigo.id)}
-                        aria-label={salvo ? "Remove bookmark" : "Save article"}
+                        aria-label={salvo ? copy.removerSalvo : copy.salvarArtigo}
                         aria-pressed={salvo}
                         className="text-ink"
                       >

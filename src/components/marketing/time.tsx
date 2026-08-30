@@ -1,5 +1,7 @@
+"use client"
+
 import { Card, CardConteudo } from "@/components/ui"
-import { landing } from "@/content/site"
+import { useSite } from "@/content/site"
 
 /**
  * Dobra 5. Time sem foto: o projeto não hospeda imagem nenhuma, então as
@@ -8,6 +10,7 @@ import { landing } from "@/content/site"
  * escolheu para escrever sobre a cor de ação.
  */
 export function Time() {
+  const { landing } = useSite()
   const { time } = landing
 
   return (

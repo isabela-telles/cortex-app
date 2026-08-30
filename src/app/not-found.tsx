@@ -1,13 +1,16 @@
+"use client"
+
 import { Icone } from "@/components/app/icone"
 import { Logo } from "@/components/app/logo"
 import { BotaoLink } from "@/components/marketing/botao-link"
-import { naoEncontrada } from "@/content/site"
+import { useSite } from "@/content/site"
 
 /**
  * Qualquer endereço que não bate com nenhuma rota cai aqui, em vez da página
  * de erro padrão do Next (fundo preto, sem nada da marca).
  */
 export default function NaoEncontrada() {
+  const { naoEncontrada } = useSite()
   return (
     <div className="malha-cortex flex min-h-dvh flex-col items-center justify-center gap-10 px-6 py-14">
       <Logo className="[&_img]:size-8 [&_span]:text-xl" />

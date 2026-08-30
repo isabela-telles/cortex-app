@@ -1,6 +1,8 @@
+"use client"
+
 import { Icone } from "@/components/app/icone"
 import { Card, CardConteudo } from "@/components/ui"
-import { landing } from "@/content/site"
+import { useSite } from "@/content/site"
 
 /**
  * Dobra 2. Três benefícios, um por entidade do produto (clientes, pedidos,
@@ -15,6 +17,7 @@ import { landing } from "@/content/site"
 const TINTAS = ["var(--ds-lavender)", "var(--ds-mint)"]
 
 export function Beneficios() {
+  const { landing } = useSite()
   const { beneficios } = landing
 
   return (

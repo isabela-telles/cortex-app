@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useSite } from "@/content/site"
 import { PainelMais } from "./painel-mais"
 import { Icone, type NomeIcone } from "./icone"
 
@@ -13,23 +14,6 @@ type Aba = {
   /** Prefixos de rota que contam como "esta aba está ativa". */
   grupo: string[]
 }
-
-const ABAS: Aba[] = [
-  { rotulo: "Home", href: "/app", icone: "home", grupo: ["/app"] },
-  { rotulo: "Learn", href: "/app/learn", icone: "brain", grupo: ["/app/learn"] },
-  {
-    rotulo: "Quizzes",
-    href: "/app/quizzes",
-    icone: "quebra-cabeca",
-    grupo: ["/app/quizzes"],
-  },
-  {
-    rotulo: "Mentors",
-    href: "/app/mentoring",
-    icone: "users",
-    grupo: ["/app/mentoring"],
-  },
-]
 
 /** Rotas que a folha "More" cobre — usado só pra saber quando a aba acende. */
 const GRUPO_MAIS = [
@@ -55,6 +39,23 @@ const GRUPO_MAIS = [
 export function BarraInferior() {
   const pathname = usePathname()
   const [maisAberto, setMaisAberto] = useState(false)
+  const { sistema } = useSite()
+  const ABAS: Aba[] = [
+    { rotulo: sistema.casca.abas.home, href: "/app", icone: "home", grupo: ["/app"] },
+    { rotulo: sistema.casca.abas.learn, href: "/app/learn", icone: "brain", grupo: ["/app/learn"] },
+    {
+      rotulo: sistema.casca.abas.quizzes,
+      href: "/app/quizzes",
+      icone: "quebra-cabeca",
+      grupo: ["/app/quizzes"],
+    },
+    {
+      rotulo: sistema.casca.abas.mentors,
+      href: "/app/mentoring",
+      icone: "users",
+      grupo: ["/app/mentoring"],
+    },
+  ]
 
   // "/app" (Home) é prefixo de toda outra rota do app — sem a exceção abaixo,
   // `startsWith` acendia a aba Home junto com qualquer outra aba ativa.
@@ -65,7 +66,7 @@ export function BarraInferior() {
   return (
     <>
       <nav
-        aria-label="Main navigation"
+        aria-label={sistema.casca.navegacao}
         className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="flex justify-between px-2 pt-1">
@@ -116,7 +117,7 @@ export function BarraInferior() {
                 fontWeight: maisAtivo ? 600 : 500,
               }}
             >
-              More
+              {sistema.casca.abaMais}
             </span>
           </button>
         </div>

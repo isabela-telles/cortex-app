@@ -42,7 +42,7 @@ export async function GET(requisicao: Request) {
   const cookie = criarCookieDeSessao(sessao)
   if (!cookie) return recusar(requisicao, "indisponivel")
 
-  const resposta = NextResponse.redirect(new URL("/app", requisicao.url))
+  const resposta = NextResponse.redirect(new URL("/app/career-quiz", requisicao.url))
   resposta.cookies.set(COOKIE_SESSAO, cookie, opcoesDoCookie())
   resposta.cookies.delete(COOKIE_STATE)
   return resposta

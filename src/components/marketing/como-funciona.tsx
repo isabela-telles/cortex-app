@@ -1,4 +1,6 @@
-import { landing } from "@/content/site"
+"use client"
+
+import { useSite } from "@/content/site"
 
 /**
  * Dobra 3. Um `<ol>` de verdade, porque a ordem dos passos é conteúdo, não decoração,
@@ -20,6 +22,7 @@ import { landing } from "@/content/site"
 const TINTAS = ["var(--ds-lavender)", "var(--ds-mint)", "var(--ds-sky)"]
 
 export function ComoFunciona() {
+  const { landing } = useSite()
   const { comoFunciona } = landing
 
   return (

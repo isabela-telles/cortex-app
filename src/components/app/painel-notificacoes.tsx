@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
 import { EstadoVazio, FolhaInferior } from "@/components/ui"
+import { useSite } from "@/content/site"
 import { marcarNotificacaoLida, useNotificacoes } from "@/lib/notificacoes"
 import { useDados } from "@/lib/store"
 
@@ -10,25 +11,26 @@ type Props = { aberto: boolean; aoFechar: () => void }
 
 export function PainelNotificacoes({ aberto, aoFechar }: Props) {
   const { dados } = useDados()
-  const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados)
+  const { sistema } = useSite()
+  const { notificacoes, marcarTodasComoLidas } = useNotificacoes(dados, sistema.notificacoes)
+  const painel = sistema.home.painel.notificacoes
   // Lida = some da lista, não só perde o negrito. "Mark all as read" some
   // com tudo na hora; um item marcado ao abrir seu link só some quando a
   // pessoa voltar pra este painel, porque `lidas` é lido de novo então.
   const visiveis = notificacoes.filter((n) => !n.lida)
 
   return (
-    <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo="Notifications" alturaMaximaPct={78} espacoPx={14}>
+    <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo={painel.titulo} alturaMaximaPct={78} espacoPx={14}>
       {visiveis.length > 0 && (
         <button type="button" onClick={marcarTodasComoLidas} className="flex h-11 w-fit items-center text-[15px] font-semibold text-ink">
-          Mark all as read
+          {painel.marcarTodasLidas}
         </button>
       )}
 
       {visiveis.length === 0 ? (
         <EstadoVazio
           icone={<Icone nome="check" />}
-          titulo="You're all caught up"
-          texto="Nothing new since your last visit."
+          titulo={painel.semNotificacoes}
         />
       ) : (
         <ul className="flex flex-col gap-1">

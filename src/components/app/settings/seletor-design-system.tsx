@@ -13,7 +13,7 @@ import {
   CardTitulo,
   EstadoVazio,
 } from "@/components/ui"
-import { sistema as textos } from "@/content/site"
+import { useSite } from "@/content/site"
 import { cn } from "@/lib/cn"
 import {
   acharSistema,
@@ -27,8 +27,6 @@ import {
 } from "@/lib/tema"
 import { MiniaturaDesignSystem } from "./miniatura-design-system"
 
-const copy = textos.configuracoes.tema
-
 /**
  * Derivar os 71 sistemas custa uma volta de contraste por cor. É barato, mas não
  * de graça. Feito uma vez na carga do módulo, nunca a cada tecla digitada.
@@ -39,6 +37,8 @@ export function SeletorDesignSystem() {
   const [busca, setBusca] = useState("")
   const [idAtual, setIdAtual] = useState<string | null>(null)
   const [copia, setCopia] = useState<"ocioso" | "copiado" | "erro">("ocioso")
+  const { sistema: textos } = useSite()
+  const copy = textos.configuracoes.tema
 
   // A prévia salva só pode ser lida depois da hidratação. O servidor não tem
   // localStorage e decidir antes disso pintaria a tela duas vezes.

@@ -7,12 +7,13 @@ import { BarraLateral } from "@/components/app/barra-lateral"
 import { BarraSuperior } from "@/components/app/barra-superior"
 import { Logo } from "@/components/app/logo"
 import { Tour } from "@/components/onboarding/tour"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { sair, useDados, useSessao } from "@/lib/store"
 
 export default function LayoutSistema({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const sessao = useSessao()
+  const { sistema } = useSite()
   // O store ainda não sabe se os dados moram no navegador ou no banco. Enquanto
   // não souber, a casca segura o esqueleto: mostrar os dados de exemplo e
   // trocar depois pelos do banco seria piscar conteúdo falso na tela.
@@ -99,6 +100,7 @@ export default function LayoutSistema({ children }: { children: React.ReactNode 
  * salta de lugar. É a diferença entre "carregou" e "piscou".
  */
 function EsqueletoSistema() {
+  const { sistema } = useSite()
   return (
     <div className="min-h-dvh bg-canvas" role="status" aria-label={sistema.casca.carregando}>
       <div className="painel-lateral fixed inset-y-0 left-0 hidden w-[260px] flex-col border-r border-hairline lg:flex">

@@ -3,7 +3,7 @@
 import { ChevronDown } from "lucide-react"
 import { useId, type ComponentPropsWithRef } from "react"
 import { cn } from "@/lib/cn"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import {
   ALTURA_CONTROLE,
   classesControle,
@@ -40,7 +40,7 @@ export function Select({
   ocultarRotulo,
   classeCampo,
   opcoes,
-  placeholder = sistema.acoes.selecione,
+  placeholder,
   className,
   id,
   children,
@@ -48,6 +48,8 @@ export function Select({
 }: SelectProps) {
   const idGerado = useId()
   const idCampo = id ?? idGerado
+  const { sistema } = useSite()
+  const placeholderEfetivo = placeholder === undefined ? sistema.acoes.selecione : placeholder
 
   return (
     <EnvelopeCampo
@@ -75,9 +77,9 @@ export function Select({
           )}
           {...props}
         >
-          {placeholder !== null && (
+          {placeholderEfetivo !== null && (
             <option value="" disabled>
-              {placeholder}
+              {placeholderEfetivo}
             </option>
           )}
           {opcoes?.map((opcao) => (

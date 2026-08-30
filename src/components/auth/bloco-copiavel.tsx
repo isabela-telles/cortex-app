@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { Icone } from "@/components/app/icone"
 import { Button } from "@/components/ui"
-import { entrada } from "@/content/site"
+import { useSite } from "@/content/site"
 import { cn } from "@/lib/cn"
 
 type EstadoCopia = "parado" | "copiado" | "falhou"
@@ -25,6 +25,7 @@ export type BlocoCopiavelProps = {
  */
 export function BlocoCopiavel({ codigo, rotulo, className }: BlocoCopiavelProps) {
   const [estado, setEstado] = useState<EstadoCopia>("parado")
+  const { entrada } = useSite()
   const idRotulo = useId()
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
 

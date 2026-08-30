@@ -5,15 +5,15 @@ import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { QuizTaking } from "@/components/app/quizzes/quiz-taking"
 import { Button, Card, CardConteudo, Input } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { useDados } from "@/lib/store"
-
-const copy = sistema.game
 
 type Etapa = "modo" | "oponente" | "escolher" | "jogando"
 
 export default function PaginaGame() {
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.game
   const [etapa, setEtapa] = useState<Etapa>("modo")
   const [oponente, setOponente] = useState("")
   const [quizId, setQuizId] = useState<string | null>(null)

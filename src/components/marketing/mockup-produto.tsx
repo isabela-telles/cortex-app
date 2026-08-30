@@ -1,8 +1,10 @@
+"use client"
+
 import { Icone } from "@/components/app/icone"
 import { Logo } from "@/components/app/logo"
-import { landing } from "@/content/site"
+import { useSite } from "@/content/site"
 import { cn } from "@/lib/cn"
-import { NAV } from "@/lib/nav"
+import { useNav } from "@/lib/nav"
 
 /**
  * A imagem do herói, montada em HTML.
@@ -31,7 +33,9 @@ function iniciaisDe(nome: string) {
 }
 
 export function MockupProduto() {
+  const { landing } = useSite()
   const { mockup } = landing
+  const nav = useNav()
 
   return (
     /*
@@ -73,7 +77,7 @@ export function MockupProduto() {
             <Logo className="[&_img]:size-5 [&_span]:text-xs lg:[&_img]:size-6 lg:[&_span]:text-sm" />
 
             <ul className="flex flex-col gap-0.5">
-              {NAV.map((item, indice) => {
+              {nav.map((item, indice) => {
                 const ativo = indice === 0
 
                 return (

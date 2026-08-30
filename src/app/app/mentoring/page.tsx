@@ -4,14 +4,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 
-const copy = sistema.mentoring
-
 export default function PaginaMentoring() {
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.mentoring
   const creditos = totalCredits(dados)
 
   return (
@@ -54,7 +54,9 @@ export default function PaginaMentoring() {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-0.5">
               <span className="text-base font-bold text-ink">{mentor.price}</span>
-              <span className="text-[13px] font-medium text-muted">{mentor.credits} credits</span>
+              <span className="text-[13px] font-medium text-muted">
+                {sistema.casca.creditosLinha.replace("{n}", String(mentor.credits))}
+              </span>
             </div>
           </Link>
         ))}

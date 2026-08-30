@@ -5,17 +5,18 @@ import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { EstadoVazio } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { tintaDaTrilha } from "@/lib/career-path-color"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 import type { Level } from "@/lib/types"
 
-const copy = sistema.quizzes
 const NIVEIS: Level[] = ["easy", "medium", "advanced"]
 
 export default function PaginaQuizzes() {
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.quizzes
   const creditos = totalCredits(dados)
   const [nivel, setNivel] = useState<Level>("easy")
 

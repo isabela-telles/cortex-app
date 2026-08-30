@@ -4,9 +4,9 @@ import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { cn } from "@/lib/cn"
-import { NAV } from "@/lib/nav"
+import { useNav } from "@/lib/nav"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 import { Icone } from "./icone"
@@ -30,6 +30,8 @@ export function BarraLateral({ aberta, aoFechar, aoSair }: PropsBarraLateral) {
   const refFechar = useRef<HTMLButtonElement>(null)
   const { dados } = useDados()
   const creditos = totalCredits(dados)
+  const { sistema } = useSite()
+  const nav = useNav()
 
   // No celular, chegar na rota é o fim da tarefa: o menu sai da frente sozinho.
   useEffect(() => {
@@ -117,7 +119,7 @@ export function BarraLateral({ aberta, aoFechar, aoSair }: PropsBarraLateral) {
           aria-label={sistema.casca.navegacao}
           className="flex flex-1 flex-col gap-0.5 overflow-y-auto"
         >
-          {NAV.map((item) => {
+          {nav.map((item) => {
             const ativo = ehAtivo(atual, item.grupo)
 
             return (
@@ -149,14 +151,16 @@ export function BarraLateral({ aberta, aoFechar, aoSair }: PropsBarraLateral) {
         <div className="mt-auto flex flex-col gap-3 rounded-3xl p-4" style={{ background: "#FDFDFF" }}>
           <div className="flex items-center gap-2">
             <Icone nome="dinheiro" className="size-[22px] text-ink" />
-            <span className="text-lg font-semibold text-ink">{creditos} credits</span>
+            <span className="text-lg font-semibold text-ink">
+              {sistema.casca.creditosLinha.replace("{n}", String(creditos))}
+            </span>
           </div>
-          <span className="text-base text-muted">Credits go toward mentoring sessions and quiz retries.</span>
+          <span className="text-base text-muted">{sistema.casca.creditosTexto}</span>
           <Link
             href="/app/wallet"
             className="flex h-11 items-center justify-center rounded-xl bg-ink text-[15px] font-semibold text-canvas"
           >
-            Add credits
+            {sistema.casca.adicionarCreditos}
           </Link>
         </div>
 
@@ -166,7 +170,7 @@ export function BarraLateral({ aberta, aoFechar, aoSair }: PropsBarraLateral) {
           className="flex h-11 items-center gap-2.5 rounded-xl px-3.5 text-[15px] font-semibold text-danger transition-colors hover:bg-elevated"
         >
           <Icone nome="sair" className="size-5" />
-          Log out
+          {sistema.casca.sair}
         </button>
       </aside>
     </>

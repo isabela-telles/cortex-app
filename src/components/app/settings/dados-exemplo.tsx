@@ -11,23 +11,23 @@ import {
   CardTitulo,
   Confirmar,
 } from "@/components/ui"
-import { sistema as textos } from "@/content/site"
+import { useSite } from "@/content/site"
 import { useDados } from "@/lib/store"
-
-const copy = textos.configuracoes.dados
 
 type Pendente = "restaurar" | "limpar" | null
 
 export function DadosExemplo() {
   const { dados, restaurarExemplos, limparTudo } = useDados()
   const [pendente, setPendente] = useState<Pendente>(null)
+  const { sistema: textos } = useSite()
+  const copy = textos.configuracoes.dados
 
   const contagens = [
-    { rotulo: "topics", valor: dados.topics.length },
-    { rotulo: "quizzes", valor: dados.quizzes.length },
-    { rotulo: "quiz attempts", valor: dados.quizAttempts.length },
-    { rotulo: "articles", valor: dados.articles.length },
-    { rotulo: "mentors", valor: dados.mentors.length },
+    { rotulo: copy.contagens.topics, valor: dados.topics.length },
+    { rotulo: copy.contagens.quizzes, valor: dados.quizzes.length },
+    { rotulo: copy.contagens.quizAttempts, valor: dados.quizAttempts.length },
+    { rotulo: copy.contagens.articles, valor: dados.articles.length },
+    { rotulo: copy.contagens.mentors, valor: dados.mentors.length },
   ]
 
   function confirmar() {

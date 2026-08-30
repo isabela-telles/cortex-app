@@ -1,6 +1,8 @@
+"use client"
+
 import Link from "next/link"
 import { Logo } from "@/components/app/logo"
-import { landing, sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { BotaoLink } from "./botao-link"
 
 /**
@@ -17,6 +19,7 @@ import { BotaoLink } from "./botao-link"
  * uma linha de JavaScript.
  */
 export function CabecalhoMarketing() {
+  const { landing, sistema } = useSite()
   return (
     <header className="cabecalho-condensa sticky top-0 z-50">
       {/* Primeiro foco da página: pula o cabeçalho inteiro e cai no conteúdo. */}
@@ -55,7 +58,7 @@ export function CabecalhoMarketing() {
           href="/how-to-use"
           className="ml-auto hidden items-center rounded-ds px-3 py-2 text-sm text-muted transition-colors hover:bg-elevated hover:text-ink pointer-coarse:min-h-11 sm:flex"
         >
-          How to use
+          {landing.cabecalho.comoUsar}
         </Link>
 
         {/* O tour de boas-vindas começa aqui. Ver src/content/tour.ts. */}

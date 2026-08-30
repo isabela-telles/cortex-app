@@ -8,7 +8,7 @@ import { Logo } from "@/components/app/logo"
 import { IconeGoogle } from "@/components/auth/icone-google"
 import { ModalGoogle } from "@/components/auth/modal-google"
 import { Button, Input } from "@/components/ui"
-import { entrada } from "@/content/site"
+import { useSite } from "@/content/site"
 import { entrar } from "@/lib/store"
 
 /**
@@ -31,12 +31,17 @@ export type FormularioDeEntradaProps = {
    * `page.tsx`, porque as chaves não podem ser lidas daqui.
    */
   googleLigado: boolean
-  /** Motivo de um login que não deu certo, vindo de `?google=` no endereço. */
-  aviso?: string
+  /** Motivo (código bruto) de um login que não deu certo, vindo de `?google=` no endereço. */
+  avisoCodigo?: string
 }
 
-export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntradaProps) {
+export function FormularioDeEntrada({ googleLigado, avisoCodigo }: FormularioDeEntradaProps) {
   const router = useRouter()
+  const { entrada } = useSite()
+  // Motivo desconhecido no endereço não vira mensagem: o parâmetro vem da
+  // barra do navegador, e qualquer pessoa pode escrever o que quiser nele.
+  const avisos = entrada.google.avisos as Record<string, string | undefined>
+  const aviso = avisoCodigo ? avisos[avisoCodigo] : undefined
   const [email, setEmail] = useState("")
   // A senha só existe pra completar a anatomia da tela: nunca é lida em
   // `seguirParaOApp` e não é guardada em lugar nenhum. O comprimento mínimo
@@ -55,7 +60,7 @@ export function FormularioDeEntrada({ googleLigado, aviso }: FormularioDeEntrada
     const valor = email.trim()
     entrar(nomeAPartirDoEmail(valor), valor || undefined)
     // `replace` porque voltar depois de entrar cairia de novo nesta tela.
-    router.replace("/app")
+    router.replace("/app/career-quiz")
   }, [email, router])
 
   function aoEnviar(evento: FormEvent<HTMLFormElement>) {

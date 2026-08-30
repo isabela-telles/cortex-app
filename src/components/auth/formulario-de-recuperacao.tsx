@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Icone } from "@/components/app/icone"
 import { Logo } from "@/components/app/logo"
 import { Button, Input } from "@/components/ui"
-import { entrada } from "@/content/site"
+import { useSite } from "@/content/site"
 
 const PARECE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DURACAO_CONTAGEM = 30
@@ -15,6 +15,7 @@ const DURACAO_CONTAGEM = 30
  * verdade. O ponto é mostrar o fluxo (campo → envio → contagem → reenviar).
  */
 export function FormularioDeRecuperacao() {
+  const { entrada } = useSite()
   const [email, setEmail] = useState("")
   const [erro, setErro] = useState("")
   const [enviando, setEnviando] = useState(false)

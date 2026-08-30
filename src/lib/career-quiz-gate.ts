@@ -1,30 +1,36 @@
 "use client"
 
 /**
- * Login > Career quiz (Begin / Maybe later) > perguntas > opções de carreira
- * > dashboard — igual ao protótipo. A pergunta que só o navegador sabe
- * responder é "essa pessoa já disse 'depois' nesta sessão?", porque sem essa
- * memória, sair do quiz sem terminar (Home ainda sem `chosenPathId`) faria a
- * própria Home mandar de volta pro quiz, e a pessoa nunca sairia de lá.
- *
- * `sessionStorage`, não `localStorage`: "depois" vale só pra esta aba desta
- * visita — abrir o app de novo amanhã oferece o quiz de novo, do jeito que o
- * protótipo oferece a cada entrada.
+ * Career Path Quiz is mandatory on every sign-in, whether or not the
+ * person has taken it before: `entrar()` clears this flag, and the Home
+ * guard (`app/app/page.tsx`) redirects to `/app/career-quiz` until it's
+ * set. sessionStorage, not localStorage: scoped to this tab's visit,
+ * and cleared again on the next sign-in by `entrar()` itself (not just
+ * on tab close), so signing out and back in in the same tab still
+ * re-triggers the quiz.
  */
-const CHAVE = "cortex:career-quiz:adiado"
+const CHAVE = "cortex:career-quiz:concluido-nesta-sessao"
 
-export function adiarCareerQuiz() {
+export function marcarCareerQuizConcluido() {
   try {
     window.sessionStorage.setItem(CHAVE, "1")
   } catch {
-    // Sem onde guardar: o pior caso é a Home oferecer o quiz de novo.
+    // No place to remember it: worst case, Home offers the quiz again.
   }
 }
 
-export function careerQuizFoiAdiado(): boolean {
+export function careerQuizFoiConcluidoNestaSessao(): boolean {
   try {
     return window.sessionStorage.getItem(CHAVE) === "1"
   } catch {
     return false
+  }
+}
+
+export function limparCareerQuizConcluido() {
+  try {
+    window.sessionStorage.removeItem(CHAVE)
+  } catch {
+    // Ignore.
   }
 }

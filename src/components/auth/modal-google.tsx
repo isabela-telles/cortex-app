@@ -2,7 +2,7 @@
 
 import { Icone } from "@/components/app/icone"
 import { Button, Modal } from "@/components/ui"
-import { entrada } from "@/content/site"
+import { useSite } from "@/content/site"
 import { BlocoCopiavel } from "./bloco-copiavel"
 import { IconeGoogle } from "./icone-google"
 
@@ -27,8 +27,6 @@ export type ModalGoogleProps = {
   aoEntrarDireto: () => void
 }
 
-const PASSOS: PassoGoogle[] = entrada.modalGoogle.passos
-
 /**
  * O botão do Google não autentica: ele ensina.
  *
@@ -37,6 +35,9 @@ const PASSOS: PassoGoogle[] = entrada.modalGoogle.passos
  * caminho que funciona agora.
  */
 export function ModalGoogle({ aberto, aoFechar, aoEntrarDireto }: ModalGoogleProps) {
+  const { entrada } = useSite()
+  const passos: PassoGoogle[] = entrada.modalGoogle.passos
+
   return (
     <Modal
       aberto={aberto}
@@ -55,7 +56,7 @@ export function ModalGoogle({ aberto, aoFechar, aoEntrarDireto }: ModalGooglePro
       }
     >
       <ol className="flex flex-col gap-6">
-        {PASSOS.map((passo, indice) => (
+        {passos.map((passo, indice) => (
           <li key={passo.titulo} className="flex gap-3">
             {/* A numeração é decorativa: a ordem já vem da lista. */}
             <span

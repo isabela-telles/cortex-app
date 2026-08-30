@@ -3,7 +3,7 @@
 import { Search, X } from "lucide-react"
 import { useId, useRef, type ComponentPropsWithoutRef } from "react"
 import { cn } from "@/lib/cn"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { ALTURA_CONTROLE, classesControle, EnvelopeCampo } from "./campo"
 
 export type CampoBuscaProps = Omit<
@@ -27,17 +27,20 @@ export type CampoBuscaProps = Omit<
 export function CampoBusca({
   valor,
   aoMudar,
-  rotulo = sistema.acoes.buscar,
+  rotulo,
   ocultarRotulo = true,
   classeCampo,
   className,
   id,
-  placeholder = sistema.acoes.buscar,
+  placeholder,
   ...props
 }: CampoBuscaProps) {
   const idGerado = useId()
   const idCampo = id ?? idGerado
   const entradaRef = useRef<HTMLInputElement>(null)
+  const { sistema } = useSite()
+  const rotuloEfetivo = rotulo ?? sistema.acoes.buscar
+  const placeholderEfetivo = placeholder ?? sistema.acoes.buscar
 
   function limpar() {
     aoMudar("")
@@ -45,7 +48,7 @@ export function CampoBusca({
   }
 
   return (
-    <EnvelopeCampo id={idCampo} rotulo={rotulo} ocultarRotulo={ocultarRotulo} className={classeCampo}>
+    <EnvelopeCampo id={idCampo} rotulo={rotuloEfetivo} ocultarRotulo={ocultarRotulo} className={classeCampo}>
       <div className="relative">
         <Search
           aria-hidden="true"
@@ -58,7 +61,7 @@ export function CampoBusca({
           type="search"
           value={valor}
           onChange={(evento) => aoMudar(evento.target.value)}
-          placeholder={placeholder}
+          placeholder={placeholderEfetivo}
           autoComplete="off"
           className={cn(
             classesControle(),

@@ -3,16 +3,16 @@
 import { useParams, useSearchParams, notFound } from "next/navigation"
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { resumoCurto } from "@/lib/mentoring"
 import { useDados } from "@/lib/store"
-
-const copy = sistema.mentoring.booked
 
 export default function PaginaReservado() {
   const { id } = useParams<{ id: string }>()
   const searchParams = useSearchParams()
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.mentoring.booked
 
   const mentor = dados.mentors.find((m) => m.id === id)
   if (!mentor) notFound()

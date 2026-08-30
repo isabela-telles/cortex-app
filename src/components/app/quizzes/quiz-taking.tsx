@@ -5,15 +5,12 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { Button, Confirmar } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { CARTAO_DESTAQUE_BG, CARTAO_DESTAQUE_BORDA } from "@/lib/career-path-color"
 import { REVIEW_THRESHOLD } from "@/lib/model"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 import type { QuizMode, SelfRating } from "@/lib/types"
-
-const copy = sistema.quizzes.tentar
-const copyResult = sistema.quizzes.resultado
 
 const AVANCO_MS = 1200
 
@@ -26,6 +23,9 @@ type Props = {
 
 export function QuizTaking({ quizId, mode, opponentName, voltarHref }: Props) {
   const { dados, submitQuizAttempt } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.quizzes.tentar
+  const copyResult = sistema.quizzes.resultado
   const quiz = dados.quizzes.find((q) => q.id === quizId)
   const [indice, setIndice] = useState(0)
   const [acertos, setAcertos] = useState(0)

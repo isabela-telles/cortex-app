@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react"
 import { SEED } from "./seed"
 import { CREDITS_BY_MODE } from "./model"
+import { limparCareerQuizConcluido } from "./career-quiz-gate"
 import type {
   Article,
   CareerPath,
@@ -456,7 +457,10 @@ export function lerSessao(): Sessao | null {
 /** A entrada sem senha, que continua existindo enquanto o Google não estiver ligado. */
 export function entrar(nome = "Visitor", email = "you@example.com"): Sessao {
   const s: Sessao = { nome, email, entrouEm: new Date().toISOString() }
-  if (typeof window !== "undefined") gravarSessaoLocal(s)
+  if (typeof window !== "undefined") {
+    limparCareerQuizConcluido()
+    gravarSessaoLocal(s)
+  }
   return s
 }
 
