@@ -140,7 +140,9 @@ export default function PaginaLicao() {
         )}
         {formato === "photo" && <p className="text-[17px] leading-[26px] text-ink">{topico.photoNote}</p>}
         {formato === "scenario" && <p className="text-[17px] leading-[26px] text-ink">{topico.scenario}</p>}
-        {formato === "flashcard" && <Flashcards cartas={topico.flashcards} rotuloVirar={copy.detalhe.virarCartao} />}
+        {formato === "flashcard" && (
+          <Flashcards cartas={topico.flashcards} rotuloVirar={copy.detalhe.virarCartao} dicaVirar={copy.detalhe.dicaVirar} />
+        )}
       </div>
 
       <div className="mt-6 flex flex-col gap-2 py-3">
@@ -170,7 +172,7 @@ function textoDaLicao(topico: { videoNote: string; photoNote: string; scenario: 
   return topico.flashcards.map((c) => `${c.front}. ${c.back}`).join(". ")
 }
 
-function Flashcards({ cartas, rotuloVirar }: { cartas: Flashcard[]; rotuloVirar: string }) {
+function Flashcards({ cartas, rotuloVirar, dicaVirar }: { cartas: Flashcard[]; rotuloVirar: string; dicaVirar: string }) {
   const [indice, setIndice] = useState(0)
   const [virado, setVirado] = useState(false)
   const carta = cartas[indice]
@@ -182,9 +184,27 @@ function Flashcards({ cartas, rotuloVirar }: { cartas: Flashcard[]; rotuloVirar:
       <button
         type="button"
         onClick={() => setVirado((v) => !v)}
-        className="flex min-h-40 w-full items-center justify-center rounded-3xl bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink"
+        className="w-full rounded-3xl [perspective:1200px] transition-transform duration-150 active:translate-y-px"
       >
-        {virado ? carta.back : carta.front}
+        <div
+          className="relative grid min-h-40 w-full transition-transform duration-300 ease-out [transform-style:preserve-3d]"
+          style={{ transform: virado ? "rotateY(180deg)" : "rotateY(0deg)" }}
+        >
+          <div className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-3xl bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink [backface-visibility:hidden]">
+            {carta.front}
+            <span className="mt-1 flex items-center gap-1 text-[12px] font-medium text-muted">
+              <Icone nome="virar" className="size-3.5" />
+              {dicaVirar}
+            </span>
+          </div>
+          <div
+            className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-3xl bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink [backface-visibility:hidden]"
+            style={{ transform: "rotateY(180deg)" }}
+          >
+            {carta.back}
+            <Icone nome="virar" className="mt-1 size-3.5 text-muted" />
+          </div>
+        </div>
       </button>
 
       <div className="flex items-center gap-3">

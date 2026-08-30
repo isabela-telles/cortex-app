@@ -436,6 +436,7 @@ export const sistema = {
       flashcards: "Flashcards",
       cenario: "Real-world scenario",
       virarCartao: "Flip",
+      dicaVirar: "Tap to flip",
       irParaQuiz: "Take the quiz on this topic",
       lerEmVozAlta: "Read aloud",
       legendasAtivas: "Captions on",

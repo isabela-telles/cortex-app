@@ -396,6 +396,7 @@ export const sistema = {
       flashcards: "Flashcards",
       cenario: "Escenario del mundo real",
       virarCartao: "Voltear",
+      dicaVirar: "Toca para voltear",
       irParaQuiz: "Hacer el quiz de este tema",
       lerEmVozAlta: "Leer en voz alta",
       legendasAtivas: "Subtítulos activados",
