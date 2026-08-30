@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { z } from "zod"
 import { Icone } from "@/components/app/icone"
 import { useRodarTour } from "@/components/onboarding/tour"
@@ -15,16 +15,9 @@ import {
   CardTitulo,
   Input,
 } from "@/components/ui"
-import { sistema as textos } from "@/content/site"
-import { tour } from "@/content/tour"
+import { useSite } from "@/content/site"
+import { useTour } from "@/content/tour"
 import { entrar, sair, useSessao } from "@/lib/store"
-
-const copy = textos.configuracoes.perfil
-
-const esquema = z.object({
-  nome: z.string().trim().min(2, copy.erros.nome),
-  email: z.string().trim().pipe(z.email(copy.erros.email)),
-})
 
 type Erros = { nome?: string; email?: string }
 
@@ -32,6 +25,17 @@ export function Perfil() {
   const router = useRouter()
   const sessao = useSessao()
   const rodarTour = useRodarTour()
+  const { sistema: textos } = useSite()
+  const tour = useTour()
+  const copy = textos.configuracoes.perfil
+  const esquema = useMemo(
+    () =>
+      z.object({
+        nome: z.string().trim().min(2, copy.erros.nome),
+        email: z.string().trim().pipe(z.email(copy.erros.email)),
+      }),
+    [copy.erros.nome, copy.erros.email]
+  )
   const [nome, setNome] = useState("")
   const [email, setEmail] = useState("")
   const [erros, setErros] = useState<Erros>({})

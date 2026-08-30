@@ -7,7 +7,7 @@ import type { Driver } from "driver.js"
 // o primeiro balão aparece. O JavaScript, que é oito vezes maior, é que chega
 // depois.
 import "driver.js/dist/driver.css"
-import { tour } from "@/content/tour"
+import { useTour, type TourBundle } from "@/content/tour"
 
 /**
  * O tour de boas-vindas, com driver.js.
@@ -111,7 +111,7 @@ function ehDaPagina(pagina: string | undefined, caminho: string) {
  * primeira que for de outra. É isso que faz o tour continuar do passo 2 quando
  * a pessoa chega no app, em vez de recomeçar do 1.
  */
-function trechoDaPagina(inicio: number, caminho: string) {
+function trechoDaPagina(inicio: number, caminho: string, tour: TourBundle) {
   const trecho: Array<{ indice: number; alvo: string | null; titulo: string; texto: string }> = []
 
   for (let i = inicio; i < tour.paradas.length; i++) {
@@ -135,7 +135,8 @@ function trechoDaPagina(inicio: number, caminho: string) {
 async function conduzir(
   trecho: ReturnType<typeof trechoDaPagina>,
   aoTerminarTrecho: (proximoIndice: number) => void,
-  aoFechar: () => void
+  aoFechar: () => void,
+  tour: TourBundle
 ): Promise<Driver | null> {
   if (trecho.length === 0) return null
 
@@ -150,7 +151,9 @@ async function conduzir(
         // O contador é escrito parada a parada, com o número da JORNADA, e não
         // com o do trecho. Deixar o driver.js contar sozinho faria quem chega
         // no app ver "1 de 4" depois de já ter visto o primeiro balão no site.
-        progressText: `${parada.indice + 1} of ${tour.paradas.length}`,
+        progressText: tour.progresso
+          .replace("{atual}", String(parada.indice + 1))
+          .replace("{total}", String(tour.paradas.length)),
       },
     })),
     animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -203,6 +206,7 @@ async function conduzir(
 export function Tour() {
   const caminho = usePathname()
   const instancia = useRef<Driver | null>(null)
+  const tour = useTour()
 
   useEffect(() => {
     if (jaViu()) return
@@ -213,7 +217,7 @@ export function Tour() {
     // ainda não estar no DOM quando o tour procura por ele.
     const relogio = window.setTimeout(() => {
       const inicio = passoAtual()
-      const trecho = trechoDaPagina(inicio, caminho)
+      const trecho = trechoDaPagina(inicio, caminho, tour)
       if (trecho.length === 0) return
 
       const ultima = trecho[trecho.length - 1].indice
@@ -225,7 +229,8 @@ export function Tour() {
           if (acabaAqui) marcarVisto()
           else guardarPasso(proximo)
         },
-        marcarVisto
+        marcarVisto,
+        tour
       ).then((criada) => {
         // Saiu da página enquanto a biblioteca carregava: fecha o que abriu, e
         // sem marcar como visto, porque ninguém viu nada.
@@ -244,7 +249,7 @@ export function Tour() {
       instancia.current?.destroy()
       instancia.current = null
     }
-  }, [caminho])
+  }, [caminho, tour])
 
   return null
 }
@@ -259,15 +264,17 @@ export function Tour() {
  */
 export function useRodarTour() {
   const caminho = usePathname()
+  const tour = useTour()
 
   return useCallback(() => {
     // A primeira parada desta página, e não a primeira da jornada.
     const inicio = tour.paradas.findIndex((p) => ehDaPagina(p.pagina, caminho))
     if (inicio < 0) return
     void conduzir(
-      trechoDaPagina(inicio, caminho),
+      trechoDaPagina(inicio, caminho, tour),
       () => {},
-      () => {}
+      () => {},
+      tour
     )
-  }, [caminho])
+  }, [caminho, tour])
 }

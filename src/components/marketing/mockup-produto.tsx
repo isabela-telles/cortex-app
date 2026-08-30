@@ -1,8 +1,10 @@
+"use client"
+
 import { Icone } from "@/components/app/icone"
 import { Logo } from "@/components/app/logo"
-import { landing } from "@/content/site"
+import { useSite } from "@/content/site"
 import { cn } from "@/lib/cn"
-import { NAV } from "@/lib/nav"
+import { useNav } from "@/lib/nav"
 
 /**
  * A imagem do herói, montada em HTML.
@@ -20,7 +22,7 @@ import { NAV } from "@/lib/nav"
 const BARRAS = [38, 52, 44, 61, 49, 70, 58, 76, 66, 92]
 
 /** As duas tintas que o resto do app usa pra etiqueta (Blog, Quizzes): roxo e verde, sem azul. */
-const TINTAS = ["#E0AFFF", "#A5FFDD"]
+const TINTAS = ["var(--ds-lavender)", "var(--ds-mint)"]
 
 /** Duas letras bastam para um avatar decorativo, e nunca estouram o círculo. */
 function iniciaisDe(nome: string) {
@@ -31,7 +33,9 @@ function iniciaisDe(nome: string) {
 }
 
 export function MockupProduto() {
+  const { landing } = useSite()
   const { mockup } = landing
+  const nav = useNav()
 
   return (
     /*
@@ -73,7 +77,7 @@ export function MockupProduto() {
             <Logo className="[&_img]:size-5 [&_span]:text-xs lg:[&_img]:size-6 lg:[&_span]:text-sm" />
 
             <ul className="flex flex-col gap-0.5">
-              {NAV.map((item, indice) => {
+              {nav.map((item, indice) => {
                 const ativo = indice === 0
 
                 return (
@@ -112,11 +116,11 @@ export function MockupProduto() {
                   className="min-w-0 rounded-ds-fine px-2.5 py-2 lg:px-4 lg:py-3.5"
                   style={{ background: TINTAS[indice % TINTAS.length] }}
                 >
-                  <p className="truncate text-[10px] text-ink/70 lg:text-xs">{metrica.rotulo}</p>
+                  <p className="truncate text-[10px] text-subtle lg:text-xs">{metrica.rotulo}</p>
                   <p className="mt-0.5 truncate font-display text-sm text-ink lg:mt-1.5 lg:text-2xl">
                     {metrica.valor}
                   </p>
-                  <p className="mt-0.5 truncate text-[10px] text-ink/70 lg:text-xs">{metrica.variacao}</p>
+                  <p className="mt-0.5 truncate text-[10px] text-subtle lg:text-xs">{metrica.variacao}</p>
                 </div>
               ))}
             </div>

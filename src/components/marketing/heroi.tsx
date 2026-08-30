@@ -1,5 +1,7 @@
+"use client"
+
 import { Icone } from "@/components/app/icone"
-import { landing } from "@/content/site"
+import { useSite } from "@/content/site"
 import { BotaoLink } from "./botao-link"
 import { MockupProduto } from "./mockup-produto"
 
@@ -12,6 +14,7 @@ import { MockupProduto } from "./mockup-produto"
  */
 
 export function Heroi() {
+  const { landing } = useSite()
   const { hero } = landing
 
   return (

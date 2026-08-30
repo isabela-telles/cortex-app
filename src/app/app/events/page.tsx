@@ -4,10 +4,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
+import { useSite } from "@/content/site"
 import { useDados } from "@/lib/store"
 
 export default function PaginaEventos() {
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.events
 
   const eventosOrdenados = [...dados.events].sort(
     (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()
@@ -18,10 +21,7 @@ export default function PaginaEventos() {
 
   return (
     <>
-      <CabecalhoPagina
-        titulo="Events"
-        descricao="Live sessions with mentors and people who've made the switch."
-      />
+      <CabecalhoPagina titulo={copy.titulo} descricao={copy.descricao} />
 
       <div className="flex flex-col gap-3">
         {eventosOrdenados.map((evento) => {
@@ -47,13 +47,15 @@ export default function PaginaEventos() {
                   <span className="text-[13px] font-semibold text-muted">{formatarData(evento.startsAt)}</span>
                   <span
                     className="rounded-lg px-2 py-0.5 text-[13px] font-semibold"
-                    style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "#A5FFDD", color: "#0F5C43" }}
+                    style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "var(--ds-mint)", color: "#0F5C43" }}
                   >
-                    {vagas <= 0 ? "Full" : `${vagas} seats left`}
+                    {vagas <= 0 ? copy.vagasCheias : copy.vagasRestantes.replace("{n}", String(vagas))}
                   </span>
                 </div>
                 <p className="text-[17px] leading-6 font-semibold text-ink">{evento.title}</p>
-                <p className="text-[15px] text-muted">{anfitriao ? `Hosted by ${anfitriao.name}` : "Cortex Team"}</p>
+                <p className="text-[15px] text-muted">
+                  {anfitriao ? copy.hostedBy.replace("{nome}", anfitriao.name) : copy.anfitriaoTime}
+                </p>
               </div>
               <Icone nome="seta-direita" className="size-[22px] shrink-0 text-ink" />
             </Link>

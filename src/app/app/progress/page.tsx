@@ -4,15 +4,15 @@ import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Card, CardConteudo, EstadoVazio } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { dataCurta } from "@/lib/formato"
 import { dayStreak, learnedTopicIds, topicsNeedingReview, totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 
-const copy = sistema.progress
-
 export default function PaginaProgress() {
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.progress
   const streak = dayStreak(dados)
   const creditos = totalCredits(dados)
   const aprendidos = learnedTopicIds(dados)
@@ -77,7 +77,7 @@ export default function PaginaProgress() {
                     <div className="min-w-0">
                       <p className="truncate text-sm text-ink">{quiz?.title ?? copy.historico.quiz}</p>
                       <p className="text-[12px] text-muted">
-                        {modoRotulo(tentativa.mode)} · {dataCurta((tentativa.completedAt).slice(0, 10))}
+                        {modoRotulo(tentativa.mode, copy)} · {dataCurta((tentativa.completedAt).slice(0, 10))}
                       </p>
                     </div>
                     <span className="shrink-0 font-display text-sm text-ink tabular-nums">
@@ -94,7 +94,9 @@ export default function PaginaProgress() {
   )
 }
 
-function modoRotulo(modo: "practice" | "weekly" | "game") {
+type CopyProgress = ReturnType<typeof useSite>["sistema"]["progress"]
+
+function modoRotulo(modo: "practice" | "weekly" | "game", copy: CopyProgress) {
   if (modo === "weekly") return copy.historico.semanal
   if (modo === "game") return copy.historico.jogo
   return copy.historico.pratica

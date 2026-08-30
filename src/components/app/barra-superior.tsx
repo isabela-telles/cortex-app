@@ -3,6 +3,7 @@
 import type { RefObject } from "react"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useSite } from "@/content/site"
 import { buscarGlobal } from "@/lib/busca"
 import { latestCareerResult, totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
@@ -29,13 +30,16 @@ function iniciaisDe(nome: string) {
   return (primeira + ultima).toUpperCase()
 }
 
+const TIPO_CHAVE = { Topic: "topic", Mentor: "mentor", Article: "article" } as const
+
 export function BarraSuperior({ sessao }: PropsBarraSuperior) {
   const { dados } = useDados()
+  const { sistema } = useSite()
   const creditos = totalCredits(dados)
   const resultado = latestCareerResult(dados)
   const caminho = resultado ? dados.careerPaths.find((c) => c.id === resultado.chosenPathId) : null
-  const pathLine = caminho ? caminho.name : "One quiz and your plan is ready."
-  const { naoLidas } = useNotificacoes(dados)
+  const pathLine = caminho ? caminho.name : sistema.home.painel.semTrilhaLinha
+  const { naoLidas } = useNotificacoes(dados, sistema.notificacoes)
 
   const [acessAberto, setAcessAberto] = useState(false)
   const [notifsAberto, setNotifsAberto] = useState(false)
@@ -68,11 +72,11 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
         </Link>
 
         <div className="ml-auto flex items-center gap-1 lg:hidden">
-          <BotaoIcone rotulo="Language and accessibility" onClick={() => setAcessAberto(true)}>
+          <BotaoIcone rotulo={sistema.casca.acessibilidadeBotao} onClick={() => setAcessAberto(true)}>
             <Icone nome="globo" className="size-6 text-ink" />
           </BotaoIcone>
 
-          <BotaoIcone rotulo="Notifications" onClick={() => setNotifsAberto(true)} contagem={naoLidas}>
+          <BotaoIcone rotulo={sistema.casca.notificacoes} onClick={() => setNotifsAberto(true)} contagem={naoLidas}>
             <Icone nome="sino" className="size-6 text-ink" />
           </BotaoIcone>
 
@@ -105,7 +109,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
               onKeyDown={(evento) => {
                 if (evento.key === "Escape") setBuscaAberta(false)
               }}
-              placeholder="Search topics, mentors, articles"
+              placeholder={sistema.casca.buscarPlaceholder}
               className="w-full bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
             />
           </div>
@@ -113,7 +117,9 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
           {buscaAberta && busca.trim().length > 0 && (
             <div className="superficie-elevada absolute top-[calc(100%+8px)] left-0 z-40 w-full overflow-hidden rounded-2xl border border-hairline py-2 shadow-lg">
               {resultadosBusca.length === 0 ? (
-                <p className="px-4 py-3 text-sm text-muted">No results for &ldquo;{busca}&rdquo;.</p>
+                <p className="px-4 py-3 text-sm text-muted">
+                  {sistema.casca.semResultadosBusca.replace("{q}", busca)}
+                </p>
               ) : (
                 <ul>
                   {resultadosBusca.map((r) => (
@@ -130,7 +136,9 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
                           <span className="block truncate font-medium text-ink">{r.titulo}</span>
                           <span className="block truncate text-[13px] text-muted">{r.subtitulo}</span>
                         </span>
-                        <span className="shrink-0 text-[11px] text-muted">{r.tipo}</span>
+                        <span className="shrink-0 text-[11px] text-muted">
+                          {sistema.casca.tipoBusca[TIPO_CHAVE[r.tipo]]}
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -141,18 +149,18 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
         </div>
 
         <div className="ml-auto hidden min-w-0 items-center gap-2 lg:flex">
-          <BotaoIcone rotulo="Language and accessibility" onClick={() => setAcessAberto(true)} tamanho={44}>
+          <BotaoIcone rotulo={sistema.casca.acessibilidadeBotao} onClick={() => setAcessAberto(true)} tamanho={44}>
             <Icone nome="globo" className="size-6 text-ink" />
           </BotaoIcone>
 
-          <BotaoIcone rotulo="Notifications" onClick={() => setNotifsAberto(true)} tamanho={44} contagem={naoLidas}>
+          <BotaoIcone rotulo={sistema.casca.notificacoes} onClick={() => setNotifsAberto(true)} tamanho={44} contagem={naoLidas}>
             <Icone nome="sino" className="size-6 text-ink" />
           </BotaoIcone>
 
           <Link
             href="/app/wallet"
             className="flex h-11 items-center gap-1.5 rounded-full px-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD" }}
+            style={{ background: "var(--ds-mint)" }}
           >
             <Icone nome="dinheiro" className="size-[22px] text-ink" />
             <span className="text-[15px] font-semibold text-ink">{creditos}</span>
@@ -164,7 +172,7 @@ export function BarraSuperior({ sessao }: PropsBarraSuperior) {
           <div className="flex h-11 items-center gap-2.5 rounded-full pl-2">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#E0AFFF] text-[15px] font-bold text-ink shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-lavender text-[15px] font-bold text-ink shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
               style={{ fontFamily: "var(--font-syne), var(--font-inter), sans-serif" }}
             >
               {iniciaisDe(sessao.nome)}

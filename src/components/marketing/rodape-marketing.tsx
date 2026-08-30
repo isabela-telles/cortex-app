@@ -1,11 +1,14 @@
+"use client"
+
 import { Logo } from "@/components/app/logo"
-import { landing, marca } from "@/content/site"
+import { useSite } from "@/content/site"
 
 /**
  * Rodapé da landing. O ano vem do relógio. Nada de data escrita à mão que
  * envelhece sozinha no dia 1º de janeiro.
  */
 export function RodapeMarketing() {
+  const { landing, marca } = useSite()
   const { rodape } = landing
   const ano = new Date().getFullYear()
 

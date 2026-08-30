@@ -1,5 +1,4 @@
 import { FormularioDeEntrada } from "@/components/auth/formulario-de-entrada"
-import { entrada } from "@/content/site"
 import { googleConfigurado } from "@/lib/google"
 import { sessaoConfigurada } from "@/lib/sessao-servidor"
 
@@ -22,14 +21,14 @@ type Props = { searchParams: Promise<{ google?: string }> }
 
 export default async function PaginaEntrar({ searchParams }: Props) {
   const { google } = await searchParams
-  const avisos = entrada.google.avisos as Record<string, string | undefined>
 
   return (
     <FormularioDeEntrada
       googleLigado={googleConfigurado() && sessaoConfigurada()}
-      // Motivo desconhecido no endereço não vira mensagem: o parâmetro vem da
-      // barra do navegador, e qualquer pessoa pode escrever o que quiser nele.
-      aviso={google ? avisos[google] : undefined}
+      // O código bruto (não o texto) atravessa para o cliente: só lá dá pra
+      // resolver a mensagem no idioma ativo, que é uma preferência do
+      // navegador e não existe no servidor.
+      avisoCodigo={google}
     />
   )
 }

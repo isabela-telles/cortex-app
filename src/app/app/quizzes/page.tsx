@@ -5,17 +5,18 @@ import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { EstadoVazio } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { tintaDaTrilha } from "@/lib/career-path-color"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 import type { Level } from "@/lib/types"
 
-const copy = sistema.quizzes
 const NIVEIS: Level[] = ["easy", "medium", "advanced"]
 
 export default function PaginaQuizzes() {
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.quizzes
   const creditos = totalCredits(dados)
   const [nivel, setNivel] = useState<Level>("easy")
 
@@ -29,7 +30,7 @@ export default function PaginaQuizzes() {
         acoes={
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD", color: "#0F5C43" }}
+            style={{ background: "var(--ds-mint)", color: "#0F5C43" }}
           >
             <Icone nome="dinheiro" className="size-3.5" />
             {copy.creditos.replace("{n}", String(creditos))}
@@ -63,7 +64,7 @@ export default function PaginaQuizzes() {
             <div className="grid gap-4 lg:grid-cols-3">
               {quizzesDoNivel.map((quiz) => {
                 const topico = dados.topics.find((t) => t.id === quiz.topicId)
-                const tinta = topico ? tintaDaTrilha(dados.careerPaths, topico.careerPathId) : "#E0AFFF"
+                const tinta = topico ? tintaDaTrilha(dados.careerPaths, topico.careerPathId) : "var(--ds-lavender)"
 
                 return (
                   <div

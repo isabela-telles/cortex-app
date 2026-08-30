@@ -3,23 +3,22 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Icone } from "@/components/app/icone"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { licaoEstaLida, licoesLidasDoTopico, useLicoesLidas } from "@/lib/licoes"
 import { learnedTopicIds } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 
-const copy = sistema.learn
-
-const FORMATO_ROTULO = {
-  video: copy.detalhe.video,
-  photo: copy.detalhe.foto,
-  flashcard: copy.detalhe.flashcards,
-  scenario: copy.detalhe.cenario,
-}
-
 export function TopicDetail({ topicId }: { topicId: string }) {
   const { dados } = useDados()
   const lidas = useLicoesLidas()
+  const { sistema } = useSite()
+  const copy = sistema.learn
+  const FORMATO_ROTULO = {
+    video: copy.detalhe.video,
+    photo: copy.detalhe.foto,
+    flashcard: copy.detalhe.flashcards,
+    scenario: copy.detalhe.cenario,
+  }
 
   const indice = dados.topics.findIndex((t) => t.id === topicId)
   const topico = dados.topics[indice]
@@ -73,7 +72,7 @@ export function TopicDetail({ topicId }: { topicId: string }) {
           if (atual) jaAchouAtual = true
 
           const icone = lida ? "check" : atual ? "play-circulo" : "cadeado"
-          const tint = lida ? "#A5FFDD" : atual ? "#E0AFFF" : "#F3F5FA"
+          const tint = lida ? "var(--ds-mint)" : atual ? "var(--ds-lavender)" : "#F3F5FA"
           const ink = "#000000"
 
           return (
@@ -93,7 +92,7 @@ export function TopicDetail({ topicId }: { topicId: string }) {
                   {FORMATO_ROTULO[formato]}
                 </p>
                 <p className="text-[13px] font-medium text-muted">
-                  {lida ? "Done" : "Not done yet"}
+                  {lida ? copy.licaoStatusFeito : copy.licaoStatusPendente}
                 </p>
               </div>
               <Icone nome="seta-direita" className="size-[22px] shrink-0 text-ink" />

@@ -5,13 +5,11 @@ import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Card, EstadoVazio } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { chaveDeBusca, contar } from "@/lib/formato"
 import { duracaoDoTopico, statusDoTopico, useLicoesLidas } from "@/lib/licoes"
 import { learnedTopicIds, totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
-
-const copy = sistema.learn
 
 type FiltroStatus = "all" | "doing" | "todo"
 
@@ -20,13 +18,15 @@ export default function PaginaLearn() {
   const aprendidos = learnedTopicIds(dados)
   const lidas = useLicoesLidas()
   const creditos = totalCredits(dados)
+  const { sistema } = useSite()
+  const copy = sistema.learn
 
   const [busca, setBusca] = useState("")
   const [filtro, setFiltro] = useState<FiltroStatus>("all")
 
   const chave = chaveDeBusca(busca)
   const topicos = dados.topics
-    .map((t) => ({ topico: t, status: statusDoTopico(t, aprendidos.has(t.id), lidas) }))
+    .map((t) => ({ topico: t, status: statusDoTopico(t, aprendidos.has(t.id), lidas, copy.status) }))
     .filter(({ topico, status }) => {
       const casaBusca = chave === "" || chaveDeBusca(topico.title).includes(chave) || chaveDeBusca(topico.summary).includes(chave)
       const casaFiltro = filtro === "all" || (filtro === "doing" && status.chave === "doing") || (filtro === "todo" && status.chave === "todo")
@@ -41,7 +41,7 @@ export default function PaginaLearn() {
         acoes={
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD", color: "#0F5C43" }}
+            style={{ background: "var(--ds-mint)", color: "#0F5C43" }}
           >
             <Icone nome="dinheiro" className="size-3.5" />
             {copy.creditos.replace("{n}", String(creditos))}
@@ -64,7 +64,7 @@ export default function PaginaLearn() {
               className="w-full bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
             />
             {busca.length > 0 && (
-              <button type="button" onClick={() => setBusca("")} aria-label="Clear search" className="shrink-0">
+              <button type="button" onClick={() => setBusca("")} aria-label={copy.limparBusca} className="shrink-0">
                 <Icone nome="fechar" className="size-[22px] text-ink" />
               </button>
             )}
@@ -91,7 +91,9 @@ export default function PaginaLearn() {
             ))}
           </div>
 
-          <p className="mb-3 text-[13px] font-medium text-muted">{contar(topicos.length, "topic", "topics")}</p>
+          <p className="mb-3 text-[13px] font-medium text-muted">
+            {contar(topicos.length, copy.contagemTopicos.singular, copy.contagemTopicos.plural)}
+          </p>
 
           {topicos.length === 0 ? (
             <div className="flex flex-col items-center gap-4 px-5 py-10 text-center">

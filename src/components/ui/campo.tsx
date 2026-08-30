@@ -52,7 +52,7 @@ export const ALTURA_CONTROLE = "h-[52px]"
  * `.superficie-elevada` no lugar da cor chapada: o mesmo gradiente e o mesmo fio
  * de 1px por dentro que o resto do app usa, mais uma sombra externa de 1px que
  * levanta o campo do cartão. O anel de foco continua saindo do `:focus-visible`
- * global (2px na cor de ação), que é `outline` e não briga com esse `box-shadow`.
+ * global (2px na cor do token `focusRing`), que é `outline` e não briga com esse `box-shadow`.
  */
 export function classesControle(temErro?: boolean) {
   return cn(

@@ -2,7 +2,7 @@
 
 import { TriangleAlert } from "lucide-react"
 import { useRef } from "react"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { Button } from "./button"
 import { Modal } from "./modal"
 
@@ -32,12 +32,15 @@ export function Confirmar({
   texto,
   aoConfirmar,
   aoCancelar,
-  rotuloConfirmar = sistema.acoes.confirmar,
-  rotuloCancelar = sistema.acoes.cancelar,
+  rotuloConfirmar,
+  rotuloCancelar,
   destrutivo = true,
   carregando = false,
 }: ConfirmarProps) {
   const cancelarRef = useRef<HTMLButtonElement>(null)
+  const { sistema } = useSite()
+  const rotuloConfirmarEfetivo = rotuloConfirmar ?? sistema.acoes.confirmar
+  const rotuloCancelarEfetivo = rotuloCancelar ?? sistema.acoes.cancelar
 
   return (
     <Modal
@@ -62,14 +65,14 @@ export function Confirmar({
             onClick={aoCancelar}
             disabled={carregando}
           >
-            {rotuloCancelar}
+            {rotuloCancelarEfetivo}
           </Button>
           <Button
             variante={destrutivo ? "perigo" : "primaria"}
             onClick={aoConfirmar}
             carregando={carregando}
           >
-            {rotuloConfirmar}
+            {rotuloConfirmarEfetivo}
           </Button>
         </>
       }

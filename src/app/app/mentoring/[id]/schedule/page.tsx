@@ -4,16 +4,17 @@ import { useState } from "react"
 import { useParams, notFound } from "next/navigation"
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { diasDaAgenda, TIME_SLOTS } from "@/lib/mentoring"
 import { useDados } from "@/lib/store"
 
-const copy = sistema.mentoring.schedule
 const DIAS = diasDaAgenda()
 
 export default function PaginaAgendar() {
   const { id } = useParams<{ id: string }>()
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.mentoring.schedule
   const mentor = dados.mentors.find((m) => m.id === id)
   if (!mentor) notFound()
 
@@ -28,7 +29,7 @@ export default function PaginaAgendar() {
       <div className="mb-4 flex items-center gap-1">
         <Link
           href={`/app/mentoring/${mentor.id}`}
-          aria-label="Back"
+          aria-label={sistema.acoes.voltar}
           className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-ds text-muted transition-colors hover:text-ink"
         >
           <Icone nome="seta-esquerda" className="size-5" />

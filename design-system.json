@@ -9,13 +9,21 @@
     "surfaceElevated": "#F7F9FE",
     "ink": "#000000",
     "inkMuted": "#4A4F5C",
+    "inkSubtle": "#6A7080",
     "primary": "#000000",
     "primaryInk": "#FFFFFF",
     "primaryHover": "#262626",
     "hairline": "#E7E8EA",
     "success": "#0F5C43",
     "danger": "#8E1F1F",
-    "warning": "#8E1F1F"
+    "warning": "#8E1F1F",
+    "focusRing": "#1F4E75",
+    "lavender": "#E0AFFF",
+    "sky": "#B4E0FF",
+    "mint": "#A5FFDD",
+    "lavenderSoft": "#F3E2FF",
+    "skySoft": "#E2F2FF",
+    "mintSoft": "#DEFFF3"
   },
   "type": {
     "display": "var(--font-host-grotesk), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif",

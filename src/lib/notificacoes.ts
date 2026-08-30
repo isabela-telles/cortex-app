@@ -2,28 +2,31 @@
 
 import { useSyncExternalStore } from "react"
 import type { NomeIcone } from "@/components/app/icone"
+import type { SiteBundle } from "@/content/site"
 import { resumoPorExtenso } from "./mentoring"
 import { topicsNeedingReview, weeklyQuizDoneThisWeek } from "./progress"
 import type { Data } from "./types"
 
 export type Notificacao = { id: string; texto: string; href: string; quando: string; icone: NomeIcone; tint: string }
 
+type CopyNotificacoes = SiteBundle["sistema"]["notificacoes"]
+
 /**
  * "há 2 horas", "Ontem", "há 3 dias" — o mesmo vocabulário relativo do
  * protótipo (`2 hours ago`, `Yesterday`, `3 days ago`), calculado a partir
  * de um timestamp real em vez de um texto fixo repetido em todo item.
  */
-function formatarQuando(dataISO: string): string {
+function formatarQuando(dataISO: string, copy: CopyNotificacoes["quando"]): string {
   const diffMs = Date.now() - new Date(dataISO).getTime()
   const diffMin = Math.round(diffMs / 60_000)
-  if (diffMin < 60) return diffMin <= 1 ? "Just now" : `${diffMin} minutes ago`
+  if (diffMin < 60) return diffMin <= 1 ? copy.agora : copy.minutosAtras.replace("{n}", String(diffMin))
   const diffHoras = Math.round(diffMin / 60)
-  if (diffHoras < 24) return diffHoras === 1 ? "1 hour ago" : `${diffHoras} hours ago`
+  if (diffHoras < 24) return diffHoras === 1 ? copy.umaHoraAtras : copy.horasAtras.replace("{n}", String(diffHoras))
   const diffDias = Math.round(diffHoras / 24)
-  if (diffDias === 1) return "Yesterday"
-  if (diffDias < 7) return `${diffDias} days ago`
+  if (diffDias === 1) return copy.ontem
+  if (diffDias < 7) return copy.diasAtras.replace("{n}", String(diffDias))
   const diffSemanas = Math.round(diffDias / 7)
-  return diffSemanas === 1 ? "1 week ago" : `${diffSemanas} weeks ago`
+  return diffSemanas === 1 ? copy.umaSemanaAtras : copy.semanasAtras.replace("{n}", String(diffSemanas))
 }
 
 /**
@@ -31,17 +34,17 @@ function formatarQuando(dataISO: string): string {
  * `topicProgress`, `topicsNeedingReview`). Sem atividade recente, a lista
  * vem vazia — e a tela mostra isso, em vez de inventar um aviso.
  */
-export function notificacoesDe(dados: Data): Notificacao[] {
+export function notificacoesDe(dados: Data, copy: CopyNotificacoes): Notificacao[] {
   const lista: Notificacao[] = []
 
   if (!weeklyQuizDoneThisWeek(dados)) {
     lista.push({
       id: "quiz-semanal",
-      texto: "Your weekly quiz is ready.",
+      texto: copy.quizSemanalTexto,
       href: "/app/quizzes",
-      quando: "This week",
+      quando: copy.quizSemanalQuando,
       icone: "quebra-cabeca",
-      tint: "#B4E0FF",
+      tint: "var(--ds-sky)",
     })
   }
 
@@ -51,11 +54,13 @@ export function notificacoesDe(dados: Data): Notificacao[] {
     if (mentor) {
       lista.push({
         id: `sessao-${reserva.id}`,
-        texto: `${mentor.name} confirmed ${resumoPorExtenso(reserva.dateISO, reserva.timeLabel)}.`,
+        texto: copy.sessaoConfirmada
+          .replace("{mentor}", mentor.name)
+          .replace("{when}", resumoPorExtenso(reserva.dateISO, reserva.timeLabel)),
         href: "/app/mentoring",
-        quando: formatarQuando(reserva.bookedAt),
+        quando: formatarQuando(reserva.bookedAt, copy.quando),
         icone: "calendar",
-        tint: "#A5FFDD",
+        tint: "var(--ds-mint)",
       })
     }
   }
@@ -64,11 +69,11 @@ export function notificacoesDe(dados: Data): Notificacao[] {
   if (revisar) {
     lista.push({
       id: `revisar-${revisar.topic.id}`,
-      texto: `${revisar.topic.title} could use a second look.`,
+      texto: copy.revisarTopico.replace("{topico}", revisar.topic.title),
       href: `/app/learn/${revisar.topic.id}`,
-      quando: formatarQuando(revisar.attempt.completedAt),
+      quando: formatarQuando(revisar.attempt.completedAt, copy.quando),
       icone: "brain",
-      tint: "#E0AFFF",
+      tint: "var(--ds-lavender)",
     })
   }
 
@@ -80,11 +85,11 @@ export function notificacoesDe(dados: Data): Notificacao[] {
     if (topico) {
       lista.push({
         id: `feito-${p.id}`,
-        texto: `You finished ${topico.title}.`,
+        texto: copy.topicoConcluido.replace("{topico}", topico.title),
         href: `/app/learn/${topico.id}`,
-        quando: formatarQuando(p.completedAt),
+        quando: formatarQuando(p.completedAt, copy.quando),
         icone: "check",
-        tint: "#A5FFDD",
+        tint: "var(--ds-mint)",
       })
     }
   }
@@ -148,9 +153,9 @@ function marcarTodasComoLidas(ids: string[]) {
   gravarLidas(new Set(ids))
 }
 
-export function useNotificacoes(dados: Data) {
+export function useNotificacoes(dados: Data, copy: CopyNotificacoes) {
   const lidas = useSyncExternalStore(inscrever, lerLidas, () => new Set<string>())
-  const notificacoes = notificacoesDe(dados).map((n) => ({ ...n, lida: lidas.has(n.id) }))
+  const notificacoes = notificacoesDe(dados, copy).map((n) => ({ ...n, lida: lidas.has(n.id) }))
   const naoLidas = notificacoes.filter((n) => !n.lida).length
 
   return {

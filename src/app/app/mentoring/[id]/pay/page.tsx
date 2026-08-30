@@ -4,18 +4,18 @@ import { useState } from "react"
 import { useParams, useRouter, useSearchParams, notFound } from "next/navigation"
 import Link from "next/link"
 import { Icone } from "@/components/app/icone"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { resumoCurto, SESSION_LENGTH } from "@/lib/mentoring"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
-
-const copy = sistema.mentoring.pay
 
 export default function PaginaPagamento() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
   const { dados, bookMentorSession } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.mentoring.pay
 
   const mentor = dados.mentors.find((m) => m.id === id)
   if (!mentor) notFound()
@@ -31,10 +31,10 @@ export default function PaginaPagamento() {
   const [pagando, setPagando] = useState(false)
 
   const bookingWhen = resumoCurto(data, horario)
-  const total = metodo === "credits" ? `${mentor.credits} credits` : mentor.price
+  const total = metodo === "credits" ? sistema.casca.creditosLinha.replace("{n}", String(mentor.credits)) : mentor.price
   const saldoDepois = creditosSuficientes
-    ? `Balance after: ${creditos - mentor.credits} credits`
-    : `Not enough — top up ${mentor.credits - creditos} credits`
+    ? copy.saldoDepois.replace("{n}", String(creditos - mentor.credits))
+    : copy.saldoInsuficiente.replace("{n}", String(mentor.credits - creditos))
 
   const confirmar = () => {
     if (pagando) return
@@ -56,7 +56,7 @@ export default function PaginaPagamento() {
       <div className="mb-4 flex items-center gap-1">
         <Link
           href={`/app/mentoring/${mentor.id}/schedule`}
-          aria-label="Back"
+          aria-label={sistema.acoes.voltar}
           className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-ds text-muted transition-colors hover:text-ink"
         >
           <Icone nome="seta-esquerda" className="size-5" />

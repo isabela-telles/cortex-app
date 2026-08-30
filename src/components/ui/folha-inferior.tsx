@@ -3,7 +3,7 @@
 import { X } from "lucide-react"
 import { useId, type ReactNode, type RefObject } from "react"
 import { cn } from "@/lib/cn"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { Button } from "./button"
 import { PortalDialogo, useDialogoAcessivel } from "./dialogo"
 
@@ -36,6 +36,7 @@ export function FolhaInferior({
   refFocoInicial,
 }: PropsFolhaInferior) {
   const idBase = useId()
+  const { sistema } = useSite()
   const { painelRef, ativo, visivel } = useDialogoAcessivel({
     aberto,
     aoFechar,

@@ -6,18 +6,18 @@ import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Card, CardConteudo } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { useLerEmVozAlta, usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
 import { alternarArtigoSalvo, corCategoria, useArtigosSalvos } from "@/lib/blog"
 import { dataPorExtenso } from "@/lib/formato"
 import { useDados } from "@/lib/store"
 
-const copy = sistema.blog
-
 export default function PaginaArtigo() {
   const { id } = useParams<{ id: string }>()
   const { dados } = useDados()
   const salvos = useArtigosSalvos()
+  const { sistema } = useSite()
+  const copy = sistema.blog
   const { prefs } = usePreferenciasDeAcessibilidade()
   const { falando, alternar } = useLerEmVozAlta()
   const artigo = dados.articles.find((a) => a.id === id)
@@ -49,7 +49,7 @@ export default function PaginaArtigo() {
             <button
               type="button"
               onClick={() => alternarArtigoSalvo(artigo.id)}
-              aria-label={salvo ? "Remove bookmark" : "Save article"}
+              aria-label={salvo ? copy.removerSalvo : copy.salvarArtigo}
               aria-pressed={salvo}
               className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-elevated"
             >
@@ -59,7 +59,7 @@ export default function PaginaArtigo() {
               <button
                 type="button"
                 onClick={() => alternar(`${artigo.title}. ${artigo.body}`)}
-                aria-label="Read aloud"
+                aria-label={sistema.learn.detalhe.lerEmVozAlta}
                 className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-elevated"
               >
                 <Icone nome="som" className="size-5" />

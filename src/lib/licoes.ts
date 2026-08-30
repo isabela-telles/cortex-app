@@ -104,9 +104,17 @@ export function licoesLidasDoTopico(lidas: Set<string>, topico: Topic) {
 
 export type StatusTopico = { chave: "done" | "doing" | "todo"; rotulo: string; icone: NomeIcone; tint: string; ink: string }
 
-export function statusDoTopico(topico: Topic, aprendido: boolean, lidas: Set<string>): StatusTopico {
-  if (aprendido) return { chave: "done", rotulo: "Completed", icone: "check", tint: "#A5FFDD", ink: "#000000" }
+export type RotulosStatusTopico = { completo: string; emAndamento: string; naoIniciado: string }
+
+export function statusDoTopico(
+  topico: Topic,
+  aprendido: boolean,
+  lidas: Set<string>,
+  rotulos: RotulosStatusTopico
+): StatusTopico {
+  if (aprendido) return { chave: "done", rotulo: rotulos.completo, icone: "check", tint: "var(--ds-mint)", ink: "#000000" }
   const algumaLida = topico.reviewFormats.some((f) => licaoEstaLida(lidas, topico.id, f))
-  if (algumaLida) return { chave: "doing", rotulo: "In progress", icone: "play-circulo", tint: "#E0AFFF", ink: "#000000" }
-  return { chave: "todo", rotulo: "Not started", icone: "seta-direita", tint: "#F3F5FA", ink: "#4A4F5C" }
+  if (algumaLida)
+    return { chave: "doing", rotulo: rotulos.emAndamento, icone: "play-circulo", tint: "var(--ds-lavender)", ink: "#000000" }
+  return { chave: "todo", rotulo: rotulos.naoIniciado, icone: "seta-direita", tint: "#F3F5FA", ink: "#4A4F5C" }
 }

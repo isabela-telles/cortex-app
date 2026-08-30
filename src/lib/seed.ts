@@ -49,6 +49,7 @@ export const SEED: Data = {
       reviewFormats: ["video", "flashcard", "scenario"],
       videoNote: "A 4-minute walkthrough of a real usability test, narrated so you can follow along without sound.",
       photoNote: "",
+      videoUrl: "/videos/learn/top-ux-research.mp4",
       flashcards: [
         { front: "How many people do you need for a useful usability test?", back: "5 to 8. More than that mostly repeats what you already learned." },
         { front: "What's the researcher's main job during the session?", back: "Stay quiet and let the person struggle a little. Jumping in to help hides the real problem." },
@@ -67,6 +68,7 @@ export const SEED: Data = {
       reviewFormats: ["photo", "flashcard"],
       videoNote: "",
       photoNote: "Side-by-side photo of a paper wireframe next to the finished screen it became.",
+      photoUrl: "/images/learn/top-ux-wireframes.jpg",
       flashcards: [
         { front: "Which comes first, the wireframe or the prototype?", back: "The wireframe. It's the cheap, rough pass before anything gets built out." },
         { front: "What's the point of a prototype?", back: "To test whether a flow works, before real code gets written for it." },
@@ -85,6 +87,7 @@ export const SEED: Data = {
       reviewFormats: ["video", "flashcard"],
       videoNote: "A 3-minute tour of one real spreadsheet, pointing out what each row and column actually means.",
       photoNote: "",
+      videoUrl: "/videos/learn/top-data-reading.mp4",
       flashcards: [
         { front: "What does a row usually represent in a dataset?", back: "One single thing: one person, one order, one event." },
         { front: "What does a column represent?", back: "One fact that's true about every row: a name, a date, a score." },
@@ -121,6 +124,7 @@ export const SEED: Data = {
       reviewFormats: ["video", "flashcard"],
       videoNote: "A 5-minute explainer on andragogy versus how kids are taught in school.",
       photoNote: "",
+      videoUrl: "/videos/learn/top-instr-adults.mp4",
       flashcards: [
         { front: "What do adult learners need before they'll engage with new material?", back: "A clear reason it matters to a problem they already have." },
         { front: "What's the word for the study of how adults learn?", back: "Andragogy." },
@@ -139,6 +143,7 @@ export const SEED: Data = {
       reviewFormats: ["photo", "flashcard"],
       videoNote: "",
       photoNote: "Photo of a real storyboard, sticky notes on a wall, scene by scene.",
+      photoUrl: "/images/learn/top-instr-storyboard.jpg",
       flashcards: [
         { front: "What does a storyboard catch early that's expensive to fix later?", back: "Pacing problems, like too much lecture and not enough practice." },
         { front: "What should you build first: the storyboard or the slides?", back: "The storyboard, always." },
@@ -157,6 +162,7 @@ export const SEED: Data = {
       reviewFormats: ["video", "flashcard"],
       videoNote: "A 4-minute animated diagram of a request leaving your browser and a response coming back.",
       photoNote: "",
+      videoUrl: "/videos/learn/top-swe-web.mp4",
       flashcards: [
         { front: "What does your browser send when you type a web address?", back: "A request, asking a server for a page." },
         { front: "What three ingredients does the server usually send back?", back: "HTML, CSS, and JavaScript." },

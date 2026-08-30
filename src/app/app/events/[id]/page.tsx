@@ -5,12 +5,15 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
 import { Icone } from "@/components/app/icone"
+import { useSite } from "@/content/site"
 import { useDados } from "@/lib/store"
 
 export default function PaginaEvento() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const { dados, registerForEvent } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.events
   const [inscrevendo, setInscrevendo] = useState(false)
 
   const evento = dados.events.find((e) => e.id === id)
@@ -45,7 +48,7 @@ export default function PaginaEvento() {
         className="-mx-2 mb-4 inline-flex w-fit items-center gap-1.5 rounded-ds px-2 py-2 text-[13px] text-muted transition-colors hover:text-ink pointer-coarse:min-h-11"
       >
         <Icone nome="seta-esquerda" className="size-4" />
-        Events
+        {copy.titulo}
       </Link>
 
       <div className="flex h-[240px] items-center justify-center overflow-hidden rounded-3xl bg-elevated">
@@ -57,9 +60,11 @@ export default function PaginaEvento() {
           <h1 className="text-[22px] leading-tight font-semibold text-ink">{evento.title}</h1>
           <span
             className="rounded-full px-2.5 py-1 text-[13px] font-semibold shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "#A5FFDD", color: "#0F5C43" }}
+            style={vagas <= 0 ? { background: "#FFE2E2", color: "#8E1F1F" } : { background: "var(--ds-mint)", color: "#0F5C43" }}
           >
-            {vagas <= 0 ? "Full" : `${vagas} of ${evento.seats} seats left`}
+            {vagas <= 0
+              ? copy.vagasCheias
+              : copy.vagasRestantesDeTotal.replace("{n}", String(vagas)).replace("{total}", String(evento.seats))}
           </span>
         </div>
 
@@ -80,17 +85,17 @@ export default function PaginaEvento() {
         )}
 
         <div className="flex flex-col gap-2">
-          <span className="text-[15px] font-semibold text-ink">Date and time</span>
+          <span className="text-[15px] font-semibold text-ink">{copy.dataHora}</span>
           <span className="text-base text-muted">{quando}</span>
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-[15px] font-semibold text-ink">Location</span>
+          <span className="text-[15px] font-semibold text-ink">{copy.local}</span>
           <span className="text-base text-muted">{evento.location}</span>
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-[15px] font-semibold text-ink">About</span>
+          <span className="text-[15px] font-semibold text-ink">{copy.sobre}</span>
           <p className="text-base leading-relaxed text-muted">{evento.description}</p>
         </div>
       </div>
@@ -103,7 +108,13 @@ export default function PaginaEvento() {
           className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-ink text-[15px] font-semibold text-canvas disabled:opacity-50"
         >
           {inscrevendo && <span className="size-5 animate-spin rounded-full border-2 border-canvas/45 border-t-canvas" />}
-          {inscrito ? "You're registered" : vagas <= 0 ? "Full" : inscrevendo ? "Registering" : "Register"}
+          {inscrito
+            ? copy.acao.registrado
+            : vagas <= 0
+              ? copy.vagasCheias
+              : inscrevendo
+                ? copy.acao.registrando
+                : copy.acao.registrar}
         </button>
       </div>
     </div>

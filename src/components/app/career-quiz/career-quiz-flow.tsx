@@ -5,20 +5,22 @@ import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
 import { Button, Card, CardConteudo } from "@/components/ui"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { resultFromAnswers } from "@/lib/career-quiz"
-import { adiarCareerQuiz } from "@/lib/career-quiz-gate"
+import { careerQuizFoiConcluidoNestaSessao, marcarCareerQuizConcluido } from "@/lib/career-quiz-gate"
 import { tintaDaTrilha } from "@/lib/career-path-color"
 import { useDados } from "@/lib/store"
 import type { CareerQuizResult } from "@/lib/types"
-
-const copy = sistema.careerQuiz
 
 type Etapa = "intro" | "perguntas" | "analisando" | "resultado"
 
 export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: CareerQuizResult | null }) {
   const { dados, submitCareerQuizResult } = useDados()
-  const [etapa, setEtapa] = useState<Etapa>(resultadoExistente ? "resultado" : "intro")
+  const { sistema } = useSite()
+  const copy = sistema.careerQuiz
+  const [etapa, setEtapa] = useState<Etapa>(
+    resultadoExistente && careerQuizFoiConcluidoNestaSessao() ? "resultado" : "intro"
+  )
   const [indice, setIndice] = useState(0)
   const [respostas, setRespostas] = useState<number[]>([])
   const [resultado, setResultado] = useState<CareerQuizResult | null>(resultadoExistente)
@@ -48,6 +50,7 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
         recommendedPathIds: calculo.recommendedPathIds,
         chosenPathId: calculo.recommendedPathIds[0] ?? "",
       })
+      marcarCareerQuizConcluido()
       setResultado(novo)
       setEtapa("resultado")
     }, 1400)
@@ -86,13 +89,6 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
               <Button tamanho="lg" iconeDireita={<Icone nome="seta-direita" />} onClick={() => setEtapa("perguntas")}>
                 {copy.intro.acao}
               </Button>
-              <Link
-                href="/app"
-                onClick={adiarCareerQuiz}
-                className="text-sm font-medium text-muted transition-colors hover:text-ink"
-              >
-                Maybe later
-              </Link>
             </div>
           </CardConteudo>
         </Card>
@@ -127,8 +123,8 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
             className="size-16 animate-spin rounded-full border-4"
             style={{ borderColor: "var(--ds-hairline)", borderTopColor: "var(--ds-ink)" }}
           />
-          <span className="text-[22px] leading-[30px] font-semibold text-ink">Analyzing your answers…</span>
-          <span className="text-base leading-6 text-muted">Matching you to four career directions.</span>
+          <span className="text-[22px] leading-[30px] font-semibold text-ink">{copy.analisando.titulo}</span>
+          <span className="text-base leading-6 text-muted">{copy.analisando.texto}</span>
         </div>
       )}
 

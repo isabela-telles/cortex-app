@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Icone } from "@/components/app/icone"
 import { Button, FolhaInferior, Input } from "@/components/ui"
+import { useSite } from "@/content/site"
 
 type Pacote = { quantidade: number; preco: string }
 
@@ -26,6 +27,8 @@ type Props = {
  * direto: sem ela a compra some sem nenhuma confirmação de que funcionou.
  */
 export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: Props) {
+  const { sistema } = useSite()
+  const copy = sistema.carteira.pagamento
   const [numero, setNumero] = useState("")
   const [validade, setValidade] = useState("")
   const [cvc, setCvc] = useState("")
@@ -56,21 +59,21 @@ export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: P
   }
 
   return (
-    <FolhaInferior aberto={pacote !== null} aoFechar={fechar} titulo="Payment" alturaMaximaPct={88} espacoPx={16}>
+    <FolhaInferior aberto={pacote !== null} aoFechar={fechar} titulo={copy.titulo} alturaMaximaPct={88} espacoPx={16}>
       {pacote && pago && (
         <div className="flex flex-col items-center gap-3 py-2 text-center">
           <span
             className="flex size-[84px] items-center justify-center rounded-full shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD" }}
+            style={{ background: "var(--ds-mint)" }}
           >
             <Icone nome="check-circulo" className="size-10" style={{ color: "#0F5C43" }} />
           </span>
-          <span className="text-[22px] leading-[30px] font-semibold text-ink">Payment complete</span>
+          <span className="text-[22px] leading-[30px] font-semibold text-ink">{copy.concluido}</span>
           <span className="text-base leading-6 text-muted">
-            {pacote.quantidade} credits added. Your balance is now {saldoAtual} credits.
+            {copy.resumo.replace("{n}", String(pacote.quantidade)).replace("{saldo}", String(saldoAtual))}
           </span>
           <Button onClick={fechar} className="mt-2 h-12 w-full">
-            Done
+            {copy.concluir}
           </Button>
         </div>
       )}
@@ -83,14 +86,14 @@ export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: P
 
           <div className="flex flex-col gap-3">
             <Input
-              rotulo="Name on card"
+              rotulo={copy.nomeCartao}
               placeholder="Marina Alvarenga"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               autoComplete="off"
             />
             <Input
-              rotulo="Card number"
+              rotulo={copy.numeroCartao}
               placeholder="4242 4242 4242 4242"
               value={numero}
               onChange={(e) => setNumero(e.target.value)}
@@ -99,7 +102,7 @@ export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: P
             />
             <div className="flex gap-3">
               <Input
-                rotulo="Expiry"
+                rotulo={copy.validade}
                 placeholder="MM/YY"
                 value={validade}
                 onChange={(e) => setValidade(e.target.value)}
@@ -108,7 +111,7 @@ export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: P
                 classeCampo="flex-1"
               />
               <Input
-                rotulo="CVC"
+                rotulo={copy.cvc}
                 placeholder="123"
                 value={cvc}
                 onChange={(e) => setCvc(e.target.value)}
@@ -119,13 +122,10 @@ export function PainelPagamento({ pacote, saldoAtual, aoFechar, aoConfirmar }: P
             </div>
           </div>
 
-          <p className="text-[12.5px] leading-relaxed text-muted">
-            Simulated like the rest of this demo: no card is charged, and nothing you type here is
-            saved or sent anywhere.
-          </p>
+          <p className="text-[12.5px] leading-relaxed text-muted">{copy.aviso}</p>
 
           <Button onClick={pagar} disabled={pagando} className="h-12 w-full">
-            {pagando ? "Processing…" : `Pay ${pacote.preco}`}
+            {pagando ? copy.processando : copy.pagar.replace("{preco}", pacote.preco)}
           </Button>
         </>
       )}

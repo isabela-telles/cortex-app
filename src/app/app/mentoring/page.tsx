@@ -4,14 +4,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina"
 import { Icone } from "@/components/app/icone"
-import { sistema } from "@/content/site"
+import { useSite } from "@/content/site"
 import { totalCredits } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 
-const copy = sistema.mentoring
-
 export default function PaginaMentoring() {
   const { dados } = useDados()
+  const { sistema } = useSite()
+  const copy = sistema.mentoring
   const creditos = totalCredits(dados)
 
   return (
@@ -22,7 +22,7 @@ export default function PaginaMentoring() {
         acoes={
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]"
-            style={{ background: "#A5FFDD", color: "#0F5C43" }}
+            style={{ background: "var(--ds-mint)", color: "#0F5C43" }}
           >
             <Icone nome="dinheiro" className="size-3.5" />
             {copy.creditos.replace("{n}", String(creditos))}
@@ -54,7 +54,9 @@ export default function PaginaMentoring() {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-0.5">
               <span className="text-base font-bold text-ink">{mentor.price}</span>
-              <span className="text-[13px] font-medium text-muted">{mentor.credits} credits</span>
+              <span className="text-[13px] font-medium text-muted">
+                {sistema.casca.creditosLinha.replace("{n}", String(mentor.credits))}
+              </span>
             </div>
           </Link>
         ))}

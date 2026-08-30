@@ -41,6 +41,8 @@ export type Topic = {
   reviewFormats: ReviewFormat[]
   videoNote: string
   photoNote: string
+  photoUrl?: string
+  videoUrl?: string
   flashcards: Flashcard[]
   scenario: string
 }

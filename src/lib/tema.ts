@@ -211,6 +211,10 @@ export function derivarTokens(sistema: SistemaDoCatalogo): DesignTokens {
     surfaceElevated,
     ink,
     inkMuted: derivarInkMuted(ink, canvas),
+    // Não-derivados: legenda, foco e o trio pastel são identidade fixa da
+    // Cortex (vêm direto do design-system.json), não algo que o catálogo de
+    // 71 sites tem como extrair ou que devesse mudar por sistema pré-visto.
+    inkSubtle: designSystem.tokens.inkSubtle,
     primary,
     primaryInk: derivarPrimaryInk(primary, canvas, ink),
     primaryHover: derivarPrimaryHover(primary, ink, canvas),
@@ -218,6 +222,13 @@ export function derivarTokens(sistema: SistemaDoCatalogo): DesignTokens {
     success: derivarSemantica("success", canvas),
     danger: derivarSemantica("danger", canvas),
     warning: derivarSemantica("warning", canvas),
+    focusRing: designSystem.tokens.focusRing,
+    lavender: designSystem.tokens.lavender,
+    sky: designSystem.tokens.sky,
+    mint: designSystem.tokens.mint,
+    lavenderSoft: designSystem.tokens.lavenderSoft,
+    skySoft: designSystem.tokens.skySoft,
+    mintSoft: designSystem.tokens.mintSoft,
   }
 
   // Portão final: as derivações acima olham só para o `canvas`, mas o app
@@ -226,7 +237,10 @@ export function derivarTokens(sistema: SistemaDoCatalogo): DesignTokens {
   // entregavam preto no preto: NVIDIA (página branca, painel #1a1a1a),
   // Lamborghini (página preta, painel branco), Sentry (ink igual ao surface),
   // Hashicorp (primária preta sobre fundo preto).
-  return sanitizarTema(derivados).tokens
+  //
+  // `sanitizarTema` só valida os 12 pares originais (não conhece os tokens
+  // fixos acima), então eles saem de fora e voltam depois, intactos.
+  return { ...derivados, ...sanitizarTema(derivados).tokens }
 }
 
 /** Igual a `derivarTokens`, mas conta o que precisou ser reparado. Serve ao teste. */

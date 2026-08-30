@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Icone, type NomeIcone } from "@/components/app/icone"
 import { FolhaInferior } from "@/components/ui"
+import { useSite } from "@/content/site"
 import { sair } from "@/lib/store"
 
 type Props = { aberto: boolean; aoFechar: () => void }
@@ -18,18 +19,19 @@ type ItemMais = { rotulo: string; href: string; icone: NomeIcone; tint: string }
  * de verdade que a aba deveria ter aberto desde o início: os atalhos que não
  * couberam na barra, nas mesmas tintas de Home.
  */
-const ITENS: ItemMais[] = [
-  { rotulo: "Blog", href: "/app/blog", icone: "newspaper", tint: "#E0AFFF" },
-  { rotulo: "Events", href: "/app/events", icone: "calendar", tint: "#B4E0FF" },
-  { rotulo: "Progress", href: "/app/progress", icone: "trending-up", tint: "#A5FFDD" },
-  { rotulo: "Career Quiz", href: "/app/career-quiz", icone: "compass", tint: "#EDE3FF" },
-  { rotulo: "Game", href: "/app/game", icone: "trophy", tint: "#E0AFFF" },
-  { rotulo: "Credits", href: "/app/wallet", icone: "dinheiro", tint: "#A5FFDD" },
-  { rotulo: "UX Challenge", href: "/app/challenge", icone: "sparkles", tint: "#B4E0FF" },
-]
-
 export function PainelMais({ aberto, aoFechar }: Props) {
   const router = useRouter()
+  const { sistema } = useSite()
+
+  const ITENS: ItemMais[] = [
+    { rotulo: sistema.blog.titulo, href: "/app/blog", icone: "newspaper", tint: "var(--ds-lavender)" },
+    { rotulo: sistema.nav.events, href: "/app/events", icone: "calendar", tint: "var(--ds-sky)" },
+    { rotulo: sistema.progress.titulo, href: "/app/progress", icone: "trending-up", tint: "var(--ds-mint)" },
+    { rotulo: sistema.careerQuiz.titulo, href: "/app/career-quiz", icone: "compass", tint: "#EDE3FF" },
+    { rotulo: sistema.game.titulo, href: "/app/game", icone: "trophy", tint: "var(--ds-lavender)" },
+    { rotulo: sistema.nav.credits, href: "/app/wallet", icone: "dinheiro", tint: "var(--ds-mint)" },
+    { rotulo: sistema.challenge.titulo, href: "/app/challenge", icone: "sparkles", tint: "var(--ds-sky)" },
+  ]
 
   function sairDaConta() {
     sair()
@@ -38,7 +40,7 @@ export function PainelMais({ aberto, aoFechar }: Props) {
   }
 
   return (
-    <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo="More" alturaMaximaPct={78} espacoPx={14}>
+    <FolhaInferior aberto={aberto} aoFechar={aoFechar} titulo={sistema.casca.abaMais} alturaMaximaPct={78} espacoPx={14}>
       <div className="grid grid-cols-2 gap-3">
         {ITENS.map((item) => (
           <Link
@@ -64,7 +66,7 @@ export function PainelMais({ aberto, aoFechar }: Props) {
         className="flex h-12 items-center gap-2.5 rounded-2xl px-4 text-[15px] font-semibold text-danger"
       >
         <Icone nome="sair" className="size-5" />
-        Log out
+        {sistema.casca.sair}
       </button>
     </FolhaInferior>
   )

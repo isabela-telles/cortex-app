@@ -2,6 +2,7 @@
 
 import { Icone } from "@/components/app/icone"
 import { FolhaInferior } from "@/components/ui"
+import { useSite } from "@/content/site"
 import {
   usePreferenciasDeAcessibilidade,
   type Idioma,
@@ -10,46 +11,40 @@ import {
 
 type Props = { aberto: boolean; aoFechar: () => void }
 
-const IDIOMAS: { valor: Idioma; rotulo: string; nota?: string }[] = [
-  { valor: "en", rotulo: "English", nota: "Base" },
-  { valor: "pt", rotulo: "Português" },
-  { valor: "es", rotulo: "Español" },
-]
-
-const TAMANHOS: { valor: TamanhoTexto; rotulo: string; amostra: string }[] = [
-  { valor: "sm", rotulo: "Small", amostra: "text-sm" },
-  { valor: "md", rotulo: "Default", amostra: "text-base" },
-  { valor: "lg", rotulo: "Large", amostra: "text-lg" },
-  { valor: "xl", rotulo: "Extra", amostra: "text-xl" },
+const ORDEM_IDIOMAS: Idioma[] = ["en", "pt", "es"]
+const ORDEM_TAMANHOS: { valor: TamanhoTexto; amostra: string }[] = [
+  { valor: "sm", amostra: "text-sm" },
+  { valor: "md", amostra: "text-base" },
+  { valor: "lg", amostra: "text-lg" },
+  { valor: "xl", amostra: "text-xl" },
 ]
 
 export function PainelAcessibilidade({ aberto, aoFechar }: Props) {
   const { prefs, atualizar } = usePreferenciasDeAcessibilidade()
+  const { sistema } = useSite()
+  const copy = sistema.configuracoes.acessibilidade
 
   return (
     <FolhaInferior
       aberto={aberto}
       aoFechar={aoFechar}
-      titulo="Language & accessibility"
+      titulo={copy.titulo}
       alturaMaximaPct={88}
       espacoPx={16}
     >
-      <Secao rotulo="Language">
-        {/* Nenhuma tradução existe ainda (ver src/content/site.ts): trocar o
-            idioma aqui só muda a pronúncia do leitor de tela (`<html lang>`),
-            não o texto do app. Esta linha é pra ninguém achar o controle
-            quebrado por esperar um app inteiro traduzido. */}
-        <p className="-mt-1 text-[13px] leading-relaxed text-muted">
-          Changes screen-reader pronunciation only — the app&rsquo;s own text isn&rsquo;t translated yet.
-        </p>
+      <Secao rotulo={copy.idiomaSecao}>
+        {/* Trocar o idioma aqui traduz o app inteiro (ver src/content/site.ts),
+            não só a pronúncia do leitor de tela — esta linha existe pra deixar
+            isso explícito. */}
+        <p className="-mt-1 text-[13px] leading-relaxed text-muted">{copy.idiomaNota}</p>
         <div className="overflow-hidden rounded-2xl border border-hairline">
-          {IDIOMAS.map((idioma, i) => {
-            const selecionado = prefs.idioma === idioma.valor
+          {ORDEM_IDIOMAS.map((valor, i) => {
+            const selecionado = prefs.idioma === valor
             return (
               <button
-                key={idioma.valor}
+                key={valor}
                 type="button"
-                onClick={() => atualizar({ idioma: idioma.valor })}
+                onClick={() => atualizar({ idioma: valor })}
                 aria-pressed={selecionado}
                 className={
                   "flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors " +
@@ -58,9 +53,8 @@ export function PainelAcessibilidade({ aberto, aoFechar }: Props) {
                 }
               >
                 <span className={"flex-1 text-base text-ink " + (selecionado ? "font-semibold" : "font-normal")}>
-                  {idioma.rotulo}
+                  {copy.idiomas[valor]}
                 </span>
-                {idioma.nota && <span className="text-[13px] font-medium text-muted">{idioma.nota}</span>}
                 {selecionado && <Icone nome="check" className="size-6 shrink-0 text-ink" />}
               </button>
             )
@@ -68,9 +62,9 @@ export function PainelAcessibilidade({ aberto, aoFechar }: Props) {
         </div>
       </Secao>
 
-      <Secao rotulo="Text size">
+      <Secao rotulo={copy.tamanhoTextoSecao}>
         <div className="flex gap-2">
-          {TAMANHOS.map((t) => {
+          {ORDEM_TAMANHOS.map((t) => {
             const selecionado = prefs.tamanhoTexto === t.valor
             return (
               <button
@@ -84,49 +78,48 @@ export function PainelAcessibilidade({ aberto, aoFechar }: Props) {
                 }
               >
                 <span className={"text-ink " + t.amostra}>Aa</span>
-                {selecionado && <span className="text-[13px] leading-4 font-semibold text-ink">{t.rotulo}</span>}
+                {selecionado && (
+                  <span className="text-[13px] leading-4 font-semibold text-ink">{copy.tamanhos[t.valor]}</span>
+                )}
               </button>
             )
           })}
         </div>
       </Secao>
 
-      <Secao rotulo="Seeing and moving">
+      <Secao rotulo={copy.vendoEMovendo}>
         <div className="flex flex-col overflow-hidden rounded-2xl border border-hairline">
           <LinhaToggle
-            titulo="High contrast"
-            texto="Works with light or dark."
+            titulo={copy.altoContraste.titulo}
+            texto={copy.altoContraste.texto}
             ligado={prefs.altoContraste}
             aoMudar={(v) => atualizar({ altoContraste: v })}
           />
           <LinhaToggle
             comBorda
-            titulo="Reduce motion"
-            texto="Stops transitions and animation, independent of your device setting."
+            titulo={copy.reduzirMovimento.titulo}
+            texto={copy.reduzirMovimento.texto}
             ligado={prefs.reduzirMovimento}
             aoMudar={(v) => atualizar({ reduzirMovimento: v })}
           />
           <LinhaToggle
             comBorda
-            titulo="Captions on by default"
-            texto="Every video; audio has a transcript."
+            titulo={copy.legendas.titulo}
+            texto={copy.legendas.texto}
             ligado={prefs.legendas}
             aoMudar={(v) => atualizar({ legendas: v })}
           />
           <LinhaToggle
             comBorda
-            titulo="Read aloud"
-            texto="Shows a speaker on lessons and articles."
+            titulo={copy.lerEmVozAlta.titulo}
+            texto={copy.lerEmVozAlta.texto}
             ligado={prefs.lerEmVozAlta}
             aoMudar={(v) => atualizar({ lerEmVozAlta: v })}
           />
         </div>
       </Secao>
 
-      <p className="text-base leading-relaxed text-muted">
-        Every icon, button and image carries a real label, and the whole app works from a keyboard
-        with a visible focus outline.
-      </p>
+      <p className="text-base leading-relaxed text-muted">{copy.rodape}</p>
     </FolhaInferior>
   )
 }

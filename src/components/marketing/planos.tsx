@@ -1,6 +1,8 @@
+"use client"
+
 import { Icone } from "@/components/app/icone"
 import { Card } from "@/components/ui"
-import { landing } from "@/content/site"
+import { useSite } from "@/content/site"
 import { cn } from "@/lib/cn"
 import { BotaoLink } from "./botao-link"
 
@@ -15,6 +17,7 @@ import { BotaoLink } from "./botao-link"
  * de 1px que o cartão tem por dentro. O `<li>` tem exatamente a forma do cartão.
  */
 export function Planos() {
+  const { landing } = useSite()
   const { precos } = landing
 
   return (
