@@ -237,7 +237,7 @@ export default function PaginaInicial() {
             </div>
 
             <div className="flex items-center gap-4 rounded-3xl bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
-              <AnelProgresso pct={donePct} tamanho={84} tamanhoInterno={64} />
+              <AnelProgresso pct={donePct} tamanho={84} tamanhoInterno={70} />
               <div className="flex flex-1 flex-col gap-2">
                 <span className="text-base text-ink">
                   {painel.progressoLinha
@@ -348,7 +348,7 @@ export default function PaginaInicial() {
 
           <div className="flex gap-5">
             <div className="flex flex-1 items-center gap-[18px] rounded-3xl bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
-              <AnelProgresso pct={donePct} tamanho={92} tamanhoInterno={70} />
+              <AnelProgresso pct={donePct} tamanho={92} tamanhoInterno={78} />
               <div className="flex flex-1 flex-col gap-2.5">
                 <span className="text-lg leading-snug font-semibold whitespace-nowrap text-ink">
                   {painel.progressoLinhaLonga
@@ -553,11 +553,11 @@ function AnelProgresso({ pct, tamanho, tamanhoInterno }: { pct: number; tamanho:
       }}
     >
       <div
-        className="flex flex-col items-center justify-center rounded-full bg-surface"
+        className="flex flex-col items-center justify-center gap-0.5 rounded-full bg-surface"
         style={{ width: tamanhoInterno, height: tamanhoInterno }}
       >
-        <span className="text-[22px] leading-none font-bold text-ink">{pct}%</span>
-        <span className="text-[13px] font-medium text-muted">done</span>
+        <span className="text-[18px] leading-none font-bold text-ink">{pct}%</span>
+        <span className="text-[11px] leading-none font-medium text-muted">done</span>
       </div>
     </div>
   )

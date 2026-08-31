@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
 
 export type TamanhoTexto = "sm" | "md" | "lg" | "xl"
 
@@ -53,26 +53,60 @@ function aplicar(prefs: Preferencias) {
   raiz.lang = prefs.idioma
 }
 
-export function usePreferenciasDeAcessibilidade() {
-  const [prefs, setPrefs] = useState<Preferencias>(PADRAO)
+// --- núcleo reativo ---------------------------------------------------------
+//
+// Mesmo formato de `useDados`/`useSessao` em `store.ts`: um instantâneo num
+// módulo só, um conjunto de ouvintes, e `useSyncExternalStore`. Sem isso, cada
+// componente que chama este hook (direto, ou por tabela através de `useSite()`)
+// ganhava sua PRÓPRIA cópia de `prefs` num `useState` local — `atualizar()`
+// mudava só a cópia de quem chamou, e o resto da tela ficava preso no idioma
+// (ou tamanho de texto, ou contraste) antigo até um refresh remontar tudo. A
+// mesma correção documentada em `store.ts`: "as telas nunca discordam entre
+// si" só é verdade quando existe um único dono do estado.
 
-  useEffect(() => {
-    const carregadas = ler()
-    setPrefs(carregadas)
-    aplicar(carregadas)
-  }, [])
+type Ouvinte = () => void
+const ouvintes = new Set<Ouvinte>()
+
+let prefsAtuais: Preferencias = PADRAO
+let prefsCarregadas = false
+
+/** Publica o novo estado, aplica o efeito no DOM uma vez só, e avisa todo mundo. */
+function publicar(proximo: Preferencias) {
+  prefsAtuais = proximo
+  aplicar(proximo)
+  for (const o of ouvintes) o()
+}
+
+function lerInstantaneo(): Preferencias {
+  return prefsAtuais
+}
+
+/** Lê o localStorage uma única vez, na primeira inscrição (evita divergir do SSR). */
+function garantirCarregado() {
+  if (prefsCarregadas) return
+  prefsCarregadas = true
+  publicar(ler())
+}
+
+function inscrever(o: Ouvinte) {
+  ouvintes.add(o)
+  garantirCarregado()
+  return () => {
+    ouvintes.delete(o)
+  }
+}
+
+export function usePreferenciasDeAcessibilidade() {
+  const prefs = useSyncExternalStore(inscrever, lerInstantaneo, () => PADRAO)
 
   const atualizar = useCallback((parcial: Partial<Preferencias>) => {
-    setPrefs((atual) => {
-      const proximo = { ...atual, ...parcial }
-      aplicar(proximo)
-      try {
-        window.localStorage.setItem(CHAVE, JSON.stringify(proximo))
-      } catch {
-        // Modo privado ou cota estourada: a preferência vale só para esta sessão.
-      }
-      return proximo
-    })
+    const proximo = { ...prefsAtuais, ...parcial }
+    try {
+      window.localStorage.setItem(CHAVE, JSON.stringify(proximo))
+    } catch {
+      // Modo privado ou cota estourada: a preferência vale só para esta sessão.
+    }
+    publicar(proximo)
   }, [])
 
   return { prefs, atualizar }

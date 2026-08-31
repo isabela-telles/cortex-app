@@ -1,9 +1,10 @@
 "use client"
 
-import { useCallback, useSyncExternalStore } from "react"
-import { SEED } from "./seed"
+import { useCallback, useMemo, useSyncExternalStore } from "react"
+import { SEED, SEED_ARTICLES, SEED_TOPICS, localizarArticle, localizarTopic } from "./seed"
 import { CREDITS_BY_MODE } from "./model"
 import { limparCareerQuizConcluido } from "./career-quiz-gate"
+import { usePreferenciasDeAcessibilidade, type Idioma } from "./acessibilidade"
 import type {
   Article,
   CareerPath,
@@ -234,13 +235,55 @@ export function newId(prefixo: string) {
   return `${prefixo}-${Math.random().toString(36).slice(2, 9)}`
 }
 
+// --- idioma dos tópicos e artigos ------------------------------------------
+//
+// `topics` e `articles` são conteúdo pronto (ver DECISIONS.md), então nunca
+// vêm do navegador ou do banco em mais de um idioma: o que está lá é sempre o
+// mesmo conjunto de registros de `SEED_TOPICS`/`SEED_ARTICLES` (definidos em
+// `seed.ts`). Achar o registro-fonte pelo `id` e trocar só o texto pro idioma
+// atual é o que transforma esse conteúdo único em três.
+
+const TOPICS_POR_ID = new Map(SEED_TOPICS.map((t) => [t.id, t]))
+const ARTICLES_POR_ID = new Map(SEED_ARTICLES.map((a) => [a.id, a]))
+
+function localizarTopics(topics: Topic[], idioma: Idioma): Topic[] {
+  return topics.map((t) => {
+    const fonte = TOPICS_POR_ID.get(t.id)
+    return fonte ? localizarTopic(fonte, idioma) : t
+  })
+}
+
+function localizarArticles(articles: Article[], idioma: Idioma): Article[] {
+  return articles.map((a) => {
+    const fonte = ARTICLES_POR_ID.get(a.id)
+    return fonte ? localizarArticle(fonte, idioma) : a
+  })
+}
+
 // --- hook público ---------------------------------------------------------
 
 export function useDados() {
-  const { dados, carregando } = useSyncExternalStore(
+  const { dados: brutos, carregando } = useSyncExternalStore(
     inscrever,
     lerInstantaneo,
     () => NO_SERVIDOR
+  )
+  const { prefs } = usePreferenciasDeAcessibilidade()
+
+  /**
+   * `topics` e `articles` no idioma ativo. Recalcular aqui (não guardar o
+   * idioma no próprio `Data`) é o que faz a troca de idioma instantânea: como
+   * `usePreferenciasDeAcessibilidade` já é reativo (ver acessibilidade.ts),
+   * trocar `prefs.idioma` já refaz este `useMemo` e reflete na tela, sem outro
+   * mecanismo de aviso por cima.
+   */
+  const dados: Data = useMemo(
+    () => ({
+      ...brutos,
+      topics: localizarTopics(brutos.topics, prefs.idioma),
+      articles: localizarArticles(brutos.articles, prefs.idioma),
+    }),
+    [brutos, prefs.idioma]
   )
 
   /** Registra um quiz (ou uma rodada de jogo) terminado, e credita os pontos. */

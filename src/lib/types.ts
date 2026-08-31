@@ -9,6 +9,11 @@
  * produces by using the app.
  */
 
+import type { Idioma } from "./acessibilidade"
+
+/** One string, once per UI language `usePreferenciasDeAcessibilidade` supports. */
+export type Texto = Record<Idioma, string>
+
 export type Level = "easy" | "medium" | "advanced"
 
 export type ReviewFormat = "video" | "photo" | "flashcard" | "scenario"
@@ -45,6 +50,39 @@ export type Topic = {
   videoUrl?: string
   flashcards: Flashcard[]
   scenario: string
+}
+
+/** `Flashcard`, before a language has been picked: one `Texto` per side instead of one string. */
+export type FlashcardSeed = {
+  front: Texto
+  back: Texto
+}
+
+/**
+ * The authored, not-yet-localized shape of a `Topic`.
+ *
+ * Everything a person actually reads (title, summary, lesson body, review-
+ * format captions, flashcards, scenario) is a `Texto` — one string per
+ * language. Everything else (id, career path, level, which review formats
+ * exist, media URLs) doesn't change with language, so it's written once here
+ * instead of once per language file. `src/lib/store.ts` is the only place
+ * that turns one of these into the flat `Topic` screens actually receive —
+ * see `localizarTopic` in `src/lib/seed.ts`.
+ */
+export type TopicSeed = {
+  id: string
+  careerPathId: string
+  level: Level
+  reviewFormats: ReviewFormat[]
+  photoUrl?: string
+  videoUrl?: string
+  title: Texto
+  summary: Texto
+  content: Texto
+  videoNote: Texto
+  photoNote: Texto
+  flashcards: FlashcardSeed[]
+  scenario: Texto
 }
 
 export type Question = {
@@ -97,6 +135,18 @@ export type Article = {
   author: string
   publishedAt: string
   imageUrl: string
+}
+
+/** Same idea as `TopicSeed`, for `Article`: title, excerpt, and body are localized, the rest isn't. */
+export type ArticleSeed = {
+  id: string
+  category: ArticleCategory
+  author: string
+  publishedAt: string
+  imageUrl: string
+  title: Texto
+  excerpt: Texto
+  body: Texto
 }
 
 export type Mentor = {

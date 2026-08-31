@@ -175,6 +175,73 @@ render with Portuguese weekday and month names inside an English UI, and
 were switched to `en-US` (and the unused currency helpers to `USD`), touching
 only the locale strings, not the file's logic or pattern.
 
+## Bug fix: language switching didn't update the page, and never touched Learn/Blog content
+
+Two separate root causes, both under "switch language":
+
+**No live update.** `usePreferenciasDeAcessibilidade` (`src/lib/acessibilidade.ts`)
+held `prefs` in a plain component-local `useState`, loaded once from
+localStorage on mount. Every caller — directly, or through `useSite()` in
+`src/content/site.ts` — got its own independent copy, so `atualizar({ idioma })`
+from the language picker only updated the one component that called it; every
+other mounted screen kept showing the old language until something remounted
+the whole tree. Fixed by refactoring the hook to the exact external-store shape
+`useDados`/`useSessao` already use in `src/lib/store.ts` (module-level snapshot,
+a listener `Set`, `useSyncExternalStore`) — the same fix that file's own
+comment describes ("screens never disagree with each other"), applied to
+accessibility preferences instead of app data. The public `{ prefs, atualizar }`
+shape didn't change, so no call site needed touching. Language changes are now
+instant everywhere the panel isn't the only mounted consumer, and a full page
+reload is no longer part of the flow.
+
+**Learn topics and Blog articles never translated, refresh or not.** Unlike
+every other piece of visible text (selected from `src/content/site.en/pt/es.ts`
+by `useSite()`), `Topic` and `Article` records were flat, single-language
+strings, authored once in English in `src/lib/seed.ts`, and `store.ts` returned
+`SEED.topics`/`SEED.articles` as-is with no idioma branching at all. Fixed by
+splitting the *authored* shape from the *delivered* shape: `TopicSeed` and
+`ArticleSeed` (`src/lib/types.ts`) carry the same records but with every
+text-bearing field (title, summary, content, videoNote, photoNote, scenario,
+flashcard front/back for topics; title, excerpt, body for articles) as a
+`Texto` (`Record<Idioma, string>`) instead of a plain string — while ids,
+`careerPathId`, `level`, `reviewFormats`, media URLs, `category`, `author`,
+`publishedAt`, and `imageUrl` stay written once, since they don't change with
+language. `seed.ts` exports `SEED_TOPICS`/`SEED_ARTICLES` (the authored,
+trilingual records) plus `localizarTopic`/`localizarArticle(seed, idioma)`
+resolvers that flatten one record to the `Topic`/`Article` shape every screen
+already expects; `SEED.topics`/`SEED.articles` themselves are just those
+resolvers run at `"en"`, so nothing that already depended on `SEED` broke.
+`useDados()` is the only place that picks a language: it looks up each item in
+`dados.topics`/`dados.articles` by id against `SEED_TOPICS`/`SEED_ARTICLES` and
+re-localizes it against the live `prefs.idioma` inside a `useMemo`, before
+handing `dados` to the 14 screens and lib functions (`notificacoes.ts`,
+`progress.ts`, `busca.ts`, `dados-exemplo.tsx`, and the rest) that already
+receive `dados` from that one hook — none of them changed. This keeps the
+single-data-gateway rule intact: no screen picks its own language, and
+`useDados()` still returns "the same data and the same functions" its own doc
+comment promises. All 8 topics and all 4 articles were translated into
+Portuguese and Spanish, matching the register already set in `site.pt.ts` and
+`site.es.ts`.
+
+Follow-up candidate, not done here because it wasn't what was reported:
+`CareerPath`, `Quiz`, `Mentor`, and `EventItem` content in the same seed file
+have the identical single-language limitation. The `TopicSeed`/`ArticleSeed`
+pattern above would extend to them the same way.
+
+## Bug fix: progress ring text read cramped against the ring
+
+`AnelProgresso` (`src/app/app/page.tsx`) is a CSS ring (a `conic-gradient` div)
+with a smaller solid circle centered inside holding the percentage text; ring
+thickness is just half the gap between `tamanho` (outer) and `tamanhoInterno`
+(inner) — there's no separate stroke-width to tune. At both call sites the gap
+was too small for the two-line "100% / done" stack to breathe: mobile was
+10px of ring for a 22px+13px stack in a 64px circle, desktop 11px of ring for
+the same stack in a 70px circle. Thinned the ring to a consistent 7px at both
+sizes by growing `tamanhoInterno` (mobile 64→70, desktop 70→78) and shrank the
+text to 18px/11px with a small `gap-0.5` between the two lines. Checked both a
+3-digit value (100%) and a 1–2 digit value at both call sites; text now clears
+the ring with margin at every case.
+
 ## Library evolution lane
 
 Nothing in Part A calls for a capability the scaffolding lacks (no map, no
@@ -191,3 +258,6 @@ Nothing in Part A calls for a capability the scaffolding lacks (no map, no
   interest, not money.
 - No AI-generated content: nothing in Part A asks for an AI feature by name,
   so the "AI button born working" rule in Part Three never triggers.
+- No trilingual `CareerPath`/`Quiz`/`Mentor`/`EventItem` content: same
+  single-language limitation `TopicSeed`/`ArticleSeed` fixed for topics and
+  articles, flagged as a follow-up when that bug fix landed, not fixed yet.
