@@ -266,20 +266,21 @@ export function derivarTokensComRelatorio(sistema: SistemaDoCatalogo) {
 }
 
 /**
- * Deriva os dois raios extras (STEP 9) a partir do raio base do catálogo.
+ * Deriva os três raios extras (STEP 9 + card) a partir do raio base do catálogo.
  *
- * O catálogo só traz um número. Reaplicá-lo igual nos três (peça pequena,
- * superfície larga, peça fina) só é seguro quando ele já é modesto: um raio de
- * pílula (>100px, como o Linear ou o Stripe) numa superfície larga vira a
- * meia-lua que a STEP 9 do briefing existe para evitar. Nesse caso a
- * superfície e a peça fina caem num raio fixo e discreto.
+ * O catálogo só traz um número. Reaplicá-lo igual nos quatro (peça pequena,
+ * superfície larga, peça fina, cartão) só é seguro quando ele já é modesto: um
+ * raio de pílula (>100px, como o Linear ou o Stripe) numa superfície larga vira
+ * a meia-lua que a STEP 9 do briefing existe para evitar. Nesse caso a
+ * superfície, a peça fina e o cartão caem num raio fixo e discreto — os mesmos
+ * valores-padrão do `design-system.json` da raiz.
  */
 function derivarRaiosExtras(radius: string | null) {
   const numero = radius ? parseFloat(radius) : NaN
   if (!Number.isFinite(numero) || numero > 32) {
-    return { radiusSurface: "16px", radiusFine: "8px" }
+    return { radiusSurface: "16px", radiusFine: "8px", radiusCard: "24px" }
   }
-  return { radiusSurface: radius as string, radiusFine: radius as string }
+  return { radiusSurface: radius as string, radiusFine: radius as string, radiusCard: radius as string }
 }
 
 function familiaSegura(familia: string | null) {
