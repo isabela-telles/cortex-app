@@ -44,6 +44,7 @@ export type DesignSystem = {
   radius: string
   radiusSurface: string
   radiusFine: string
+  radiusCard: string
 }
 
 export const designSystem = config as DesignSystem
@@ -78,5 +79,6 @@ export function toCssVars(ds: DesignSystem): Record<string, string> {
     "--ds-radius": ds.radius,
     "--ds-radius-surface": ds.radiusSurface,
     "--ds-radius-fine": ds.radiusFine,
+    "--ds-radius-card": ds.radiusCard,
   }
 }

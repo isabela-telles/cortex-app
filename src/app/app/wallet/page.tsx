@@ -50,7 +50,7 @@ export default function PaginaCreditos() {
       <h1 className="hidden text-[28px] leading-9 font-semibold text-ink lg:block">{sistema.nav.credits}</h1>
 
       <div
-        className={`flex flex-col gap-1.5 rounded-3xl p-[22px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
+        className={`flex flex-col gap-1.5 rounded-ds-card p-[22px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
       >
         <span className="text-[13px] font-semibold tracking-[0.06em] text-subtle uppercase">
           {sistema.carteira.saldoRotulo}

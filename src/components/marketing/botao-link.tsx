@@ -34,6 +34,8 @@ export type BotaoLinkProps = ComponentPropsWithRef<typeof Link> & {
   comChip?: boolean
   /** `marca` é o brilho grande do herói. O resto da página fica no `suave`. */
   brilho?: BrilhoBotaoLink
+  /** Espelha o `pill` de `@/components/ui/button` — ver o comentário lá. */
+  pill?: boolean
 }
 
 const BASE =
@@ -78,6 +80,7 @@ export function BotaoLink({
   larguraTotal = false,
   comChip = false,
   brilho = "suave",
+  pill = false,
   className,
   children,
   ...props
@@ -93,6 +96,7 @@ export function BotaoLink({
         TAMANHOS[tamanho],
         chip && RECUO_DO_CHIP[tamanho],
         larguraTotal && "w-full",
+        pill && "rounded-full",
         className
       )}
       {...props}

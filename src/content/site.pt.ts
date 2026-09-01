@@ -221,6 +221,7 @@ export const sistema = {
       progressoLinhaLonga: "{aprendidos} de {total} tópicos concluídos",
       continuarOnde: "Continue de onde parou",
       diaStreak: "{n} dias seguidos",
+      anelRotulo: "concluído",
       tudoEmDia: {
         titulo: "Tudo em dia",
         texto: "Nada para retomar agora.",

@@ -5,7 +5,6 @@ import { notFound } from "next/navigation"
 import { Icone } from "@/components/app/icone"
 import { useSite } from "@/content/site"
 import { licaoEstaLida, licoesLidasDoTopico, useLicoesLidas } from "@/lib/licoes"
-import { learnedTopicIds } from "@/lib/progress"
 import { useDados } from "@/lib/store"
 
 export function TopicDetail({ topicId }: { topicId: string }) {
@@ -24,10 +23,9 @@ export function TopicDetail({ topicId }: { topicId: string }) {
   const topico = dados.topics[indice]
   if (!topico) notFound()
 
-  const aprendidos = learnedTopicIds(dados)
   const feitas = licoesLidasDoTopico(lidas, topico)
   const total = topico.reviewFormats.length
-  const pct = aprendidos.has(topico.id) ? 100 : Math.round((feitas / total) * 100)
+  const pct = total > 0 ? Math.round((feitas / total) * 100) : 0
 
   // A primeira lição ainda não lida é a "atual" — as depois dela aparecem
   // fechadas, do mesmo jeito que o protótipo mostra a sequência.
@@ -52,7 +50,7 @@ export function TopicDetail({ topicId }: { topicId: string }) {
         <p className="text-base text-muted">{topico.summary}</p>
       </div>
 
-      <div className="flex flex-col gap-2.5 rounded-3xl bg-elevated p-4">
+      <div className="flex flex-col gap-2.5 rounded-ds-card bg-elevated p-4">
         <div className="flex items-center justify-between">
           <span className="text-[15px] font-semibold text-ink">
             {copy.licoesFeitasLinha.replace("{feitas}", String(feitas)).replace("{total}", String(total))}

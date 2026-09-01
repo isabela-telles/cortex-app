@@ -14,11 +14,11 @@ const mesclar = extendTailwindMerge({
       // `ds` é o raio do nosso design system e não existe na escala padrão do
       // Tailwind. Sem registrar aqui, `rounded-ds` nunca conflitaria com
       // `rounded-full` e os dois sobreviveriam à mesclagem.
-      rounded: [{ rounded: ["ds", "ds-surface", "ds-fine"] }],
-      "rounded-t": [{ "rounded-t": ["ds", "ds-surface", "ds-fine"] }],
-      "rounded-b": [{ "rounded-b": ["ds", "ds-surface", "ds-fine"] }],
-      "rounded-l": [{ "rounded-l": ["ds", "ds-surface", "ds-fine"] }],
-      "rounded-r": [{ "rounded-r": ["ds", "ds-surface", "ds-fine"] }],
+      rounded: [{ rounded: ["ds", "ds-surface", "ds-fine", "ds-card"] }],
+      "rounded-t": [{ "rounded-t": ["ds", "ds-surface", "ds-fine", "ds-card"] }],
+      "rounded-b": [{ "rounded-b": ["ds", "ds-surface", "ds-fine", "ds-card"] }],
+      "rounded-l": [{ "rounded-l": ["ds", "ds-surface", "ds-fine", "ds-card"] }],
+      "rounded-r": [{ "rounded-r": ["ds", "ds-surface", "ds-fine", "ds-card"] }],
     },
   },
 })

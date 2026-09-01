@@ -194,7 +194,7 @@ export default function PaginaInicial() {
 
         {!caminho ? (
           <div
-            className={`flex flex-col gap-3.5 rounded-3xl p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
+            className={`flex flex-col gap-3.5 rounded-ds-card p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
           >
             <span className="max-w-[280px] text-[22px] leading-tight font-semibold text-ink">
               {copy.semCaminho.titulo}
@@ -213,7 +213,7 @@ export default function PaginaInicial() {
         ) : (
           <div className="flex flex-col gap-4">
             <div
-              className={`flex flex-col gap-2.5 rounded-3xl p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
+              className={`flex flex-col gap-2.5 rounded-ds-card p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
             >
               <Link href={bannerAtivo.href} className="flex flex-col gap-2.5">
                 <span
@@ -236,7 +236,7 @@ export default function PaginaInicial() {
               <ControlesBanner banners={banners} bannerIndex={bannerIndex} aoEscolher={setBannerIndex} />
             </div>
 
-            <div className="flex items-center gap-4 rounded-3xl bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
+            <div className="flex items-center gap-4 rounded-ds-card bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
               <AnelProgresso pct={donePct} tamanho={84} tamanhoInterno={70} />
               <div className="flex flex-1 flex-col gap-2">
                 <span className="text-base text-ink">
@@ -264,7 +264,7 @@ export default function PaginaInicial() {
             {proximoTopico && (
               <Link
                 href={`/app/learn/${proximoTopico.id}`}
-                className="flex flex-col gap-2.5 rounded-3xl p-4"
+                className="flex flex-col gap-2.5 rounded-ds-card p-4"
                 style={{ background: "#FDFDFF" }}
               >
                 <div className="flex items-center justify-between">
@@ -297,7 +297,7 @@ export default function PaginaInicial() {
 
           {!caminho ? (
             <div
-              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
+              className={`flex items-center justify-between gap-6 rounded-ds-card p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
             >
               <div className="flex max-w-[520px] flex-col gap-2.5">
                 <span className="text-[22px] leading-tight font-semibold text-ink">{copy.semCaminho.titulo}</span>
@@ -315,7 +315,7 @@ export default function PaginaInicial() {
             </div>
           ) : (
             <div
-              className={`flex items-center justify-between gap-6 rounded-3xl p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
+              className={`flex items-center justify-between gap-6 rounded-ds-card p-8 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)] ${CARTAO_DESTAQUE_BORDA} ${CARTAO_DESTAQUE_BG}`}
             >
               <div className="flex max-w-[520px] flex-col gap-2.5">
                 <span
@@ -347,7 +347,7 @@ export default function PaginaInicial() {
           )}
 
           <div className="flex gap-5">
-            <div className="flex flex-1 items-center gap-[18px] rounded-3xl bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
+            <div className="flex flex-1 items-center gap-[18px] rounded-ds-card bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
               <AnelProgresso pct={donePct} tamanho={92} tamanhoInterno={78} />
               <div className="flex flex-1 flex-col gap-2.5">
                 <span className="text-lg leading-snug font-semibold whitespace-nowrap text-ink">
@@ -371,10 +371,10 @@ export default function PaginaInicial() {
             {proximoTopico ? (
               <Link
                 href={`/app/learn/${proximoTopico.id}`}
-                className="flex w-80 shrink-0 flex-col gap-2.5 rounded-3xl p-5"
+                className="flex w-80 shrink-0 flex-col gap-2.5 rounded-ds-card p-5"
                 style={{ background: "#FDFDFF" }}
               >
-                <span className="text-[15px] font-semibold text-ink">Continue where you left off</span>
+                <span className="text-[15px] font-semibold text-ink">{painel.continuarOnde}</span>
                 <span className="text-base text-muted">{proximoTopico.title}</span>
                 <div className="h-2 overflow-hidden rounded-full bg-[color:var(--ds-hairline)]">
                   <div className="h-2 rounded-full bg-ink" style={{ width: `${lessonPct}%` }} />
@@ -382,7 +382,7 @@ export default function PaginaInicial() {
               </Link>
             ) : (
               <div
-                className="flex w-80 shrink-0 flex-col justify-center gap-1.5 rounded-3xl p-5"
+                className="flex w-80 shrink-0 flex-col justify-center gap-1.5 rounded-ds-card p-5"
                 style={{ background: "#FDFDFF" }}
               >
                 <span className="text-[15px] font-semibold text-ink">{painel.tudoEmDia.titulo}</span>
@@ -402,7 +402,7 @@ export default function PaginaInicial() {
         </div>
 
         <div className="flex w-80 shrink-0 flex-col gap-5">
-          <div className="flex flex-col gap-3.5 rounded-3xl bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
+          <div className="flex flex-col gap-3.5 rounded-ds-card bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
             <span className="text-lg leading-snug font-semibold text-ink">{painel.proximaSessao.titulo}</span>
             {proxima ? (
               <>
@@ -441,7 +441,7 @@ export default function PaginaInicial() {
             )}
           </div>
 
-          <div className="flex flex-col gap-3 rounded-3xl bg-elevated p-5">
+          <div className="flex flex-col gap-3 rounded-ds-card bg-elevated p-5">
             <span className="text-lg leading-snug font-semibold text-ink">{painel.notificacoes.titulo}</span>
             {notificacoesVisiveis.length === 0 ? (
               <p className="text-base text-muted">{painel.notificacoes.semNotificacoes}</p>
@@ -543,6 +543,8 @@ function ControlesBanner({ banners, bannerIndex, aoEscolher }: PropsControlesBan
 }
 
 function AnelProgresso({ pct, tamanho, tamanhoInterno }: { pct: number; tamanho: number; tamanhoInterno: number }) {
+  const { sistema } = useSite()
+
   return (
     <div
       className="flex shrink-0 items-center justify-center rounded-full"
@@ -557,7 +559,7 @@ function AnelProgresso({ pct, tamanho, tamanhoInterno }: { pct: number; tamanho:
         style={{ width: tamanhoInterno, height: tamanhoInterno }}
       >
         <span className="text-[18px] leading-none font-bold text-ink">{pct}%</span>
-        <span className="text-[11px] leading-none font-medium text-muted">done</span>
+        <span className="text-[11px] leading-none font-medium text-muted">{sistema.home.painel.anelRotulo}</span>
       </div>
     </div>
   )
@@ -574,7 +576,7 @@ type PropsLadrilho = {
 
 function Ladrilho({ icone, tint, titulo, meta, href, bloqueado = false }: PropsLadrilho) {
   const conteudo = (
-    <div className="flex min-h-[104px] flex-col gap-2 rounded-3xl bg-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
+    <div className="flex min-h-[104px] flex-col gap-2 rounded-ds-card bg-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
       <div className="flex items-center justify-between">
         <span
           className="flex size-9 items-center justify-center rounded-[10px]"
@@ -595,7 +597,7 @@ function Ladrilho({ icone, tint, titulo, meta, href, bloqueado = false }: PropsL
 
 function LadrilhoDesktop({ icone, tint, titulo, meta, href, bloqueado = false }: PropsLadrilho) {
   const conteudo = (
-    <div className="flex flex-1 flex-col gap-2 rounded-3xl bg-surface p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
+    <div className="flex flex-1 flex-col gap-2 rounded-ds-card bg-surface p-[18px] shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_26px_rgba(16,24,40,.07)]">
       <div className="flex items-center justify-between">
         <span
           className="flex size-11 items-center justify-center rounded-xl"

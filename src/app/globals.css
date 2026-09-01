@@ -35,6 +35,7 @@
   --ds-radius: 8px;
   --ds-radius-surface: 16px;
   --ds-radius-fine: 8px;
+  --ds-radius-card: 24px;
 }
 
 @theme inline {
@@ -65,6 +66,7 @@
   --radius-ds: var(--ds-radius);
   --radius-ds-surface: var(--ds-radius-surface);
   --radius-ds-fine: var(--ds-radius-fine);
+  --radius-ds-card: var(--ds-radius-card);
 }
 
 body {

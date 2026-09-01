@@ -95,7 +95,7 @@ export default function PaginaLicao() {
         )}
 
         {(formato === "video" || formato === "photo") && (
-          <div className="relative flex h-[180px] shrink-0 items-center justify-center overflow-hidden rounded-3xl bg-elevated">
+          <div className="relative flex h-[180px] shrink-0 items-center justify-center overflow-hidden rounded-ds-card bg-elevated">
             {formato === "photo" && topico.photoUrl ? (
               <img src={topico.photoUrl} alt="" className="absolute inset-0 size-full object-cover" />
             ) : formato === "video" && topico.videoUrl ? (
@@ -184,13 +184,13 @@ function Flashcards({ cartas, rotuloVirar, dicaVirar }: { cartas: Flashcard[]; r
       <button
         type="button"
         onClick={() => setVirado((v) => !v)}
-        className="w-full rounded-3xl [perspective:1200px] transition-transform duration-150 active:translate-y-px"
+        className="w-full rounded-ds-card [perspective:1200px] transition-transform duration-150 active:translate-y-px"
       >
         <div
           className="relative grid min-h-40 w-full transition-transform duration-300 ease-out [transform-style:preserve-3d]"
           style={{ transform: virado ? "rotateY(180deg)" : "rotateY(0deg)" }}
         >
-          <div className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-3xl bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink [backface-visibility:hidden]">
+          <div className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-ds-card bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink [backface-visibility:hidden]">
             {carta.front}
             <span className="mt-1 flex items-center gap-1 text-[12px] font-medium text-muted">
               <Icone nome="virar" className="size-3.5" />
@@ -198,7 +198,7 @@ function Flashcards({ cartas, rotuloVirar, dicaVirar }: { cartas: Flashcard[]; r
             </span>
           </div>
           <div
-            className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-3xl bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink [backface-visibility:hidden]"
+            className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-ds-card bg-elevated p-6 text-center text-[17px] leading-relaxed text-ink [backface-visibility:hidden]"
             style={{ transform: "rotateY(180deg)" }}
           >
             {carta.back}

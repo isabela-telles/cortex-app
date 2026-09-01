@@ -1,0 +1,74 @@
+You are working in the Cortex repo (a Next.js App Router career-transition learning app). Before doing anything else, read AGENTS.md at the repo root — it documents the house conventions this codebase follows and you must keep following them:
+
+- Component/hook/variable names, props, and code comments are in Portuguese. User-facing copy is in English by default but MUST be routed through src/content/site.{en,pt,es}.ts via the useSite() hook — never hardcode a literal user-facing string directly in a component.
+- Shared client-side state (accessibility prefs, read/unread state, app data) uses the useSyncExternalStore pattern already established in src/lib/acessibilidade.ts and src/lib/notificacoes.ts — "as telas nunca discordam entre si" (screens never disagree with each other). Follow that same pattern if a fix needs shared state.
+- Design tokens are the only source of truth for color/spacing/radius values (see design-system.json + src/lib/design-system.ts). Don't introduce new raw hex literals or magic numbers where a token already exists.
+
+This is a QA fix pass following a full launch-readiness review. Three confirmed bugs need fixing. Fix all three. After each fix, verify by reading the changed file back and confirming the logic is internally consistent — there's no test suite to run.
+
+Note: a fourth item, the design-system radius token and Button/BotaoLink pill variant, was already fixed directly (not part of this prompt) — src/lib/cn.ts, design-system.json, src/lib/design-system.ts, globals.css, card.tsx, button.tsx, and botao-link.tsx were all touched for that. Nothing further needed there.
+
+---
+
+TASK 1 — Progress ring shows a hardcoded English "done" label that never translates
+
+File: src/app/app/page.tsx
+Function: AnelProgresso (around line 545–564), used at two call sites (lines ~240 and ~351, the mobile and desktop progress rings on the Home dashboard).
+
+Problem: the ring's inner caption is a literal string:
+
+    <span className="text-[11px] leading-none font-medium text-muted">done</span>
+
+Every other string on this screen goes through useSite() and correctly retranslates when the user switches the app language (confirmed live: switching to Português retranslates the greeting, the banner, "Você aprendeu 3 de 8 tópicos," etc.), but this one caption stays "done" in every language. This directly contradicts the accessibility panel's own promise to the user that switching language "traduz o app inteiro — menu, botões, formulários e estados vazios" (translates the whole app, not just screen-reader pronunciation).
+
+Fix:
+1. Add an appropriate short label (something like "done" / "concluído" / "completado" depending on context — look at how nearby progress copy on this same screen is phrased, e.g. "Você aprendeu 3 de 8 tópicos" / "You've learned 3 of 8 topics," and pick wording that reads naturally as a caption under a percentage) to all three locales in src/content/site.en.ts, src/content/site.pt.ts, and src/content/site.es.ts, in whichever section already holds this screen's other Home-dashboard copy (follow the existing key-naming convention in that file rather than inventing a new pattern).
+2. Update AnelProgresso to pull that string from useSite() instead of the literal "done". AnelProgresso is currently a plain function taking {pct, tamanho, tamanhoInterno} with no access to site copy — thread it through as a prop from the two call sites, or call useSite() directly inside AnelProgresso, whichever is more consistent with how sibling components in this same file already get their copy.
+
+Acceptance criteria: switching the app language to Português or Español and viewing the Home dashboard shows the ring's caption translated, matching every other string on that screen.
+
+---
+
+TASK 2 — Topic-detail screen shows a self-contradicting progress readout
+
+File: src/components/app/learn/topic-detail.tsx
+Line ~30:
+
+    const pct = aprendidos.has(topico.id) ? 100 : Math.round((feitas / total) * 100)
+
+Problem: this line is rendered right next to the lesson count on the same card:
+
+    {copy.licoesFeitasLinha.replace("{feitas}", String(feitas)).replace("{total}", String(total))}   e.g. "0 of 3 lessons done"
+    {pct}%                                                                                              e.g. "100%"
+
+For any topic whose topic-level "learned" flag (aprendidos) is set but whose per-format lesson tracker (feitas, from useLicoesLidas()) is still empty — which is true out of the box for the topics the seed data pre-marks as already learned — this card shows "0 of 3 lessons done" and "100%" side by side, with a fully-filled progress bar, while every individual lesson row below it is still labeled "not yet completed." Reproduce it by opening any topic that shows a "Concluído" checkmark in the Learn topics list on a fresh session.
+
+Fix: make the header line and the percentage bar agree with each other and with the individual lesson rows below them. The two reasonable approaches:
+(a) Always derive pct from feitas/total (drop the aprendidos-based 100% override), so the ring reflects actual per-format completion; confirm this doesn't regress the "topic fully learned" checkmark shown elsewhere (Learn list, Home "3 of 8 topics") — that indicator can keep using the aprendidos flag independently, it's the topic-detail card specifically that needs to stop overriding to 100%.
+(b) If a topic really can be "learned" without every format being individually marked read (e.g. legacy/seed data), then when aprendidos.has(topico.id) is true, also treat every format as read for the purposes of the lesson-row list and the "{feitas} of {total}" count on this screen, so nothing on the card can read "0 of 3" next to "100%."
+
+Pick whichever approach matches how licoesLidas / marcarLicaoLida / learnedTopicIds are meant to relate elsewhere in the codebase (check src/lib/licoes.ts and src/lib/progress.ts before deciding) — the point is that this one card must never show two disagreeing numbers.
+
+Acceptance criteria: opening any topic — including one pre-marked as learned in the seed data — shows a lesson count, a percentage, and the individual lesson rows that all agree with each other.
+
+---
+
+TASK 3 — Desktop Home card has a hardcoded English string that never translates
+
+File: src/app/app/page.tsx, line ~377
+
+    <span className="text-[15px] font-semibold text-ink">Continue where you left off</span>
+
+This is the desktop layout's "continue where you left off" card, shown next to the progress ring in the `lg:flex` desktop branch of the Home dashboard. Its mobile counterpart, a few hundred lines earlier in the same file (~line 271), does this correctly:
+
+    <span className="text-[15px] font-semibold text-ink">{painel.continuarOnde}</span>
+
+The desktop version never picked up the copy binding, so it stays "Continue where you left off" in every language.
+
+Fix: replace the literal string with `{painel.continuarOnde}`, exactly matching the mobile version. `painel` is already in scope in this component (`const painel = copy.painel` near the top of `PaginaInicial`). No new copy needed — the mobile version already uses this same key, so all three locale files already have the translated string.
+
+Acceptance criteria: switching the app language and viewing the Home dashboard on a desktop-width viewport shows this card's title translated, matching its mobile counterpart.
+
+---
+
+When all three tasks are done, give a short summary of exactly what changed in each file, so it can be re-verified against the live app before shipping.

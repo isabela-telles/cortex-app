@@ -33,5 +33,6 @@
   },
   "radius": "12px",
   "radiusSurface": "16px",
-  "radiusFine": "8px"
+  "radiusFine": "8px",
+  "radiusCard": "24px"
 }

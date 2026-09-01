@@ -24,6 +24,14 @@ export type ButtonProps = ComponentPropsWithRef<"button"> & {
    * de referência, e serve ao botão que abre o app, não a um botão de lista.
    */
   comChip?: boolean
+  /**
+   * Cantos totalmente arredondados, em vez do `rounded-ds` (token de controle)
+   * padrão. É a forma de todo CTA primário no app — antes só existia como
+   * `className="rounded-full"` repetido em cada tela que usa `Button`; capturar
+   * aqui evita que uma tela nova esqueça o override e vire o único botão
+   * quadrado do sistema. Espelhe qualquer mudança em `BotaoLink`.
+   */
+  pill?: boolean
 }
 
 const BASE =
@@ -81,6 +89,7 @@ export function Button({
   iconeDireita,
   larguraTotal = false,
   comChip = false,
+  pill = false,
   className,
   children,
   disabled,
@@ -103,6 +112,7 @@ export function Button({
         soIcone && SO_ICONE[tamanho],
         chip && RECUO_DO_CHIP[tamanho],
         larguraTotal && "w-full",
+        pill && "rounded-full",
         className
       )}
       {...props}
