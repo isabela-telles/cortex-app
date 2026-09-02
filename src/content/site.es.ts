@@ -139,6 +139,9 @@ export const sistema = {
     blog: "Blog",
     events: "Eventos",
     credits: "Créditos",
+    careerQuiz: "Quiz de Carrera",
+    game: "Juego",
+    progress: "Progreso",
   },
 
   casca: {
