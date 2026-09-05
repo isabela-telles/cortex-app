@@ -31,6 +31,14 @@ export type CareerPath = {
   whatYoullLearn: string
 }
 
+/** Same idea as `TopicSeed`, for `CareerPath`: name, summary, and whatYoullLearn are localized, the id isn't. */
+export type CareerPathSeed = {
+  id: string
+  name: Texto
+  summary: Texto
+  whatYoullLearn: Texto
+}
+
 export type Flashcard = {
   front: string
   back: string

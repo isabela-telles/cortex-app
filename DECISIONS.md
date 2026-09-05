@@ -226,7 +226,49 @@ Portuguese and Spanish, matching the register already set in `site.pt.ts` and
 Follow-up candidate, not done here because it wasn't what was reported:
 `CareerPath`, `Quiz`, `Mentor`, and `EventItem` content in the same seed file
 have the identical single-language limitation. The `TopicSeed`/`ArticleSeed`
-pattern above would extend to them the same way.
+pattern above would extend to them the same way. (Update: `CareerPath` was
+fixed this way — see "Bug fix: Career Quiz results screen still English on
+pt/es" below. `Quiz`, `Mentor`, and `EventItem` are still open.)
+
+## Bug fix: Career Quiz results screen still English on pt/es
+
+A teammate testing the pt build sent screenshots: the career-quiz results
+screen's chrome was correctly in Portuguese (labels come from
+`sistema.careerQuiz` in `site.pt.ts`, as expected), but the actual result
+content still rendered in English. Two separate causes, both instances of
+the exact bug the section above fixed for Topic/Article, just not caught at
+the time:
+
+**`CareerPath` content.** This is the `CareerPath`/`Quiz`/`Mentor`/`EventItem`
+follow-up flagged (twice — see above, and "What was left out") when the
+Topic/Article fix landed. Fixed the same way: split `SEED.careerPaths`'s
+authored shape into `CareerPathSeed` (`src/lib/types.ts`; `name`, `summary`,
+`whatYoullLearn` as `Texto`, `id` unchanged), added `SEED_CAREER_PATHS` and a
+`localizarCareerPath(seed, idioma)` resolver in `seed.ts` (`SEED.careerPaths`
+is just that resolver run at `"en"`, same as topics/articles), and added
+`localizarCareerPaths()` in `store.ts`, called inside `useDados()`'s existing
+`useMemo` alongside `localizarTopics`/`localizarArticles`. All 4 career paths
+were translated into Portuguese and Spanish, matching `site.pt.ts`/
+`site.es.ts`'s register. `Quiz`, `Mentor`, and `EventItem` still have the
+identical gap — not touched here, wasn't what was reported.
+
+**Career quiz strength/weakness text.** A second, previously-undocumented
+instance of the same bug, in a different file: `STRENGTH_TEXT`/
+`WEAKNESS_TEXT` in `src/lib/career-quiz.ts` were flat English strings with no
+idioma branching at all — this isn't seed-backed content, it's copy computed
+at quiz-completion time, so it had never gone through the Topic/Article fix
+at all. Changed both to `Record<Trait, Texto>` and added an `idioma: Idioma`
+parameter to `resultFromAnswers()`; `career-quiz-flow.tsx` now reads
+`prefs.idioma` (via `usePreferenciasDeAcessibilidade`, the same hook
+`useSite()` uses) and passes it in when a result is computed.
+
+One caveat worth knowing: `CareerQuizResult.strengths`/`.weaknesses` are
+persisted as literal strings at completion time (`submitCareerQuizResult`),
+not re-resolved per render the way `topics`/`articles` (and now
+`careerPaths`) are. A result generated in Portuguese stays Portuguese even if
+someone later switches the app's language — only retaking the quiz picks up
+the new language. That matches how this feature already behaved before this
+fix and wasn't changed here.
 
 ## Bug fix: progress ring text read cramped against the ring
 
@@ -258,6 +300,7 @@ Nothing in Part A calls for a capability the scaffolding lacks (no map, no
   interest, not money.
 - No AI-generated content: nothing in Part A asks for an AI feature by name,
   so the "AI button born working" rule in Part Three never triggers.
-- No trilingual `CareerPath`/`Quiz`/`Mentor`/`EventItem` content: same
-  single-language limitation `TopicSeed`/`ArticleSeed` fixed for topics and
-  articles, flagged as a follow-up when that bug fix landed, not fixed yet.
+- No trilingual `Quiz`/`Mentor`/`EventItem` content: same single-language
+  limitation `TopicSeed`/`ArticleSeed` fixed for topics and articles (and,
+  since, for `CareerPath` — see "Bug fix: Career Quiz results screen still
+  English on pt/es"), flagged as a follow-up, not fixed yet.

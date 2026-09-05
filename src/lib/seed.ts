@@ -1,5 +1,5 @@
 import type { Idioma } from "./acessibilidade"
-import type { Article, ArticleSeed, Data, Topic, TopicSeed } from "./types"
+import type { Article, ArticleSeed, CareerPath, CareerPathSeed, Data, Topic, TopicSeed } from "./types"
 
 /**
  * Dados de exemplo carregados no primeiro acesso.
@@ -46,6 +46,16 @@ export function localizarArticle(seed: ArticleSeed, idioma: Idioma): Article {
     author: seed.author,
     publishedAt: seed.publishedAt,
     imageUrl: seed.imageUrl,
+  }
+}
+
+/** Mesma ideia de `localizarTopic`, para `CareerPath`. */
+export function localizarCareerPath(seed: CareerPathSeed, idioma: Idioma): CareerPath {
+  return {
+    id: seed.id,
+    name: seed.name[idioma],
+    summary: seed.summary[idioma],
+    whatYoullLearn: seed.whatYoullLearn[idioma],
   }
 }
 
@@ -601,33 +611,83 @@ export const SEED_ARTICLES: ArticleSeed[] = [
   },
 ]
 
+export const SEED_CAREER_PATHS: CareerPathSeed[] = [
+  {
+    id: "cp-ux",
+    name: {
+      en: "UX & Product Design",
+      pt: "UX & Design de Produto",
+      es: "UX & Diseño de Producto",
+    },
+    summary: {
+      en: "Shaping how digital products look, feel, and work for the people who use them.",
+      pt: "Moldar a aparência, a sensação e o funcionamento de produtos digitais para quem os usa.",
+      es: "Dar forma a cómo se ven, se sienten y funcionan los productos digitales para las personas que los usan.",
+    },
+    whatYoullLearn: {
+      en: "User research, wireframing, prototyping, and how design decisions get made on a real team.",
+      pt: "Pesquisa com usuários, wireframes, prototipagem, e como decisões de design são tomadas em um time de verdade.",
+      es: "Investigación de usuarios, wireframes, prototipado, y cómo se toman las decisiones de diseño en un equipo real.",
+    },
+  },
+  {
+    id: "cp-data",
+    name: {
+      en: "Data Analytics",
+      pt: "Análise de Dados",
+      es: "Análisis de Datos",
+    },
+    summary: {
+      en: "Turning raw numbers into decisions a team can act on.",
+      pt: "Transformar números brutos em decisões que um time pode colocar em prática.",
+      es: "Convertir números en bruto en decisiones que un equipo pueda poner en práctica.",
+    },
+    whatYoullLearn: {
+      en: "Reading datasets, building simple dashboards, and telling a clear story with evidence.",
+      pt: "Ler conjuntos de dados, construir dashboards simples, e contar uma história clara com evidências.",
+      es: "Leer conjuntos de datos, construir dashboards simples, y contar una historia clara con evidencia.",
+    },
+  },
+  {
+    id: "cp-instructional",
+    name: {
+      en: "Instructional Design",
+      pt: "Design Instrucional",
+      es: "Diseño Instruccional",
+    },
+    summary: {
+      en: "Designing learning experiences for adults, in classrooms and outside them.",
+      pt: "Projetar experiências de aprendizagem para adultos, dentro e fora da sala de aula.",
+      es: "Diseñar experiencias de aprendizaje para adultos, dentro y fuera del aula.",
+    },
+    whatYoullLearn: {
+      en: "How adults actually learn, storyboarding a lesson, and measuring whether training worked.",
+      pt: "Como adultos realmente aprendem, como estruturar uma aula, e como medir se um treinamento funcionou.",
+      es: "Cómo aprenden realmente los adultos, cómo estructurar una lección, y cómo medir si una capacitación funcionó.",
+    },
+  },
+  {
+    id: "cp-swe",
+    name: {
+      en: "Software Engineering",
+      pt: "Engenharia de Software",
+      es: "Ingeniería de Software",
+    },
+    summary: {
+      en: "Building and testing the software other people rely on every day.",
+      pt: "Construir e testar o software que outras pessoas usam todos os dias.",
+      es: "Construir y probar el software del que otras personas dependen todos los días.",
+    },
+    whatYoullLearn: {
+      en: "How the web works under the hood, and what a junior developer or QA tester does day to day.",
+      pt: "Como a web funciona por baixo dos panos, e o que um desenvolvedor júnior ou testador de QA faz no dia a dia.",
+      es: "Cómo funciona la web por debajo, y qué hace un desarrollador junior o un tester de QA en su día a día.",
+    },
+  },
+]
+
 export const SEED: Data = {
-  careerPaths: [
-    {
-      id: "cp-ux",
-      name: "UX & Product Design",
-      summary: "Shaping how digital products look, feel, and work for the people who use them.",
-      whatYoullLearn: "User research, wireframing, prototyping, and how design decisions get made on a real team.",
-    },
-    {
-      id: "cp-data",
-      name: "Data Analytics",
-      summary: "Turning raw numbers into decisions a team can act on.",
-      whatYoullLearn: "Reading datasets, building simple dashboards, and telling a clear story with evidence.",
-    },
-    {
-      id: "cp-instructional",
-      name: "Instructional Design",
-      summary: "Designing learning experiences for adults, in classrooms and outside them.",
-      whatYoullLearn: "How adults actually learn, storyboarding a lesson, and measuring whether training worked.",
-    },
-    {
-      id: "cp-swe",
-      name: "Software Engineering",
-      summary: "Building and testing the software other people rely on every day.",
-      whatYoullLearn: "How the web works under the hood, and what a junior developer or QA tester does day to day.",
-    },
-  ],
+  careerPaths: SEED_CAREER_PATHS.map((c) => localizarCareerPath(c, "en")),
 
   topics: SEED_TOPICS.map((t) => localizarTopic(t, "en")),
 

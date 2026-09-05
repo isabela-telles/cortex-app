@@ -10,6 +10,7 @@ import { resultFromAnswers } from "@/lib/career-quiz"
 import { careerQuizFoiConcluidoNestaSessao, marcarCareerQuizConcluido } from "@/lib/career-quiz-gate"
 import { tintaDaTrilha } from "@/lib/career-path-color"
 import { useDados } from "@/lib/store"
+import { usePreferenciasDeAcessibilidade } from "@/lib/acessibilidade"
 import type { CareerQuizResult } from "@/lib/types"
 
 type Etapa = "intro" | "perguntas" | "analisando" | "resultado"
@@ -17,6 +18,7 @@ type Etapa = "intro" | "perguntas" | "analisando" | "resultado"
 export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: CareerQuizResult | null }) {
   const { dados, submitCareerQuizResult } = useDados()
   const { sistema } = useSite()
+  const { prefs } = usePreferenciasDeAcessibilidade()
   const copy = sistema.careerQuiz
   const [etapa, setEtapa] = useState<Etapa>(
     resultadoExistente && careerQuizFoiConcluidoNestaSessao() ? "resultado" : "intro"
@@ -43,7 +45,7 @@ export function CareerQuizFlow({ resultadoExistente }: { resultadoExistente: Car
 
     setEtapa("analisando")
     window.setTimeout(() => {
-      const calculo = resultFromAnswers(novas)
+      const calculo = resultFromAnswers(novas, prefs.idioma)
       const novo = submitCareerQuizResult({
         strengths: calculo.strengths,
         weaknesses: calculo.weaknesses,

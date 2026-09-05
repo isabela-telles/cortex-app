@@ -1,7 +1,15 @@
 "use client"
 
 import { useCallback, useMemo, useSyncExternalStore } from "react"
-import { SEED, SEED_ARTICLES, SEED_TOPICS, localizarArticle, localizarTopic } from "./seed"
+import {
+  SEED,
+  SEED_ARTICLES,
+  SEED_CAREER_PATHS,
+  SEED_TOPICS,
+  localizarArticle,
+  localizarCareerPath,
+  localizarTopic,
+} from "./seed"
 import { CREDITS_BY_MODE } from "./model"
 import { limparCareerQuizConcluido } from "./career-quiz-gate"
 import { usePreferenciasDeAcessibilidade, type Idioma } from "./acessibilidade"
@@ -235,16 +243,18 @@ export function newId(prefixo: string) {
   return `${prefixo}-${Math.random().toString(36).slice(2, 9)}`
 }
 
-// --- idioma dos tópicos e artigos ------------------------------------------
+// --- idioma dos tópicos, artigos e trilhas de carreira ---------------------
 //
-// `topics` e `articles` são conteúdo pronto (ver DECISIONS.md), então nunca
-// vêm do navegador ou do banco em mais de um idioma: o que está lá é sempre o
-// mesmo conjunto de registros de `SEED_TOPICS`/`SEED_ARTICLES` (definidos em
-// `seed.ts`). Achar o registro-fonte pelo `id` e trocar só o texto pro idioma
-// atual é o que transforma esse conteúdo único em três.
+// `topics`, `articles` e `careerPaths` são conteúdo pronto (ver DECISIONS.md),
+// então nunca vêm do navegador ou do banco em mais de um idioma: o que está lá
+// é sempre o mesmo conjunto de registros de
+// `SEED_TOPICS`/`SEED_ARTICLES`/`SEED_CAREER_PATHS` (definidos em `seed.ts`).
+// Achar o registro-fonte pelo `id` e trocar só o texto pro idioma atual é o
+// que transforma esse conteúdo único em três.
 
 const TOPICS_POR_ID = new Map(SEED_TOPICS.map((t) => [t.id, t]))
 const ARTICLES_POR_ID = new Map(SEED_ARTICLES.map((a) => [a.id, a]))
+const CAREER_PATHS_POR_ID = new Map(SEED_CAREER_PATHS.map((c) => [c.id, c]))
 
 function localizarTopics(topics: Topic[], idioma: Idioma): Topic[] {
   return topics.map((t) => {
@@ -260,6 +270,13 @@ function localizarArticles(articles: Article[], idioma: Idioma): Article[] {
   })
 }
 
+function localizarCareerPaths(careerPaths: CareerPath[], idioma: Idioma): CareerPath[] {
+  return careerPaths.map((c) => {
+    const fonte = CAREER_PATHS_POR_ID.get(c.id)
+    return fonte ? localizarCareerPath(fonte, idioma) : c
+  })
+}
+
 // --- hook público ---------------------------------------------------------
 
 export function useDados() {
@@ -271,17 +288,18 @@ export function useDados() {
   const { prefs } = usePreferenciasDeAcessibilidade()
 
   /**
-   * `topics` e `articles` no idioma ativo. Recalcular aqui (não guardar o
-   * idioma no próprio `Data`) é o que faz a troca de idioma instantânea: como
-   * `usePreferenciasDeAcessibilidade` já é reativo (ver acessibilidade.ts),
-   * trocar `prefs.idioma` já refaz este `useMemo` e reflete na tela, sem outro
-   * mecanismo de aviso por cima.
+   * `topics`, `articles` e `careerPaths` no idioma ativo. Recalcular aqui (não
+   * guardar o idioma no próprio `Data`) é o que faz a troca de idioma
+   * instantânea: como `usePreferenciasDeAcessibilidade` já é reativo (ver
+   * acessibilidade.ts), trocar `prefs.idioma` já refaz este `useMemo` e
+   * reflete na tela, sem outro mecanismo de aviso por cima.
    */
   const dados: Data = useMemo(
     () => ({
       ...brutos,
       topics: localizarTopics(brutos.topics, prefs.idioma),
       articles: localizarArticles(brutos.articles, prefs.idioma),
+      careerPaths: localizarCareerPaths(brutos.careerPaths, prefs.idioma),
     }),
     [brutos, prefs.idioma]
   )
