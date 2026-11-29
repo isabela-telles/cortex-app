@@ -55,7 +55,9 @@ npm run dev
 
 Open http://localhost:3000.
 
-No API key and no account with any service is needed. Data lives in your browser, so opening it elsewhere starts fresh. Google sign-in and a Postgres database are written and switched off, waiting on values in `.env.local`.
+Data lives in the browser, so opening the app elsewhere starts fresh.
+
+The live deployment has Google sign-in enabled. A fresh clone runs without it until you supply your own `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local`, along with a session secret. The Postgres option works the same way. `.env.example` lists every key and explains what it does. No key is committed to this repository.
 
 ## Credits
 
